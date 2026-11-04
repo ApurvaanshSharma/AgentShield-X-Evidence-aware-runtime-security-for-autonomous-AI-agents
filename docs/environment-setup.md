@@ -199,10 +199,10 @@ git status --short --branch
 **WHY:** Inspect the latest saved snapshot.
 
 ```powershell
-git log -1 --oneline
+git log -2 --oneline
 ```
 
-**WHAT IT DOES:** Prints the latest commit's short identifier and message; changes nothing. **Expected after setup:** a commit named `chore: initialize project controls and development setup`. **Failure before the first commit:** no history exists yet; inspect the setup record instead of inventing a commit identifier.
+**WHAT IT DOES:** Prints the two latest commits' short identifiers and messages; changes nothing. `-2` limits the history to two entries and `--oneline` makes each entry compact. **Expected after setup:** the initial `chore: initialize project controls and development setup` snapshot and a later `docs: record phase 1 environment validation` completion record. **Failure before the first commit:** no history exists yet; inspect the setup record instead of inventing a commit identifier.
 
 The existing Git author name and email were found configured and are reused; global Git settings are not changed. No remote repository is added and nothing is pushed to GitHub. See the [Phase 1 review](phase-1-review.md) for the actual commit and validation record.
 

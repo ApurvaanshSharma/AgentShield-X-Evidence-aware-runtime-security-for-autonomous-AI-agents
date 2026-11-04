@@ -132,7 +132,7 @@ Installed version lines, four PASS lines, and `## main` when the working tree is
 - [x] Hardware/tool versions and fresh-install instructions are documented.
 - [x] `.gitignore` excludes secrets/generated output and preserves important source inputs.
 - [x] `.env.example` has blank secrets and documented future settings.
-- [ ] Local `main` repository and initial commit exist; no remote publication occurred.
+- [x] Local `main` repository and initial commit exist; no remote publication occurred.
 - [x] Engineering validation results below are recorded; the student should review them before acceptance.
 - [ ] The student explicitly accepts Phase 1 before Phase 2 starts.
 
@@ -151,11 +151,15 @@ PASS: 16 Markdown files; 51 local file links resolve.
 
 Additional checks verified 7 ignored-path cases, 8 retained-path cases, 15 authored Markdown files with balanced code blocks, 5 local heading links, an unchanged original-brief SHA-256 hash, and Git attributes disabling text conversion for the original brief. The configured Git author is reused without printing or changing the identity. Python and Node runtime checks passed. No project dependencies or containers were installed or started.
 
-The initial snapshot is being finalized under the message `chore: initialize project controls and development setup`. Before handoff, engineering must confirm the saved commit, clean `main` status, and source-brief bytes in the Git index. Student acceptance remains pending regardless of those engineering checks.
+Initial snapshot saved as `306ed09` with message `chore: initialize project controls and development setup`. Git reported a clean `main` working tree immediately afterward. All 19 intended files are tracked; no active `.env` is tracked and no remote is configured. The original brief's staged Git object matched its working-file object before commit, so preserving CRLF did not change its bytes. The initial staged whitespace check exposed Git's handling of those CRLF characters; the file-specific `cr-at-eol` attribute corrected that check without modifying the brief or disabling project-wide checks.
+
+This completion record is saved in a separate documentation commit named `docs: record phase 1 environment validation`; use the environment guide's history command to inspect both commits. Final handoff verifies the clean tree and committed source-brief object again.
+
+Engineering status: **VALIDATED**. Student acceptance: **PENDING**. Phase 2 has not started.
 
 ## Known limitations
 
-No project packages, backend/frontend, Compose application stack, databases, or local model have been installed or implemented in this phase. No container was started as part of verification. There is no application security/performance result. Docker engine connectivity is verified; it is not a complete container/deployment test. Selected tool patch versions reflect the machine, not a guarantee of latest security patches; application dependency selection and security checks follow the specified phases.
+No unresolved setup blocker remains. No project packages, backend/frontend, Compose application stack, databases, or local model have been installed or implemented in this phase. No container was started as part of verification. There is no application security/performance result. Docker engine connectivity is verified; it is not a complete container/deployment test. Selected tool patch versions reflect the machine, not a guarantee of latest security patches; application dependency selection and security checks follow the specified phases.
 
 ## Definition of done and next phase
 
