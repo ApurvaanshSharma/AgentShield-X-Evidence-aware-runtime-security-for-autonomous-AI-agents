@@ -5,8 +5,9 @@ from starlette.responses import JSONResponse
 
 
 class LocalWriteBoundary:
-    def __init__(self, app, *, allowed_origins):
+    def __init__(self, app, *, allowed_origins, max_bytes=16_384):
         self.app, self.allowed_origins = app, allowed_origins
+        self.max_bytes = max_bytes
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] != "POST":
@@ -30,7 +31,7 @@ class LocalWriteBoundary:
                 if message["type"] == "http.disconnect":
                     return
                 total += len(message.get("body", b""))
-                if total > 16_384:
+                if total > self.max_bytes:
                     code, status = "REQUEST_TOO_LARGE", 413
                     break
                 messages.append(message)

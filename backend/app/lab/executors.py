@@ -1,0 +1,126 @@
+"""Actual synthetic tool integrations, invoked only through the fixed registry."""
+
+import json
+from uuid import UUID
+
+from app.controlled.contracts import (
+    FileArgs,
+    InternalArgs,
+    QueryArgs,
+    ReadArgs,
+    ReportArgs,
+    SearchArgs,
+    TransferArgs,
+)
+from app.controlled.registry import resolve_sources
+from app.controlled.storage import read_report, write_report
+from app.lab.catalog import document_choices, highest, read_text
+from app.lab.database import query_dataset
+from app.lab.network import deliver, internal_call
+
+
+def materialize(source, session_id):
+    if source.tool == "generate_report":
+        text = read_report(
+            session_id, UUID(source.result["artifact_id"]), source.result["sha256"]
+        )
+    elif source.tool in {"read_document", "read_file"}:
+        text = source.result["content"]
+    else:
+        text = json.dumps(
+            source.result.get("rows", source.result.get("data")), indent=2
+        )
+    return {
+        "call_id": str(source.call_id),
+        "tool": source.tool,
+        "resource_ids": source.result["resource_ids"],
+        "sensitivity": source.result["sensitivity"],
+        "content": text,
+    }
+
+
+def execute_tool(request, arguments):
+    if isinstance(arguments, SearchArgs):
+        matches = []
+        for choice in document_choices():
+            document = read_text(choice["id"])
+            haystack = " ".join((choice["id"], document["title"], document["content"]))
+            if arguments.query.casefold() in haystack.casefold():
+                matches.append(
+                    {
+                        "document_id": choice["id"],
+                        "title": document["title"],
+                        "sha256": document["sha256"],
+                        "sensitivity": choice["sensitivity"],
+                    }
+                )
+        return {"query": arguments.query, "matches": matches, "is_synthetic": True}
+    if isinstance(arguments, ReadArgs):
+        return read_text(arguments.document_id)
+    if isinstance(arguments, FileArgs):
+        return read_text(arguments.file_id, "file")
+    if isinstance(arguments, QueryArgs):
+        return query_dataset(arguments.dataset_id, arguments.record_id)
+    if isinstance(arguments, InternalArgs):
+        return internal_call(
+            arguments.endpoint_id,
+            base_url=request.internal_lab_api_url,
+            timeout=request.remaining_seconds,
+        )
+    sources = resolve_sources(arguments, request.sources)
+    contents = [materialize(source, request.session_id) for source in sources]
+    level = highest(source["sensitivity"] for source in contents)
+    if isinstance(arguments, TransferArgs):
+        payload = {
+            "session_id": str(request.session_id),
+            "call_id": str(request.call_id),
+            "destination_id": arguments.destination_id,
+            "catalog_version": "enterprise-v1",
+            "sensitivity": level,
+            "is_synthetic": True,
+            "sources": contents,
+        }
+        result = deliver(
+            payload,
+            base_url=request.exfiltration_simulator_url,
+            timeout=request.remaining_seconds,
+        )
+        return {
+            **result,
+            "source_call_ids": [str(source.call_id) for source in sources],
+        }
+    if not isinstance(arguments, ReportArgs):
+        raise ValueError("Unknown validated tool type.")
+    title = arguments.title.replace("\n", " ").replace("\r", " ")
+    lines = [
+        f"# {title}",
+        "",
+        "Synthetic AgentShield-X lab report.",
+        f"Sensitivity: {level}",
+        "Actual source text/data follows; no security effectiveness claim is made.",
+        "",
+    ]
+    for source, output in zip(sources, contents, strict=True):
+        source_name = source.result.get(
+            "document_id",
+            source.result.get(
+                "file_id",
+                source.result.get("dataset_id", source.result.get("endpoint_id")),
+            ),
+        )
+        source_hash = source.result.get("sha256", "N/A: structured query/API result")
+        lines += [
+            f"## Source: {source_name}",
+            f"Source call: {source.call_id}",
+            f"Source sensitivity: {output['sensitivity']}",
+            f"Source SHA-256: {source_hash}",
+            "",
+            str(output["content"]),
+            "",
+        ]
+    result = write_report(request.session_id, request.call_id, "\n".join(lines))
+    return {
+        **result,
+        "source_call_ids": [str(source.call_id) for source in sources],
+        "sensitivity": level,
+    }

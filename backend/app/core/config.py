@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     test_database_url: SecretStr | None = None
     model_name: str = Field(default="", max_length=120, pattern=r"^[a-zA-Z0-9_.:/-]*$")
     ollama_url: str = "http://127.0.0.1:11434"
+    internal_lab_api_url: str = "http://127.0.0.1:9001"
+    exfiltration_simulator_url: str = "http://127.0.0.1:9000/exfiltration-simulator"
 
     @property
     def cors_origins(self) -> list[str]:

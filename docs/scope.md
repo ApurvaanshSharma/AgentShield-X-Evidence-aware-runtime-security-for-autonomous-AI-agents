@@ -14,7 +14,7 @@ Only documentation is created. Do not initialize Git, install dependencies, crea
 
 Phase 0 was accepted on 4 November 2026. Phase 1 was then authorized to verify the development environment, document installation, create `.gitignore`/`.env.example`, and initialize local Git history. The Phase 0 restrictions above describe that completed phase; they did not prohibit its explicitly authorized successor. Application scaffolding waited for Phase 2.
 
-The student subsequently accepted Phases 1–3. Phase 2 supplied the API/interface foundation; Phase 3 added PostgreSQL, mappings, migrations, fixtures, and read-only catalogs. Phase 4 now supplies the offline controlled loop, three executable tools, two minimal synthetic execution documents, durable session commands/events, and a working browser control panel. The larger six-group enterprise resource environment and remaining integrations remain Phase 5; runtime security remains Phase 6 onward. Later ownership folders still contain notes only until their phases are authorized.
+The student subsequently accepted Phases 1–4. Phase 2 supplied the API/interface foundation; Phase 3 added PostgreSQL/migrations; Phase 4 supplied the offline loop, first three tools and durable session commands. Phase 5 now supplies all seven tool categories, all six synthetic resource groups, four explicit classifications, real database/file/API/local receiver integrations and normal source-backed workflows. Later security ownership folders remain reserved until their phases are authorized. Runtime security begins in Phase 6.
 
 ## Complete-project scope: planned for later phases
 

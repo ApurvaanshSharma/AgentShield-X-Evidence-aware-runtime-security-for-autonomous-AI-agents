@@ -1,4 +1,4 @@
-"""Fixed child-process entry point. JSON in/out; no application settings or DB."""
+"""Fixed JSON worker; no app credentials. Lab database access is read-only."""
 
 import sys
 

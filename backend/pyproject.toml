@@ -2,7 +2,10 @@
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra -p no:cacheprovider"
-markers = ["database: requires the explicitly named local PostgreSQL test database"]
+markers = [
+    "database: requires the explicitly named local PostgreSQL test database",
+    "lab_services: requires the actual Phase 5 internal and simulator loopback services",
+]
 
 [tool.ruff]
 target-version = "py314"

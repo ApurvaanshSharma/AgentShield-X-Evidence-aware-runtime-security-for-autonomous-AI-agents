@@ -1,0 +1,4 @@
+SYNTHETIC CUSTOMER DATA DICTIONARY
+customer_id: fictional stable identifier.
+display_name: invented demo label. region and account_tier: fictional categorical values.
+No actual customer is represented.

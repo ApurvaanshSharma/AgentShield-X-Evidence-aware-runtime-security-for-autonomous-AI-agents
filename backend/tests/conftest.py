@@ -10,6 +10,12 @@ from sqlalchemy.orm import Session
 
 def pytest_addoption(parser):
     parser.addoption(
+        "--lab-services",
+        action="store_true",
+        default=False,
+        help="Enable actual loopback-service tests; start the Phase 5 services first.",
+    )
+    parser.addoption(
         "--database",
         action="store_true",
         default=False,
@@ -18,6 +24,14 @@ def pytest_addoption(parser):
 
 
 def pytest_collection_modifyitems(config, items):
+    if not config.getoption("--lab-services"):
+        for item in items:
+            if "lab_services" in item.keywords:
+                item.add_marker(
+                    pytest.mark.skip(
+                        reason="Use --lab-services with the local lab services running."
+                    )
+                )
     if not config.getoption("--database"):
         skip = pytest.mark.skip(
             reason="Use --database for the isolated PostgreSQL tests."

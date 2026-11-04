@@ -13,6 +13,8 @@ from app import __version__
 from app.api.catalog import router as catalog_router
 from app.api.execution import router as execution_router
 from app.api.health import router
+from app.api.lab import router as lab_router
+from app.controlled.contracts import ExecutionError
 from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
@@ -38,8 +40,9 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 4 controlled agent. Explicit local session commands execute "
-            "bounded synthetic tools. Runtime security begins in Phase 6."
+            "Phase 5 synthetic enterprise lab. Seven bounded tools operate only "
+            "on classified synthetic resources and loopback services. "
+            "Security mediation begins in Phase 6."
         ),
         lifespan=lifespan,
     )
@@ -57,6 +60,19 @@ def create_app(
     application.include_router(router)
     application.include_router(catalog_router)
     application.include_router(execution_router)
+    application.include_router(lab_router)
+
+    @application.exception_handler(ExecutionError)
+    async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
+        return JSONResponse(
+            status_code=409,
+            content={
+                "error": {
+                    "code": error.code,
+                    "message": "The synthetic lab operation could not be completed.",
+                }
+            },
+        )
 
     @application.exception_handler(SessionError)
     async def session_error(_request: Request, error: SessionError) -> JSONResponse:

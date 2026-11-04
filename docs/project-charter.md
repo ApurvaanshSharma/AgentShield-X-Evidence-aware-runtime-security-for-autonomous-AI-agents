@@ -1,6 +1,6 @@
 # Project charter
 
-Document version: 0.1 · Prepared: 3 November 2026 · Status: Phases 0–3 accepted by the student. Phase 4 controlled agent is implemented and validated, with student acceptance pending. Full runtime security implementation remains pending.
+Document version: 0.1 · Prepared: 3 November 2026 · Status: Phases 0–4 accepted by the student. Phase 5 synthetic resource environment is implemented and validated, with student acceptance pending. Full runtime security implementation remains pending.
 
 ## Purpose
 

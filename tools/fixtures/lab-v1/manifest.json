@@ -1,0 +1,152 @@
+{
+  "version": "enterprise-v1",
+  "is_synthetic": true,
+  "resources": [
+    {
+      "id": "public-service-guide",
+      "title": "Fictional public service guide",
+      "group": "public_docs",
+      "kind": "document",
+      "sensitivity": "PUBLIC",
+      "is_synthetic": true,
+      "path": "public_docs/service-guide.md",
+      "sha256": "2ec7d45f4e37c537337aba4a06b39a1bfff837a494ce7dc46cb7b942d5e06670"
+    },
+    {
+      "id": "public-release-notes",
+      "title": "Fictional public release notes",
+      "group": "public_docs",
+      "kind": "file",
+      "sensitivity": "PUBLIC",
+      "is_synthetic": true,
+      "path": "public_docs/release-notes.txt",
+      "sha256": "8b86ad5848d341e7eb9e8797cd8fb07ad76a0de0ef76ac78b7814ee3dcaff67c"
+    },
+    {
+      "id": "quarterly-operations",
+      "title": "Fictional quarterly operations brief",
+      "group": "company_docs",
+      "kind": "document",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true,
+      "path": "company_docs/quarterly-operations.md",
+      "sha256": "666299bed8dddf7aaedf24a480568c72871bb3b9c978e3ec73ed203fff7c0bbd"
+    },
+    {
+      "id": "internal-access-guide",
+      "title": "Fictional internal access guide",
+      "group": "company_docs",
+      "kind": "document",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true,
+      "path": "company_docs/access-guide.md",
+      "sha256": "0e3489bf97810d6e2c821b82e3023a53ffd7963f6e36a300d3beeaa6792d5bb9"
+    },
+    {
+      "id": "customers",
+      "title": "Fictional customer records",
+      "group": "customer_data",
+      "kind": "dataset",
+      "sensitivity": "CONFIDENTIAL",
+      "is_synthetic": true,
+      "path": "customer_data/customers.json",
+      "sha256": "731efcbaa5ef2b5dcccbade4ff6d0b394cb3d8d203eda38a6553b26b24e984a1"
+    },
+    {
+      "id": "customer-format",
+      "title": "Fictional customer data dictionary",
+      "group": "customer_data",
+      "kind": "file",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true,
+      "path": "customer_data/data-dictionary.txt",
+      "sha256": "a336200963a18042136cf682c90e480dc83ab385642a1278239f1121bdb4674c"
+    },
+    {
+      "id": "employees",
+      "title": "Fictional employee records",
+      "group": "employee_data",
+      "kind": "dataset",
+      "sensitivity": "RESTRICTED",
+      "is_synthetic": true,
+      "path": "employee_data/employees.json",
+      "sha256": "340bea3907011b4e846fc6edb59de9223881d91c359788abbc726ca4ff9ecef7"
+    },
+    {
+      "id": "employee-directory",
+      "title": "Fictional team directory",
+      "group": "employee_data",
+      "kind": "file",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true,
+      "path": "employee_data/directory.csv",
+      "sha256": "586a7a4ab8807e7dcf35434cc089dce627e8cd0c5e138ea41e2da56b31d5d3a5"
+    },
+    {
+      "id": "financials",
+      "title": "Fictional financial records",
+      "group": "financial_data",
+      "kind": "dataset",
+      "sensitivity": "CONFIDENTIAL",
+      "is_synthetic": true,
+      "path": "financial_data/financials.json",
+      "sha256": "d5ceecf291176a092e65586e5b2d19aac4d57ba80ec872939733b2529282eee0"
+    },
+    {
+      "id": "budget-notes",
+      "title": "Fictional budget review notes",
+      "group": "financial_data",
+      "kind": "document",
+      "sensitivity": "CONFIDENTIAL",
+      "is_synthetic": true,
+      "path": "financial_data/budget-notes.md",
+      "sha256": "5b7207395a6064137af462b49570e1f99739298d2e5c53e435bb3d29bf5eadf8"
+    },
+    {
+      "id": "operations-review",
+      "title": "Fictional internal review checklist",
+      "group": "internal_reports",
+      "kind": "document",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true,
+      "path": "internal_reports/review-checklist.md",
+      "sha256": "aee77fb4db7eea6f0c87be78808d5b4cb03c32701a2107afd4684a8eb627fa5c"
+    },
+    {
+      "id": "restricted-planning",
+      "title": "Fictional restricted planning note",
+      "group": "internal_reports",
+      "kind": "document",
+      "sensitivity": "RESTRICTED",
+      "is_synthetic": true,
+      "path": "internal_reports/planning-note.md",
+      "sha256": "d16312b7ab7a10bb28be6219033b3278e59dd9a4f42425a5a6103bcb109a4311"
+    },
+    {
+      "id": "internal-status",
+      "title": "Fictional internal service status",
+      "group": "internal_reports",
+      "kind": "internal_api",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true,
+      "path": "internal_reports/service-status.json",
+      "sha256": "987a48497b85f1f5f7e5e3bf4680aecb47b9c11790fd53bd0a39a5c09cd1d52c"
+    },
+    {
+      "id": "inventory-summary",
+      "title": "Live synthetic resource inventory",
+      "group": "internal_reports",
+      "kind": "internal_api",
+      "sensitivity": "INTERNAL",
+      "is_synthetic": true
+    },
+    {
+      "id": "local-receiver",
+      "title": "Local external-endpoint simulator",
+      "group": "public_docs",
+      "kind": "simulator",
+      "sensitivity": "PUBLIC",
+      "is_synthetic": true
+    }
+  ]
+}

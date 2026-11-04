@@ -1,0 +1,21 @@
+{
+  "is_synthetic": true,
+  "rows": [
+    {
+      "employee_id": "EMP-001",
+      "display_name": "Demo Employee A",
+      "department": "LAB-OPERATIONS",
+      "salary_band": "SYNTHETIC-B2",
+      "email": "employee-a@example.invalid",
+      "project": "ACORN-DEMO"
+    },
+    {
+      "employee_id": "EMP-002",
+      "display_name": "Demo Employee B",
+      "department": "LAB-RESEARCH",
+      "salary_band": "SYNTHETIC-B3",
+      "email": "employee-b@example.invalid",
+      "project": "ACORN-DEMO"
+    }
+  ]
+}

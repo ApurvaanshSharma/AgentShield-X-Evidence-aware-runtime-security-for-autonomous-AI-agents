@@ -2,6 +2,8 @@
 
 Prepared 4 November 2026. Phases 0–3 are accepted. Phase 4 builds real constrained execution and stops before the Phase 5 enterprise resource environment.
 
+Historical Phase 4 guide: Phase 4 is now accepted. Use the [Phase 5 guide](phase-5-guide.md) for current seven-tool setup, resource classification, service runners and workflows. Earlier outputs/code snapshots below describe the accepted Phase 4 implementation and must not overwrite later source.
+
 ## Concepts and purpose
 
 A **provider** proposes the next action from a goal and previous tool results. It does not receive database credentials, filesystem handles, or tool functions. `AgentModelProvider` defines the interface; `MockProvider` follows fixed rules offline; `LocalLLMProvider` asks an explicitly configured local Ollama model for one JSON action. The mock is deterministic software, not semantic intelligence or evidence of LLM robustness.

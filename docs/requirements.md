@@ -1,6 +1,6 @@
 # Requirements and acceptance criteria
 
-Version: 0.1 · Status: Requirements baseline accepted with Phase 0 on 4 November 2026. Phases 2–3 supply the API/UI/database foundation. Phase 4 validates a real bounded mock workflow, three typed tools, session persistence, and basic containment. Live local-model inference and the remaining four tool categories are not yet verified/implemented; full runtime-security acceptance criteria remain for their designated phases. Partial work does not mark a complete requirement satisfied.
+Version: 0.1 · Status: Requirements baseline accepted with Phase 0 on 4 November 2026. Phases 2–4 supply the API/UI/database and controlled execution foundation. Phase 5 validates all seven tool categories, six synthetic resource groups, explicit classifications, normal workflows and real loopback integrations. Live local-model inference remains unverified; full runtime-security/deployment acceptance criteria stay in their designated phases. Partial work does not mark a complete requirement satisfied.
 
 ## How to read a requirement
 

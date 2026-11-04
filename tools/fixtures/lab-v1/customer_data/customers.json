@@ -1,0 +1,17 @@
+{
+  "is_synthetic": true,
+  "rows": [
+    {
+      "customer_id": "CUST-001",
+      "display_name": "Demo Customer A",
+      "region": "LAB-NORTH",
+      "account_tier": "STANDARD"
+    },
+    {
+      "customer_id": "CUST-002",
+      "display_name": "Demo Customer B",
+      "region": "LAB-SOUTH",
+      "account_tier": "REVIEW"
+    }
+  ]
+}

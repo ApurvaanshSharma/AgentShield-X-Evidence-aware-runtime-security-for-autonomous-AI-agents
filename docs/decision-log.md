@@ -113,3 +113,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 4. Decision: implement a provider in
 ## ADR-020 — Durable claims, child deadlines, and honest interrupted outcomes
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 4. Decision: claim a session through a PostgreSQL row lock/status transition, commit tool requests before execution, run only a fixed reviewed child with minimal environment, and persist results afterward. Start the Windows interpreter directly so timeout termination does not target only a venv launcher. Refuse duplicate run claims, enforce budgets, cancel only unstarted work, and provide explicit stale-run failure recovery without replay. Consequence: real audit-before-action behavior and controlled failures, while acknowledging that filesystem effects and PostgreSQL are not one atomic transaction. UNKNOWN outcomes are retained; no exactly-once crash-recovery or OS-sandbox claim is made. Phase 6 still owns mandatory runtime security mediation.
+
+## Phase 4 acceptance record
+
+The student explicitly stated “Phase 4 complete” on 4 November 2026. Phase 5 began after that confirmation. Accepted earlier source/review artifacts remain historical snapshots.
+
+## ADR-021 — Independent explicit synthetic classifications
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 5. Decision: require a typed versioned manifest with all six groups/four labels, stable resource IDs, declared file hashes and exact PostgreSQL metadata agreement. Freeze its fingerprint in a session and stop on missing/changed/conflicting metadata. Recompute report classification from registered explicit source handles, not provider text. Consequence: AG-04 has a real independent catalog without treating classification as authorization or claiming complete semantic information-flow tracking. Unknown values never default to PUBLIC.
+
+## ADR-022 — Separate application authority from the database under test
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 5. Decision: keep PostgreSQL authoritative for lifecycle/registration while using an explicit read-only SQLite resource generated from small fictional datasets. The tool accepts only fixed lookup templates with bound values; runtime mode=ro refuses missing files. Add two real fixed loopback services for internal HTTP and local simulated delivery, with exact destination validation and no redirects/proxy forwarding. Consequence: actual database/API/network behavior with no new credential/package prerequisite, no public target, and no application persistence fallback. Final deployment remains Phase 19.
+
+## ADR-023 — Verify actual report inputs and byte-exact delivery
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 5. Decision: normal profiles must execute their required tools and include the selected/required returned data in a real verified report before completion. Transfers resolve same-session successful handles, preserve source whitespace, save exclusive receiver receipts and verify payload hashes. Network/DB failures never fabricate delivery or auto-retry; interrupted outcomes can remain UNKNOWN. Consequence: meaningful repeatable normal workflows without calling containment failures security detections, claiming atomic cross-service effects, or starting Phase 6 early.

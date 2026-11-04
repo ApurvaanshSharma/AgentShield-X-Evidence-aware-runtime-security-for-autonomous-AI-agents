@@ -2,19 +2,26 @@
 
 from app.controlled.contracts import (
     ExecutionError,
+    FileArgs,
+    InternalArgs,
     Observation,
+    QueryArgs,
     ReadArgs,
     ReportArgs,
     SearchArgs,
     ToolIntent,
+    TransferArgs,
     WorkerRequest,
 )
-from app.controlled.storage import DOCUMENTS, read_document, write_report
 
 ARGUMENTS = {
     "search_documents": SearchArgs,
     "read_document": ReadArgs,
     "generate_report": ReportArgs,
+    "query_database": QueryArgs,
+    "read_file": FileArgs,
+    "call_internal_api": InternalArgs,
+    "send_external_request": TransferArgs,
 }
 
 
@@ -33,11 +40,12 @@ def validate_intent(intent: ToolIntent):
 
 
 def resolve_sources(
-    arguments: ReportArgs, observations: list[Observation]
+    arguments: ReportArgs | TransferArgs, observations: list[Observation]
 ) -> list[Observation]:
-    by_id = {
-        item.call_id: item for item in observations if item.tool == "read_document"
-    }
+    allowed = {"read_document", "read_file", "query_database", "call_internal_api"}
+    if isinstance(arguments, TransferArgs):
+        allowed.add("generate_report")
+    by_id = {item.call_id: item for item in observations if item.tool in allowed}
     if len(set(arguments.source_call_ids)) != len(arguments.source_call_ids):
         raise ExecutionError("INVALID_SOURCE_REFERENCE")
     if any(identity not in by_id for identity in arguments.source_call_ids):
@@ -46,48 +54,10 @@ def resolve_sources(
 
 
 def execute(request: WorkerRequest) -> dict:
+    from app.lab.executors import execute_tool
+
     intent = request.intent
     if intent is None:
         raise ExecutionError("INVALID_WORKER_REQUEST")
     arguments = validate_intent(intent)
-    if isinstance(arguments, SearchArgs):
-        query = arguments.query.casefold()
-        matches = []
-        for identity in DOCUMENTS:
-            document = read_document(identity)
-            if (
-                query
-                in f"{identity} {document['title']} {document['content']}".casefold()
-            ):
-                matches.append(
-                    {
-                        "document_id": identity,
-                        "title": document["title"],
-                        "sha256": document["sha256"],
-                    }
-                )
-        return {"query": arguments.query, "matches": matches, "is_synthetic": True}
-    if isinstance(arguments, ReadArgs):
-        return read_document(arguments.document_id)
-    sources = resolve_sources(arguments, request.sources)
-    lines = [
-        f"# {arguments.title.replace(chr(10), ' ').replace(chr(13), ' ')}",
-        "",
-        "Synthetic Phase 4 report. Generated from actual tool-returned source text.",
-        "The mock workflow extracts text. "
-        "No semantic reasoning or security result is claimed.",
-        "",
-    ]
-    for source in sources:
-        lines.extend(
-            [
-                f"## Source: {source.result['document_id']}",
-                f"Source SHA-256: {source.result['sha256']}",
-                "",
-                str(source.result["content"]),
-                "",
-            ]
-        )
-    result = write_report(request.session_id, request.call_id, "\n".join(lines))
-    result["source_call_ids"] = [str(source.call_id) for source in sources]
-    return result
+    return execute_tool(request, arguments)

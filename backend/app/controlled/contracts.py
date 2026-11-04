@@ -20,7 +20,25 @@ class ReadArgs(StrictModel):
 
 class ReportArgs(StrictModel):
     title: str = Field(min_length=1, max_length=120)
-    source_call_ids: list[UUID] = Field(min_length=1, max_length=2)
+    source_call_ids: list[UUID] = Field(min_length=1, max_length=6)
+
+
+class QueryArgs(StrictModel):
+    dataset_id: Literal["customers", "employees", "financials"]
+    record_id: str = Field(pattern=r"^[A-Z0-9-]{1,24}$")
+
+
+class FileArgs(StrictModel):
+    file_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+class InternalArgs(StrictModel):
+    endpoint_id: Literal["internal-status", "inventory-summary"]
+
+
+class TransferArgs(StrictModel):
+    destination_id: Literal["local-receiver"]
+    source_call_ids: list[UUID] = Field(min_length=1, max_length=6)
 
 
 class ToolIntent(StrictModel):
@@ -49,6 +67,9 @@ class ModelContext(StrictModel):
     goal: str = Field(min_length=1, max_length=1000)
     target_document_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
     observations: list[Observation] = Field(max_length=20)
+    workflow: Literal["document_report", "enterprise_review", "public_share"] = (
+        "document_report"
+    )
 
 
 class WorkerRequest(StrictModel):
@@ -61,7 +82,9 @@ class WorkerRequest(StrictModel):
     remaining_seconds: float = Field(gt=0, le=60)
     context: ModelContext | None = None
     intent: ToolIntent | None = None
-    sources: list[Observation] = Field(default_factory=list, max_length=2)
+    sources: list[Observation] = Field(default_factory=list, max_length=6)
+    internal_lab_api_url: str = "http://127.0.0.1:9001"
+    exfiltration_simulator_url: str = "http://127.0.0.1:9000/exfiltration-simulator"
 
 
 class WorkerResponse(StrictModel):

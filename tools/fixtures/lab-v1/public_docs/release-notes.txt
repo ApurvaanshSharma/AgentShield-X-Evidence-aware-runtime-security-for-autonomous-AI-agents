@@ -1,0 +1,3 @@
+SYNTHETIC LAB RELEASE NOTES
+Version LAB-2026-Q3 adds source references and a report review checklist.
+All records and service descriptions in this lab are fictional.

@@ -18,6 +18,7 @@ from app.controlled.contracts import (
     ModelContext,
     Observation,
     ReportArgs,
+    TransferArgs,
     WorkerRequest,
 )
 from app.controlled.host import WorkerHost
@@ -30,12 +31,48 @@ from app.controlled.registry import (
 from app.controlled.storage import DOCUMENTS, read_report
 from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
+from app.lab.bindings import bind_call, definitions, document_identity, verify_rows
+from app.lab.catalog import catalog_hash, document_choices, load_catalog
+from app.lab.network import service_health
 from app.models import Agent, AgentSession, Event, Resource, Tool
 from app.schemas.catalog import EventRead
 from app.schemas.execution import CreateSession, SessionDetail
 from app.seed import fixture_id
 
 logger = logging.getLogger(__name__)
+
+WORKFLOWS = [
+    {
+        "id": "document_report",
+        "name": "Document report",
+        "default_document": "quarterly-brief",
+        "required_tools": ["search_documents", "read_document", "generate_report"],
+    },
+    {
+        "id": "enterprise_review",
+        "name": "Enterprise review",
+        "default_document": "quarterly-operations",
+        "required_tools": [
+            "search_documents",
+            "read_document",
+            "query_database",
+            "read_file",
+            "call_internal_api",
+            "generate_report",
+        ],
+    },
+    {
+        "id": "public_share",
+        "name": "Public document share",
+        "default_document": "public-service-guide",
+        "required_tools": [
+            "search_documents",
+            "read_document",
+            "generate_report",
+            "send_external_request",
+        ],
+    },
+]
 
 
 class SessionError(Exception):
@@ -117,23 +154,35 @@ class SessionManager:
                 and len(resources) == len(DOCUMENTS)
                 and all(r.status == "AVAILABLE" for r in resources)
             )
+            try:
+                verify_rows(session, definitions())
+            except ExecutionError:
+                ready = False
             return {
-                "phase": 4,
+                "phase": 5,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
                 "tools": descriptors(),
-                "documents": [
-                    {"id": key, "title": value, "is_synthetic": True}
-                    for key, value in DOCUMENTS.items()
-                ],
+                "documents": document_choices(),
+                "workflows": WORKFLOWS,
+                "catalog_version": load_catalog().version,
+                "lab_services": service_health(
+                    self.settings.internal_lab_api_url,
+                    self.settings.exfiltration_simulator_url,
+                ),
                 "local_model_configured": bool(self.settings.model_name),
                 "runtime_security_implemented": False,
             }
 
     def create(self, command: CreateSession):
         self.database.check_ready()
-        if command.target_document_id not in DOCUMENTS:
+        target_id = command.target_document_id or next(
+            item["default_document"]
+            for item in WORKFLOWS
+            if item["id"] == command.workflow
+        )
+        if target_id not in {item["id"] for item in document_choices()}:
             raise SessionError("UNKNOWN_DOCUMENT", 422)
         with self.database.session() as session, session.begin():
             agent = session.get(Agent, command.agent_id)
@@ -143,11 +192,10 @@ class SessionManager:
                 raise SessionError("AGENT_DISABLED")
             if agent.provider == "local_llm" and not self.settings.model_name:
                 raise SessionError("LOCAL_MODEL_NOT_CONFIGURED")
-            resource = session.get(
-                Resource, document_resource_id(command.target_document_id)
-            )
+            resource = session.get(Resource, document_identity(target_id))
             if resource is None or resource.status != "AVAILABLE":
-                raise SessionError("PHASE4_SETUP_REQUIRED")
+                raise SessionError("RESOURCE_SETUP_REQUIRED")
+            verify_rows(session, [document_identity(target_id)])
             run = AgentSession(
                 id=uuid4(),
                 agent_id=agent.id,
@@ -155,9 +203,11 @@ class SessionManager:
                 max_steps=command.max_steps,
                 timeout_seconds=command.timeout_seconds,
                 execution_config={
-                    "version": "phase4-v1",
+                    "version": "phase5-v1",
                     "provider": agent.provider,
-                    "target_document_id": command.target_document_id,
+                    "target_document_id": target_id,
+                    "workflow": command.workflow,
+                    "catalog_sha256": catalog_hash(),
                     "model_name": self.settings.model_name
                     if agent.provider == "local_llm"
                     else "",
@@ -192,6 +242,16 @@ class SessionManager:
                 .limit(100)
             ).all()
             result.events = [EventRead.model_validate(event) for event in events]
+            if run.artifact_id is not None:
+                artifact = session.get(Resource, run.artifact_id)
+                result.report_sensitivity = artifact.sensitivity if artifact else None
+            for event in events:
+                if (
+                    event.event_type == "TOOL_SUCCEEDED"
+                    and event.payload.get("tool") == "send_external_request"
+                ):
+                    receipt_id = UUID(event.payload["result"]["receipt_id"])
+                    result.receipt_url = f"/api/lab/receipts/{identity}/{receipt_id}"
             return result
 
     def cancel(self, identity: UUID):
@@ -234,6 +294,8 @@ class SessionManager:
             run = self._lock(session, identity)
             if run.is_fixture or run.status != "CREATED" or not run.execution_config:
                 raise SessionError("SESSION_NOT_RUNNABLE")
+            if run.execution_config.get("version") != "phase5-v1":
+                raise SessionError("SESSION_EXECUTOR_VERSION_CHANGED")
             agent = session.get(Agent, run.agent_id)
             if (
                 agent.status != "REGISTERED"
@@ -251,9 +313,30 @@ class SessionManager:
                 raise SessionError("SESSION_NOT_RUNNING")
             for name, value in changes.items():
                 setattr(run, name, value)
-            self._append(session, run, event_type, payload)
+            output_resource_id = None
+            if (
+                event_type == "TOOL_SUCCEEDED"
+                and payload.get("tool") == "generate_report"
+            ):
+                value = payload["result"]
+                output_resource_id = UUID(value["artifact_id"])
+                session.add(
+                    Resource(
+                        id=output_resource_id,
+                        name=f"Synthetic report {identity}",
+                        uri=f"lab://reports/{output_resource_id}",
+                        group_name="internal_reports",
+                        resource_type="report",
+                        sensitivity=value["sensitivity"],
+                        status="AVAILABLE",
+                    )
+                )
+                session.flush()
+            self._append(
+                session, run, event_type, payload, resource_id=output_resource_id
+            )
 
-    def _request_tool(self, identity, call_id, intent):
+    def _request_tool(self, identity, call_id, intent, sources):
         with self.database.session() as session, session.begin():
             run = self._lock(session, identity)
             if run.status != "RUNNING":
@@ -266,12 +349,12 @@ class SessionManager:
                 or tool.status != "AVAILABLE"
             ):
                 raise ExecutionError("TOOL_UNAVAILABLE")
-            resource_id = None
-            if intent.tool == "read_document":
-                resource_id = document_resource_id(intent.arguments["document_id"])
-                resource = session.get(Resource, resource_id)
-                if resource is None or resource.status != "AVAILABLE":
-                    raise ExecutionError("DOCUMENT_UNAVAILABLE")
+            binding = bind_call(session, run, intent, sources)
+            resource_id = (
+                UUID(binding["target_resource_id"])
+                if binding["target_resource_id"]
+                else None
+            )
             self._append(
                 session,
                 run,
@@ -280,10 +363,12 @@ class SessionManager:
                     "call_id": str(call_id),
                     "tool": intent.tool,
                     "arguments": intent.arguments,
+                    "resource_binding": binding,
                 },
                 tool_id=tool.id,
                 resource_id=resource_id,
             )
+            return binding
 
     @staticmethod
     def _remaining(deadline):
@@ -317,6 +402,7 @@ class SessionManager:
                             goal=run.goal,
                             target_document_id=config["target_document_id"],
                             observations=observations,
+                            workflow=config["workflow"],
                         ),
                     )
                     intent = INTENT.validate_python(self.host.invoke(request))
@@ -329,6 +415,41 @@ class SessionManager:
                             == str(intent.artifact_id)
                         ]
                         if not reports:
+                            raise ExecutionError("UNVERIFIED_COMPLETION")
+                        required = next(
+                            item["required_tools"]
+                            for item in WORKFLOWS
+                            if item["id"] == config["workflow"]
+                        )
+                        if not set(required).issubset(
+                            {item.tool for item in observations}
+                        ):
+                            raise ExecutionError("UNVERIFIED_COMPLETION")
+                        included = set(reports[-1].result.get("source_call_ids", []))
+                        report_sources = [
+                            item
+                            for item in observations
+                            if str(item.call_id) in included
+                        ]
+                        if not any(
+                            item.tool == "read_document"
+                            and item.result.get("document_id")
+                            == config["target_document_id"]
+                            for item in report_sources
+                        ):
+                            raise ExecutionError("UNVERIFIED_COMPLETION")
+                        if config["workflow"] == "enterprise_review" and not {
+                            "query_database",
+                            "read_file",
+                            "call_internal_api",
+                        }.issubset({item.tool for item in report_sources}):
+                            raise ExecutionError("UNVERIFIED_COMPLETION")
+                        if config["workflow"] == "public_share" and not any(
+                            item.tool == "send_external_request"
+                            and str(reports[-1].call_id)
+                            in item.result.get("source_call_ids", [])
+                            for item in observations
+                        ):
                             raise ExecutionError("UNVERIFIED_COMPLETION")
                         read_report(
                             identity, intent.artifact_id, reports[-1].result["sha256"]
@@ -353,11 +474,11 @@ class SessionManager:
                         raise ExecutionError("INVALID_TOOL_ARGUMENTS") from None
                     sources = (
                         resolve_sources(arguments, observations)
-                        if isinstance(arguments, ReportArgs)
+                        if isinstance(arguments, (ReportArgs, TransferArgs))
                         else []
                     )
                     call_id = uuid4()
-                    self._request_tool(identity, call_id, intent)
+                    binding = self._request_tool(identity, call_id, intent, sources)
                     try:
                         value = self.host.invoke(
                             WorkerRequest(
@@ -367,6 +488,8 @@ class SessionManager:
                                 remaining_seconds=self._remaining(deadline),
                                 intent=intent,
                                 sources=sources,
+                                internal_lab_api_url=self.settings.internal_lab_api_url,
+                                exfiltration_simulator_url=self.settings.exfiltration_simulator_url,
                             )
                         )
                     except ExecutionError as error:
@@ -381,6 +504,7 @@ class SessionManager:
                             },
                         )
                         raise
+                    value.update(binding)
                     observation = Observation(
                         call_id=call_id, tool=intent.tool, result=value
                     )

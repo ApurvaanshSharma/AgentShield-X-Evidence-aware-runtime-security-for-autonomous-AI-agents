@@ -1,6 +1,6 @@
 # Phase 4 review and validation record
 
-Prepared 4 November 2026. Engineering validation **PASSED**. Student acceptance **PENDING**.
+Prepared 4 November 2026. Engineering validation **PASSED**. Student acceptance **ACCEPTED**.
 
 ## Delivered
 
@@ -50,7 +50,7 @@ The filesystem and PostgreSQL are not atomically committed together. Interrupted
 
 ## Phase gate
 
-The API/frontend/PostgreSQL are left running for review. Do not start duplicates. Phase 4 is awaiting student acceptance; **Phase 5 has not started**.
+The API/frontend/PostgreSQL were left running for review. The student explicitly stated **“Phase 4 complete”** on 4 November 2026. Phase 5 began only after this acceptance. The evidence above remains the historical Phase 4 record.
 
 ## Final source checks
 

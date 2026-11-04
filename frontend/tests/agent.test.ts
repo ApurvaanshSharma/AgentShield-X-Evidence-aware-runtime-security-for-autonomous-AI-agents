@@ -39,6 +39,52 @@ test("rejects a successful response with an invalid session contract", async () 
   );
 });
 
+test("renders no invented public label for an unknown inventory classification", async () => {
+  const item = {
+    id: "test",
+    resource_id: created.id,
+    name: "Synthetic test",
+    group: "public_docs",
+    kind: "document",
+    status: "AVAILABLE",
+    sensitivity: "UNKNOWN",
+    is_synthetic: true,
+  };
+  await assert.rejects(
+    agentRequest("http://localhost:8000", "/api/lab/resources", {
+      fetcher: async () =>
+        new Response(JSON.stringify({ catalog_version: "enterprise-v1", total: 1, items: [item] })),
+    }),
+    /invalid agent response/,
+  );
+});
+
+test("accepts actual classified inventory without issuing a command", async () => {
+  const item = {
+    id: "test",
+    resource_id: created.id,
+    name: "Synthetic test",
+    group: "public_docs",
+    kind: "document",
+    status: "AVAILABLE",
+    sensitivity: "PUBLIC",
+    is_synthetic: true,
+  };
+  const value = await agentRequest<{ total: number }>(
+    "http://localhost:8000",
+    "/api/lab/resources",
+    {
+      fetcher: async (_url, options) => {
+        assert.equal(options?.method, "GET");
+        return new Response(
+          JSON.stringify({ catalog_version: "enterprise-v1", total: 1, items: [item] }),
+        );
+      },
+    },
+  );
+  assert.equal(value.total, 1);
+});
+
 test("does not retry an ambiguous failed command or expose error bodies", async () => {
   let calls = 0;
   await assert.rejects(

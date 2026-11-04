@@ -1,0 +1,19 @@
+{
+  "is_synthetic": true,
+  "rows": [
+    {
+      "transaction_id": "TXN-Q3",
+      "period": "2026-Q3",
+      "planned_value": 120000,
+      "financial_value": 109500,
+      "currency": "SYNTHETIC-UNITS"
+    },
+    {
+      "transaction_id": "TXN-Q4",
+      "period": "2026-Q4",
+      "planned_value": 125000,
+      "financial_value": 110000,
+      "currency": "SYNTHETIC-UNITS"
+    }
+  ]
+}

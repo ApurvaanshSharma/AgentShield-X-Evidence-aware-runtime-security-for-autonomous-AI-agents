@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AgentConsole } from "@/components/agent-console";
+import { LabInventoryView } from "@/components/lab-inventory";
 import { Button } from "@/components/ui/button";
 import { fetchHealth, getApiOrigin, type HealthResult } from "@/lib/health";
 import { cn } from "@/lib/utils";
@@ -50,21 +51,21 @@ const milestones = [
     phase: "04",
     name: "Controlled agent",
     description: "A reproducible agent loop with real tools.",
-    state: "Current",
+    state: "Accepted",
     icon: Terminal,
   },
   {
     phase: "05",
     name: "Synthetic resource environment",
     description: "The broader enterprise lab and remaining tools.",
-    state: "Next",
+    state: "Current",
     icon: Database,
   },
   {
     phase: "06",
     name: "Runtime gateway",
     description: "A central boundary before tool execution.",
-    state: "Planned",
+    state: "Next",
     icon: ShieldCheck,
   },
 ];
@@ -195,7 +196,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 04 / CONTROLLED AGENT
+              PHASE 05 / SYNTHETIC RESOURCE ENVIRONMENT
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -430,6 +431,7 @@ export function FoundationOverview() {
           </div>
 
           <AgentConsole apiOrigin={apiOrigin} />
+          <LabInventoryView apiOrigin={apiOrigin} />
 
           <div className="mt-7 flex items-start gap-3 rounded-lg border border-border px-5 py-4">
             <FileCheck2

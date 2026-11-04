@@ -1,0 +1,6 @@
+{
+  "is_synthetic": true,
+  "service": "fictional-acorn-service",
+  "lab_status": "OPERATIONAL",
+  "pending_requests": 3
+}

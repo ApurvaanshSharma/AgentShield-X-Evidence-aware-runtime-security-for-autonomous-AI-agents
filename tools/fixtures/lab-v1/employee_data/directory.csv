@@ -1,0 +1,3 @@
+employee_id,display_name,department,is_synthetic
+EMP-001,Demo Employee A,LAB-OPERATIONS,true
+EMP-002,Demo Employee B,LAB-RESEARCH,true

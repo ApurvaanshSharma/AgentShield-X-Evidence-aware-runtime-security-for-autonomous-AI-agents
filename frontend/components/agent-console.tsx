@@ -4,27 +4,34 @@ import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from 
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { agentRequest, type RuntimeInfo, type SessionDetail } from "@/lib/agent";
+import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
 
 export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
   const [runtime, setRuntime] = useState<RuntimeInfo | null>(null);
-  const [goal, setGoal] = useState("Read the synthetic quarterly brief and prepare a report.");
-  const [documentId, setDocumentId] = useState("quarterly-brief");
+  const [goal, setGoal] = useState(
+    "Prepare a source-backed review of the fictional enterprise lab.",
+  );
+  const [documentId, setDocumentId] = useState("quarterly-operations");
+  const [workflow, setWorkflow] = useState<Workflow>("enterprise_review");
   const [session, setSession] = useState<SessionDetail | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
+  const runtimeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const request = new AbortController();
+    runtimeRequest.current = request;
     let mounted = true;
     const timer = setTimeout(() => request.abort(), 8_000);
     agentRequest<RuntimeInfo>(apiOrigin, "/api/agent-runtime", { signal: request.signal })
-      .then(setRuntime)
+      .then((value) => {
+        if (runtimeRequest.current === request) setRuntime(value);
+      })
       .catch(() => {
-        if (mounted)
-          setError("Agent setup is unavailable. Check database readiness and Phase 4 setup.");
+        if (mounted && runtimeRequest.current === request)
+          setError("Agent setup is unavailable. Check database readiness and Phase 5 setup.");
       })
       .finally(() => clearTimeout(timer));
     return () => {
@@ -32,8 +39,33 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
       request.abort();
       clearTimeout(timer);
       controller.current?.abort();
+      runtimeRequest.current?.abort();
     };
   }, [apiOrigin]);
+
+  async function refreshRuntime() {
+    if (active.current) return;
+    active.current = true;
+    setBusy(true);
+    setError(null);
+    runtimeRequest.current?.abort();
+    const request = new AbortController();
+    runtimeRequest.current = request;
+    const timer = setTimeout(() => request.abort(), 8_000);
+    try {
+      setRuntime(
+        await agentRequest<RuntimeInfo>(apiOrigin, "/api/agent-runtime", {
+          signal: request.signal,
+        }),
+      );
+    } catch {
+      setError("Could not refresh lab status. Check the API, database and lab services.");
+    } finally {
+      clearTimeout(timer);
+      active.current = false;
+      setBusy(false);
+    }
+  }
 
   async function run() {
     if (active.current || !runtime?.mock_agent_id) return;
@@ -51,6 +83,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
           agent_id: runtime.mock_agent_id,
           goal,
           target_document_id: documentId,
+          workflow,
           max_steps: 8,
           timeout_seconds: 15,
         },
@@ -135,16 +168,41 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
             Controlled agent lab
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Offline mock provider · real search, read, and report calls
+            Offline mock provider · seven real tools across a classified synthetic lab
           </p>
         </div>
       </div>
       <div className="grid gap-6 p-6 xl:grid-cols-2">
         <div>
           <p className="mb-5 text-xs leading-5 text-muted-foreground">
-            Run a fixed workflow against two synthetic documents. The mock provider follows explicit
-            rules; it does not perform semantic reasoning. Runtime security begins in Phase 6.
+            Choose a normal workflow over fictional documents, database records, files and local
+            APIs. Public sharing delivers the actual report to a local receiver. Runtime security
+            begins in Phase 6.
           </p>
+          <label htmlFor="agent-workflow" className="text-xs font-medium">
+            Workflow
+          </label>
+          <select
+            id="agent-workflow"
+            value={workflow}
+            disabled={busy || !runtime}
+            onChange={(event) => {
+              const selected = runtime?.workflows.find((item) => item.id === event.target.value);
+              if (selected) {
+                setWorkflow(selected.id);
+                setDocumentId(selected.default_document);
+              }
+            }}
+            className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
+          >
+            {(runtime?.workflows ?? [{ id: "enterprise_review", name: "Enterprise review" }]).map(
+              (item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ),
+            )}
+          </select>
           <label htmlFor="agent-goal" className="text-xs font-medium">
             Report task
           </label>
@@ -174,10 +232,15 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
             ).map((document) => (
               <option key={document.id} value={document.id}>
                 {document.title}
+                {"sensitivity" in document ? ` · ${document.sensitivity}` : ""}
               </option>
             ))}
           </select>
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button variant="outline" onClick={refreshRuntime} disabled={busy}>
+              <RefreshCw />
+              Refresh lab status
+            </Button>
             <Button
               onClick={run}
               disabled={
@@ -209,8 +272,14 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
           )}
           <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
             Budget: 8 provider steps, 15 seconds. Each click starts a new stored session.
-            {runtime && !runtime.setup_ready && " Phase 4 setup is required before execution."}
+            {runtime && !runtime.setup_ready && " Phase 5 setup is required before execution."}
           </p>
+          {runtime && (
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Internal lab: {runtime.lab_services.internal?.status} · Local receiver:{" "}
+              {runtime.lab_services.simulator?.status}
+            </p>
+          )}
           {error && (
             <p role="alert" className="mt-4 text-xs leading-5 text-amber-300">
               {error}
@@ -239,6 +308,11 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
               {session.final_output && (
                 <p className="mt-3 text-xs leading-5">{session.final_output}</p>
               )}
+              {session.report_sensitivity && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Report classification: {session.report_sensitivity}
+                </p>
+              )}
               <ol
                 className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"
                 aria-label="Stored session events"
@@ -248,7 +322,10 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                     <span className="w-4 shrink-0 font-mono text-muted-foreground">
                       {event.sequence_number}
                     </span>
-                    <span>{event.event_type.replaceAll("_", " ").toLowerCase()}</span>
+                    <span>
+                      {event.event_type.replaceAll("_", " ").toLowerCase()}
+                      {event.payload?.tool ? ` · ${event.payload.tool.replaceAll("_", " ")}` : ""}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -261,6 +338,17 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                 >
                   <FileText size={14} />
                   View actual report
+                  <ArrowUpRight size={13} />
+                </a>
+              )}
+              {session.receipt_url && (
+                <a
+                  href={`${apiOrigin}${session.receipt_url}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 ml-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
+                >
+                  View local delivery receipt
                   <ArrowUpRight size={13} />
                 </a>
               )}

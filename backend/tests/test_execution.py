@@ -4,12 +4,12 @@ from threading import Event as ThreadEvent
 from uuid import uuid4
 
 import pytest
-from app.controlled.bootstrap import bootstrap
 from app.controlled.contracts import ExecutionError
 from app.controlled.host import WorkerHost
 from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
+from app.lab.bootstrap import bootstrap
 from app.main import create_app
 from app.models import AgentSession, Event, Tool
 from app.schemas.execution import CreateSession
