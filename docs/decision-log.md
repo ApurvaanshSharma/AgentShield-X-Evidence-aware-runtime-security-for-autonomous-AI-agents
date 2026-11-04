@@ -89,3 +89,15 @@ Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 2. Decision: isolate Pytho
 ## ADR-016 — Use Biome for the frontend foundation checks
 
 Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 2. Context: the initial ESLint chain reported moderate minimatch advisories and peer-version issues; automatic fixes proposed unsuitable major downgrades. Decision: use the Next.js-supported Biome lint/format workflow, retain recommended accessibility checks, and configure monorepo ignore handling explicitly. Consequence: the resulting installed frontend set reports zero npm advisories at this check, with lint/types/tests/build passing. This does not assert that all future versions or application behavior are vulnerability-free.
+
+## Phase 2 acceptance record
+
+The student supplied a successful live API health response and explicitly stated “Phase 2 complete.” Phase 3 began after that confirmation. The [Phase 2 review](phase-2-review.md) remains a historical validation record.
+
+## ADR-017 — Explicit PostgreSQL migrations and separated local roles
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 3. Decision: use digest-pinned PostgreSQL 18.6 in a loopback-only development Compose service, SQLAlchemy 2.0.57, Psycopg 3.3.7, and Alembic 1.20.1. Create five related entities with UUIDs, UTC timestamps, foreign keys, named checks, and JSONB events. Migration/bootstrap credentials are separate from the non-superuser application role. The runtime role can insert/read events but cannot update/delete them or create schema objects. Integration migrations run only under an exact named local test role/database guard. Consequence: durable, testable storage without startup `create_all`, administrator API connections, SQLite fallback, or application-data resets. Administrators remain trusted; tamper evidence and full deployment are later work.
+
+## ADR-018 — Honest registry fixtures and independent readiness
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 3. Decision: seed stable registry descriptors and one explicitly marked persistence-only session/event transactionally and idempotently. Expose typed, bounded read-only catalogs and separate API liveness from database/schema readiness. Verify real PostgreSQL outage/recovery and record-ID preservation. Consequence: a demonstrable data foundation without pretending an agent, tool, security decision, or experiment has run. Agent execution stays behind the Phase 4 gate.

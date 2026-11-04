@@ -36,21 +36,21 @@ const milestones = [
     phase: "02",
     name: "Monorepo foundation",
     description: "A working interface and API connection.",
-    state: "Current",
+    state: "Accepted",
     icon: Blocks,
   },
   {
     phase: "03",
     name: "Database foundation",
     description: "Persistent agents, sessions, and events.",
-    state: "Next",
+    state: "Current",
     icon: Database,
   },
   {
     phase: "04",
     name: "Controlled agent",
     description: "A reproducible agent loop with real tools.",
-    state: "Planned",
+    state: "Next",
     icon: Terminal,
   },
   {
@@ -188,7 +188,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 02 / FOUNDATION
+              PHASE 03 / DATABASE FOUNDATION
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -257,13 +257,22 @@ export function FoundationOverview() {
               <div className="flex items-center justify-between">
                 <Database size={19} className="text-muted-foreground" aria-hidden="true" />
                 <span className="text-[10px] font-medium tracking-wider text-muted-foreground">
-                  NEXT MILESTONE
+                  STORED CATALOGS
                 </span>
               </div>
               <p className="mt-5 text-sm font-medium">Database foundation</p>
-              <p className="mt-1.5 font-mono text-xs text-muted-foreground">Phase 03 / planned</p>
+              <p className="mt-1.5 font-mono text-xs text-muted-foreground">
+                PostgreSQL / Phase 03
+              </p>
               <div className="mt-5 border-t border-border pt-3 text-xs text-muted-foreground">
-                Begins after the current phase is accepted
+                <a
+                  href={`${apiOrigin}/api/health/ready`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  Check database readiness <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </div>
           </section>
@@ -381,7 +390,7 @@ export function FoundationOverview() {
                     <div
                       className={cn(
                         "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border",
-                        index === 0
+                        item.state === "Current"
                           ? "border-primary/25 bg-primary/10 text-primary"
                           : "border-border text-muted-foreground",
                       )}
@@ -396,7 +405,7 @@ export function FoundationOverview() {
                         <span
                           className={cn(
                             "text-[10px]",
-                            index === 0 ? "text-primary" : "text-muted-foreground",
+                            item.state === "Current" ? "text-primary" : "text-muted-foreground",
                           )}
                         >
                           {item.state}
@@ -421,8 +430,9 @@ export function FoundationOverview() {
             />
             <p className="text-xs leading-5 text-muted-foreground">
               <span className="font-medium text-foreground">An honest foundation.</span> This
-              workspace reports service availability only. Agents, security decisions, incidents,
-              and research metrics appear when their working implementations are complete.
+              workspace reports API availability. Stored registry fixtures are available through the
+              API reference. Agent execution, security decisions, incidents, and research metrics
+              follow their implementation phases.
             </p>
           </div>
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[10px] text-muted-foreground">

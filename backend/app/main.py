@@ -1,30 +1,47 @@
 """Assemble the API, its development boundary, and safe error responses."""
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
+from app.api.catalog import router as catalog_router
 from app.api.health import router
 from app.core.config import Settings, get_settings
+from app.core.database import Database, DatabaseUnavailable
 
 logger = logging.getLogger(__name__)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, database: Database | None = None
+) -> FastAPI:
     config = settings if settings is not None else get_settings()
+    storage = database if database is not None else Database(config)
+
+    @asynccontextmanager
+    async def lifespan(_application: FastAPI):
+        try:
+            yield
+        finally:
+            storage.dispose()
+
     application = FastAPI(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 2 monorepo foundation. Health checks report API availability; "
+            "Phase 3 database foundation. Stored catalogs are read-only over HTTP; "
             "agent execution and runtime security are not implemented yet."
         ),
+        lifespan=lifespan,
     )
     application.state.settings = config
+    application.state.database = storage
     application.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
@@ -33,6 +50,35 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Accept", "Content-Type"],
     )
     application.include_router(router)
+    application.include_router(catalog_router)
+
+    @application.exception_handler(DatabaseUnavailable)
+    async def database_error(
+        _request: Request, error: DatabaseUnavailable
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": {
+                    "code": error.code,
+                    "message": "The application database is not ready.",
+                }
+            },
+        )
+
+    @application.exception_handler(RequestValidationError)
+    async def validation_error(
+        _request: Request, _error: RequestValidationError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "INVALID_REQUEST",
+                    "message": "Check the documented request parameters.",
+                }
+            },
+        )
 
     @application.exception_handler(StarletteHTTPException)
     async def http_error(

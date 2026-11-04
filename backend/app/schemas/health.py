@@ -17,6 +17,13 @@ class HealthResponse(BaseModel):
 class ApiInfoResponse(BaseModel):
     name: str
     version: str
-    phase: Literal[2]
+    phase: Literal[3]
     health_url: Literal["/api/health"]
     docs_url: Literal["/docs"]
+
+
+class ReadyResponse(BaseModel):
+    status: Literal["ready"]
+    database: Literal["postgresql"]
+    schema_revision: str
+    checked_at: datetime

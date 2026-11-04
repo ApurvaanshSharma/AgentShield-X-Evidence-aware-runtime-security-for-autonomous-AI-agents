@@ -1,0 +1,205 @@
+"""Five related entities; schema creation belongs to Alembic, never API startup."""
+
+from datetime import datetime
+from enum import StrEnum
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Integer,
+    MetaData,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class AgentStatus(StrEnum):
+    REGISTERED = "REGISTERED"
+    DISABLED = "DISABLED"
+
+
+class SessionStatus(StrEnum):
+    CREATED = "CREATED"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+
+
+class ToolStatus(StrEnum):
+    PLANNED = "PLANNED"
+    AVAILABLE = "AVAILABLE"
+    DISABLED = "DISABLED"
+
+
+class ResourceStatus(StrEnum):
+    REGISTERED = "REGISTERED"
+    AVAILABLE = "AVAILABLE"
+    DISABLED = "DISABLED"
+
+
+class Sensitivity(StrEnum):
+    PUBLIC = "PUBLIC"
+    INTERNAL = "INTERNAL"
+    CONFIDENTIAL = "CONFIDENTIAL"
+    RESTRICTED = "RESTRICTED"
+
+
+def enum_column(enum_class: type[StrEnum]) -> Enum:
+    return Enum(
+        enum_class, native_enum=False, create_constraint=False, validate_strings=True
+    )
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(column_0_label)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
+            "ck": "ck_%(table_name)s_%(constraint_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+
+
+class CreatedAt:
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class Agent(CreatedAt, Base):
+    __tablename__ = "agents"
+    __table_args__ = (
+        CheckConstraint("length(trim(slug)) > 0", name="nonblank_slug"),
+        CheckConstraint("status IN ('REGISTERED', 'DISABLED')", name="status"),
+        CheckConstraint("provider IN ('mock', 'local_llm')", name="provider"),
+    )
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    provider: Mapped[str] = mapped_column(
+        String(32), nullable=False, server_default="mock"
+    )
+    status: Mapped[AgentStatus] = mapped_column(
+        enum_column(AgentStatus), nullable=False, server_default="REGISTERED"
+    )
+
+
+class Tool(CreatedAt, Base):
+    __tablename__ = "tools"
+    __table_args__ = (
+        CheckConstraint("length(trim(slug)) > 0", name="nonblank_slug"),
+        CheckConstraint(
+            "status IN ('PLANNED', 'AVAILABLE', 'DISABLED')", name="status"
+        ),
+    )
+    slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[ToolStatus] = mapped_column(
+        enum_column(ToolStatus), nullable=False, server_default="PLANNED"
+    )
+
+
+class Resource(CreatedAt, Base):
+    __tablename__ = "resources"
+    __table_args__ = (
+        CheckConstraint("length(trim(uri)) > 0", name="nonblank_uri"),
+        CheckConstraint(
+            "sensitivity IN ('PUBLIC', 'INTERNAL', 'CONFIDENTIAL', 'RESTRICTED')",
+            name="sensitivity",
+        ),
+        CheckConstraint(
+            "status IN ('REGISTERED', 'AVAILABLE', 'DISABLED')", name="status"
+        ),
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    uri: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
+    group_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    resource_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    sensitivity: Mapped[Sensitivity] = mapped_column(
+        enum_column(Sensitivity), nullable=False
+    )
+    status: Mapped[ResourceStatus] = mapped_column(
+        enum_column(ResourceStatus), nullable=False, server_default="REGISTERED"
+    )
+
+
+class AgentSession(CreatedAt, Base):
+    """An agent session, distinct from SQLAlchemy's database transaction Session."""
+
+    __tablename__ = "agent_sessions"
+    __table_args__ = (
+        UniqueConstraint("id", "agent_id", name="uq_agent_sessions_identity"),
+        CheckConstraint("length(trim(goal)) > 0", name="nonblank_goal"),
+        CheckConstraint(
+            "status IN ('CREATED', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED')",
+            name="status",
+        ),
+    )
+    agent_id: Mapped[UUID] = mapped_column(
+        ForeignKey("agents.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    goal: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[SessionStatus] = mapped_column(
+        enum_column(SessionStatus), nullable=False, server_default="CREATED"
+    )
+    is_fixture: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+
+
+class Event(Base):
+    """Version-1 storage envelope; security/telemetry enrichment begins in Phase 9."""
+
+    __tablename__ = "events"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["session_id", "agent_id"],
+            ["agent_sessions.id", "agent_sessions.agent_id"],
+            ondelete="RESTRICT",
+            name="fk_events_session_agent",
+        ),
+        UniqueConstraint(
+            "session_id", "sequence_number", name="uq_events_session_sequence"
+        ),
+        CheckConstraint("sequence_number > 0", name="positive_sequence"),
+        CheckConstraint("schema_version = 1", name="schema_version"),
+        CheckConstraint("length(trim(event_type)) > 0", name="nonblank_type"),
+        CheckConstraint("jsonb_typeof(payload) = 'object'", name="object_payload"),
+    )
+    session_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    agent_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    sequence_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    schema_version: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, server_default="1"
+    )
+    timestamp: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    tool_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("tools.id", ondelete="RESTRICT")
+    )
+    resource_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("resources.id", ondelete="RESTRICT")
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
+    )

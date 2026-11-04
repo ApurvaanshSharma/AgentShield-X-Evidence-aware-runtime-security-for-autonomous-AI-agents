@@ -1,11 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-from pydantic import ValidationError
-
 from app.core.config import Settings
 from app.main import create_app
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 
 @pytest.fixture
@@ -29,7 +28,7 @@ def test_health_reports_a_live_process_without_invented_services(client):
 
 def test_root_points_to_working_health_and_api_documentation(client):
     info = client.get("/").json()
-    assert info["phase"] == 2
+    assert info["phase"] == 3
     assert client.get(info["health_url"]).status_code == 200
     assert client.get(info["docs_url"]).status_code == 200
     assert client.get("/openapi.json").json()["info"]["version"] == info["version"]

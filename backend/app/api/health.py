@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Request
 
 from app import __version__
-from app.schemas.health import ApiInfoResponse, HealthResponse
+from app.schemas.health import ApiInfoResponse, HealthResponse, ReadyResponse
 
 router = APIRouter(tags=["Foundation"])
 
@@ -15,7 +15,7 @@ def api_info(request: Request) -> ApiInfoResponse:
     return ApiInfoResponse(
         name=request.app.state.settings.app_name,
         version=__version__,
-        phase=2,
+        phase=3,
         health_url="/api/health",
         docs_url="/docs",
     )
@@ -28,5 +28,16 @@ def health(request: Request) -> HealthResponse:
         service="agentshieldx-api",
         version=__version__,
         environment=request.app.state.settings.app_env,
+        checked_at=datetime.now(UTC),
+    )
+
+
+@router.get("/api/health/ready", response_model=ReadyResponse)
+def ready(request: Request) -> ReadyResponse:
+    revision = request.app.state.database.check_ready()
+    return ReadyResponse(
+        status="ready",
+        database="postgresql",
+        schema_revision=revision,
         checked_at=datetime.now(UTC),
     )

@@ -1,0 +1,28 @@
+name: agentshieldx-dev
+
+services:
+  postgres:
+    image: postgres:18.6-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8
+    environment:
+      POSTGRES_DB: agentshieldx
+      POSTGRES_USER: agentshieldx_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run the local environment initializer first}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Application password is required}
+      TEST_DATABASE_PASSWORD: ${TEST_DATABASE_PASSWORD:?Test database password is required}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    command: ["postgres", "-c", "timezone=UTC"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

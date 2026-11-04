@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0 and 1 accepted by the student. Phase 2 working monorepo foundation is implemented and validated; student acceptance pending. Runtime security features are not implemented yet.**
+**Current status: Phases 0–2 accepted by the student. Phase 3 database foundation is implemented; student acceptance pending. Runtime security and agent execution are not implemented yet.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
@@ -18,6 +18,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 6. See the [Phase 0 review guide](docs/phase-0-review.md) for the accepted documentation record.
 7. Follow the [Windows environment guide](docs/environment-setup.md) and [Phase 1 review](docs/phase-1-review.md) for tool versions, installation, configuration, and repository validation.
 8. Use the [Phase 2 guide](docs/phase-2-guide.md), [complete source walkthrough](docs/phase-2-source-walkthrough.md), and [validation record](docs/phase-2-review.md) to run and understand the working foundation.
+9. Follow the [Phase 3 database guide](docs/phase-3-guide.md), [complete current source walkthrough](docs/phase-3-source-walkthrough.md), and [validation/checklist](docs/phase-3-review.md) for PostgreSQL, migrations, seed data, and database verification. Earlier phase snapshots are historical.
 
 ## Problem
 
@@ -27,9 +28,9 @@ An agent can encounter malicious instructions inside a document while carrying o
 
 The [architecture document](docs/architecture-principles.md) defines a constrained agent, runtime gateway, authorization, versioned policy, transparent risk scoring, sequence correlation, approval, and evidence reconstruction. PostgreSQL will be the authoritative record; Neo4j will provide a rebuildable evidence graph.
 
-The **implemented foundation** consists of a local FastAPI API, typed configuration/health contracts, safe error responses, local-origin CORS, interactive API documentation, and a responsive Next.js workspace. The workspace requests real API health and supports refresh, checking, unavailable, and recovered states. Dependencies are pinned and foundation tests/lint/types/build checks pass.
+The **implemented foundation** consists of a local FastAPI API, typed configuration/health contracts, safe errors, local-origin CORS, API documentation, and a responsive Next.js workspace. PostgreSQL now persists agents, sessions, events, tools, and resources using SQLAlchemy and reviewed Alembic migrations. Typed GET catalogs expose stored rows; database readiness is separate from API liveness. The workspace requests real API health and links to real database readiness. Dependencies and the PostgreSQL image are pinned.
 
-Agent execution, authorization, runtime mediation, risk scoring, incidents, evidence graphs, attack simulation, and experiments remain **planned**. There are no stored security incidents, attack results, or measured defense-effectiveness statistics.
+Agent execution, authorization, runtime mediation, risk scoring, incidents, evidence graphs, attack simulation, and experiments remain **planned**. The seed contains labeled registry descriptors and one persistence fixture, with no executed agent/tool activity. There are no security incidents, attack results, or measured defense-effectiveness statistics.
 
 ## Planned technology stack
 
@@ -45,11 +46,11 @@ The [dependency rationale](docs/architecture-principles.md#technology-rationale)
 
 The [Windows environment guide](docs/environment-setup.md) documents all five development tools and observed versions. Python dependencies live in the ignored root `.venv`; frontend dependencies live in ignored `frontend/node_modules`. Runtime/development Python locks and `frontend/package-lock.json` are tracked.
 
-Defaults run Phase 2 without any `.env`, credentials, database, or model. The backend reads its implemented fields from an optional root `.env`. Future settings remain clearly labeled in root `.env.example`. Frontend overrides use `frontend/.env.local`, documented by its own safe `.env.example`. NEXT_PUBLIC settings are browser-visible and must not contain secrets. See the [complete installation/configuration instructions](docs/phase-2-guide.md).
+API liveness still works without a database; readiness and catalogs require the Phase 3 setup. The [database guide](docs/phase-3-guide.md) explains dependency installation, creating ignored local credentials, starting PostgreSQL, applying migrations, and seeding safely. Preserve `.env` with the named database volume. Future settings remain labeled in root `.env.example`. Frontend overrides use `frontend/.env.local`; NEXT_PUBLIC settings are browser-visible and must contain no secrets. Do not print private environment files or full rendered Compose configuration.
 
 ## Running locally and running tests
 
-Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [health JSON](http://localhost:8000/api/health), or [API reference](http://localhost:8000/docs) when the development services are running. The verification pair may already be running at handoff; do not start duplicate servers.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [database readiness](http://localhost:8000/api/health/ready), or [API reference](http://localhost:8000/docs) when services are running. The API/frontend/database may already be running at handoff; do not start duplicates. Set up the database using the Phase 3 guide before expecting readiness or catalog reads.
 
 To start a fresh session, use two PowerShell terminals in `C:\Agent-ShieldX`.
 
@@ -69,7 +70,7 @@ npm.cmd --prefix frontend run dev
 
 **WHAT IT DOES:** Runs the frontend's development script on loopback port 3000 and writes ignored build output. Ctrl+C stops that foreground instance. **Expected:** Next.js ready output and a working page. **Failure:** retain the compiler/port error and use the troubleshooting guide.
 
-Use the individually explained test/lint/type/build commands in the [Phase 2 guide](docs/phase-2-guide.md) and their actual outcomes in the [Phase 2 review](docs/phase-2-review.md). Earlier phase records are historical snapshots, not runtime security tests.
+Use the individually explained database/unit/lifecycle commands in the [Phase 3 guide](docs/phase-3-guide.md), frontend checks in the [Phase 2 guide](docs/phase-2-guide.md), and actual outcomes in the [current review](docs/phase-3-review.md). The PostgreSQL suite uses a guarded separate test database. Earlier phase records are historical snapshots, not runtime security tests.
 
 ## Attack scenarios, experiments, and research metrics
 
@@ -85,4 +86,4 @@ This is a controlled synthetic lab design. Deterministic mock-agent results cann
 
 ## Phase gate
 
-Phases 0 and 1 were explicitly accepted. Phase 2 creates the working foundation only. **Do not begin Phase 3 until the student explicitly accepts Phase 2 or requests the next phase.** PostgreSQL, application data, and migrations begin in Phase 3.
+Phases 0–2 were explicitly accepted. Phase 3 establishes database persistence only. **Do not begin Phase 4 until the student explicitly accepts Phase 3 or requests the next phase.** The controlled agent, executable tool registry, loop, and session manager begin in Phase 4.
