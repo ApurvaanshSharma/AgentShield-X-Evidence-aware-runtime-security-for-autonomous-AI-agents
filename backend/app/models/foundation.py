@@ -152,6 +152,12 @@ class AgentSession(CreatedAt, Base):
             "status IN ('CREATED', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED')",
             name="status",
         ),
+        CheckConstraint("max_steps BETWEEN 1 AND 20", name="max_steps"),
+        CheckConstraint("timeout_seconds BETWEEN 1 AND 60", name="timeout_seconds"),
+        CheckConstraint("steps_used BETWEEN 0 AND max_steps", name="steps_used"),
+        CheckConstraint(
+            "jsonb_typeof(execution_config) = 'object'", name="execution_config"
+        ),
     )
     agent_id: Mapped[UUID] = mapped_column(
         ForeignKey("agents.id", ondelete="RESTRICT"), nullable=False, index=True
@@ -163,6 +169,23 @@ class AgentSession(CreatedAt, Base):
     is_fixture: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
+    max_steps: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, server_default="8"
+    )
+    timeout_seconds: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, server_default="15"
+    )
+    steps_used: Mapped[int] = mapped_column(
+        SmallInteger, nullable=False, server_default="0"
+    )
+    execution_config: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb"), default=dict
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    stop_reason: Mapped[str | None] = mapped_column(String(64))
+    final_output: Mapped[str | None] = mapped_column(Text)
+    artifact_id: Mapped[UUID | None] = mapped_column(Uuid)
 
 
 class Event(Base):

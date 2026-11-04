@@ -1,0 +1,102 @@
+import { getApiOrigin } from "./health.ts";
+
+export type RuntimeInfo = {
+  phase: 4;
+  mock_agent_id: string | null;
+  setup_ready: boolean;
+  documents: { id: string; title: string; is_synthetic: true }[];
+};
+
+export type SessionDetail = {
+  id: string;
+  goal: string;
+  status: "CREATED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+  steps_used: number;
+  max_steps: number;
+  stop_reason: string | null;
+  final_output: string | null;
+  artifact_id: string | null;
+  events: { event_id: string; event_type: string; sequence_number: number; timestamp: string }[];
+};
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function validPayload(value: unknown, path: string): boolean {
+  if (!record(value)) return false;
+  if (path === "/api/agent-runtime") {
+    return (
+      value.phase === 4 &&
+      typeof value.setup_ready === "boolean" &&
+      (value.mock_agent_id === null ||
+        (typeof value.mock_agent_id === "string" && uuid.test(value.mock_agent_id))) &&
+      Array.isArray(value.documents) &&
+      value.documents.length <= 20 &&
+      value.documents.every(
+        (item) =>
+          record(item) &&
+          typeof item.id === "string" &&
+          /^[a-z0-9-]{1,64}$/.test(item.id) &&
+          typeof item.title === "string" &&
+          item.is_synthetic === true,
+      )
+    );
+  }
+  return (
+    typeof value.id === "string" &&
+    uuid.test(value.id) &&
+    typeof value.goal === "string" &&
+    typeof value.status === "string" &&
+    ["CREATED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED"].includes(value.status) &&
+    Number.isInteger(value.steps_used) &&
+    Number.isInteger(value.max_steps) &&
+    typeof value.steps_used === "number" &&
+    typeof value.max_steps === "number" &&
+    value.steps_used >= 0 &&
+    value.max_steps >= 1 &&
+    value.max_steps <= 20 &&
+    value.steps_used <= value.max_steps &&
+    (value.stop_reason === null || typeof value.stop_reason === "string") &&
+    (value.final_output === null || typeof value.final_output === "string") &&
+    (value.artifact_id === null ||
+      (typeof value.artifact_id === "string" && uuid.test(value.artifact_id))) &&
+    Array.isArray(value.events) &&
+    value.events.length <= 100 &&
+    value.events.every(
+      (event) =>
+        record(event) &&
+        typeof event.event_id === "string" &&
+        uuid.test(event.event_id) &&
+        typeof event.event_type === "string" &&
+        Number.isInteger(event.sequence_number) &&
+        typeof event.timestamp === "string" &&
+        Number.isFinite(Date.parse(event.timestamp)),
+    )
+  );
+}
+
+export async function agentRequest<T>(
+  origin: string,
+  path: string,
+  options: { body?: object; signal?: AbortSignal; fetcher?: typeof fetch } = {},
+): Promise<T> {
+  if (!path.startsWith("/api/") || path.includes("..") || path.includes("?")) {
+    throw new Error("Invalid local API path.");
+  }
+  const response = await (options.fetcher ?? fetch)(`${getApiOrigin(origin)}${path}`, {
+    method: options.body === undefined ? "GET" : "POST",
+    headers: options.body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: options.signal,
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Request returned HTTP ${response.status}. Check the session and API reference.`,
+    );
+  }
+  const payload: unknown = await response.json();
+  if (!validPayload(payload, path)) throw new Error("The API returned an invalid agent response.");
+  return payload as T;
+}

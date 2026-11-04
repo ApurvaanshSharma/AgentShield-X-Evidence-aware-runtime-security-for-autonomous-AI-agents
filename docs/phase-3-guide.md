@@ -2,6 +2,8 @@
 
 Prepared 4 November 2026. This implements storage only. Agent loops and executable tools begin after acceptance, in Phase 4.
 
+Historical Phase 3 guide: Phase 3 is now accepted. Use the [Phase 4 guide](phase-4-guide.md) for current execution setup and readiness revision `0002_controlled_agent`. Original Phase 3 outputs below describe its validated snapshot; do not overwrite current code with earlier source snapshots.
+
 ## What the new components mean
 
 **PostgreSQL** is the database server. It stores rows on disk inside Docker's named `agentshieldx-dev_postgres-data` volume. Stopping a service does not erase that volume. The Docker container is the running server process; the volume is its persistent storage.

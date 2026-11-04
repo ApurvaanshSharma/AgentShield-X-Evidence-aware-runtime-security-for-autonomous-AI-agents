@@ -1,6 +1,6 @@
 # Requirements and acceptance criteria
 
-Version: 0.1 · Status: Requirements baseline accepted with Phase 0 on 4 November 2026. Phase 2 implements the API/UI/testing foundation; full runtime-security acceptance criteria remain for their designated phases. Partial foundation work does not mark a complete requirement satisfied.
+Version: 0.1 · Status: Requirements baseline accepted with Phase 0 on 4 November 2026. Phases 2–3 supply the API/UI/database foundation. Phase 4 validates a real bounded mock workflow, three typed tools, session persistence, and basic containment. Live local-model inference and the remaining four tool categories are not yet verified/implemented; full runtime-security acceptance criteria remain for their designated phases. Partial work does not mark a complete requirement satisfied.
 
 ## How to read a requirement
 

@@ -1,0 +1,50 @@
+"""Fixed child-process entry point. JSON in/out; no application settings or DB."""
+
+import sys
+
+from pydantic import ValidationError
+
+from app.controlled.contracts import (
+    INTENT,
+    ExecutionError,
+    WorkerRequest,
+    WorkerResponse,
+)
+from app.controlled.providers import LocalLLMProvider, MockProvider
+from app.controlled.registry import execute
+
+
+def dispatch(request: WorkerRequest) -> dict:
+    if request.operation == "tool":
+        return execute(request)
+    if request.context is None:
+        raise ExecutionError("INVALID_WORKER_REQUEST")
+    provider = (
+        MockProvider()
+        if request.provider == "mock"
+        else LocalLLMProvider(
+            request.ollama_url, request.model_name, request.remaining_seconds
+        )
+    )
+    value = provider.next_intent(request.context)
+    return INTENT.validate_python(value).model_dump(mode="json")
+
+
+def main():
+    try:
+        raw = sys.stdin.buffer.read(131_073)
+        if len(raw) > 131_072:
+            raise ExecutionError("INVALID_WORKER_REQUEST")
+        request = WorkerRequest.model_validate_json(raw)
+        response = WorkerResponse(ok=True, value=dispatch(request))
+    except ExecutionError as error:
+        response = WorkerResponse(ok=False, error_code=error.code)
+    except ValidationError, ValueError, KeyError, TypeError:
+        response = WorkerResponse(ok=False, error_code="INVALID_PROVIDER_OUTPUT")
+    except Exception:
+        response = WorkerResponse(ok=False, error_code="WORKER_FAILED")
+    sys.stdout.write(response.model_dump_json())
+
+
+if __name__ == "__main__":
+    main()

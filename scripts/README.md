@@ -7,3 +7,5 @@ Phase 3 adds three explicit helpers, explained in [the database guide](../docs/p
 - `verify_database_lifecycle.py`: briefly stops/restarts only this project's PostgreSQL service to verify HTTP failure behavior and record preservation. Requires the default API port 8000. Writes an ignored local validation record, never deletes volumes, and attempts recovery in `finally`.
 
 These are manually invoked Python scripts. They install no startup service or scheduled task and require no PowerShell execution-policy change.
+
+Phase 4 adds `verify_controlled_agent.py`: real local HTTP workflow/report verification, repeat-run rejection, and a budget-failure run. Its optional `--database-outage` flag briefly stops/restarts only this project's PostgreSQL service to prove an unstarted session cannot execute without the database. It creates explicitly named validation sessions and an ignored local JSON record; it does not erase them or create research metrics. See [the current guide](../docs/phase-4-guide.md#tests-and-failure-checks).

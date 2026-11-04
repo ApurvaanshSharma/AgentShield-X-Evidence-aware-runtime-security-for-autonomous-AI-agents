@@ -11,9 +11,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
 from app.api.catalog import router as catalog_router
+from app.api.execution import router as execution_router
 from app.api.health import router
+from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
+from app.core.local_writes import LocalWriteBoundary
 
 logger = logging.getLogger(__name__)
 
@@ -35,22 +38,37 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 3 database foundation. Stored catalogs are read-only over HTTP; "
-            "agent execution and runtime security are not implemented yet."
+            "Phase 4 controlled agent. Explicit local session commands execute "
+            "bounded synthetic tools. Runtime security begins in Phase 6."
         ),
         lifespan=lifespan,
     )
     application.state.settings = config
     application.state.database = storage
+    application.state.sessions = SessionManager(storage, config)
+    application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["Accept", "Content-Type"],
     )
     application.include_router(router)
     application.include_router(catalog_router)
+    application.include_router(execution_router)
+
+    @application.exception_handler(SessionError)
+    async def session_error(_request: Request, error: SessionError) -> JSONResponse:
+        return JSONResponse(
+            status_code=error.status,
+            content={
+                "error": {
+                    "code": error.code,
+                    "message": "The session operation could not be completed.",
+                }
+            },
+        )
 
     @application.exception_handler(DatabaseUnavailable)
     async def database_error(

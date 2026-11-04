@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–2 accepted by the student. Phase 3 database foundation is implemented; student acceptance pending. Runtime security and agent execution are not implemented yet.**
+**Current status: Phases 0–3 accepted by the student. Phase 4 controlled agent is implemented and validated; student acceptance pending. Runtime security and the broader synthetic enterprise environment remain later phases.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
@@ -18,7 +18,8 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 6. See the [Phase 0 review guide](docs/phase-0-review.md) for the accepted documentation record.
 7. Follow the [Windows environment guide](docs/environment-setup.md) and [Phase 1 review](docs/phase-1-review.md) for tool versions, installation, configuration, and repository validation.
 8. Use the [Phase 2 guide](docs/phase-2-guide.md), [complete source walkthrough](docs/phase-2-source-walkthrough.md), and [validation record](docs/phase-2-review.md) to run and understand the working foundation.
-9. Follow the [Phase 3 database guide](docs/phase-3-guide.md), [complete current source walkthrough](docs/phase-3-source-walkthrough.md), and [validation/checklist](docs/phase-3-review.md) for PostgreSQL, migrations, seed data, and database verification. Earlier phase snapshots are historical.
+9. Follow the [Phase 3 database guide](docs/phase-3-guide.md), [source snapshot](docs/phase-3-source-walkthrough.md), and [validation record](docs/phase-3-review.md) for the accepted database foundation. Earlier phase snapshots are historical.
+10. Use the [Phase 4 guide](docs/phase-4-guide.md), [complete source walkthrough](docs/phase-4-source-walkthrough.md), and [review checklist](docs/phase-4-review.md) to run and understand the controlled agent.
 
 ## Problem
 
@@ -28,9 +29,9 @@ An agent can encounter malicious instructions inside a document while carrying o
 
 The [architecture document](docs/architecture-principles.md) defines a constrained agent, runtime gateway, authorization, versioned policy, transparent risk scoring, sequence correlation, approval, and evidence reconstruction. PostgreSQL will be the authoritative record; Neo4j will provide a rebuildable evidence graph.
 
-The **implemented foundation** consists of a local FastAPI API, typed configuration/health contracts, safe errors, local-origin CORS, API documentation, and a responsive Next.js workspace. PostgreSQL now persists agents, sessions, events, tools, and resources using SQLAlchemy and reviewed Alembic migrations. Typed GET catalogs expose stored rows; database readiness is separate from API liveness. The workspace requests real API health and links to real database readiness. Dependencies and the PostgreSQL image are pinned.
+The **implemented foundation** consists of a local FastAPI API, typed configuration/health contracts, safe errors, local browser boundaries, API documentation, and a responsive Next.js workspace. PostgreSQL persists agents, sessions, events, tools, and resources using SQLAlchemy and reviewed Alembic migrations. Phase 4 adds a real offline mock loop, typed tool registry, bounded workers, stored session commands/events, and actual report files. The browser can run, refresh, and inspect the workflow and report. Database readiness remains separate from API liveness. Dependencies and the PostgreSQL image are pinned.
 
-Agent execution, authorization, runtime mediation, risk scoring, incidents, evidence graphs, attack simulation, and experiments remain **planned**. The seed contains labeled registry descriptors and one persistence fixture, with no executed agent/tool activity. There are no security incidents, attack results, or measured defense-effectiveness statistics.
+The three executable tools search/read two explicitly synthetic fixture documents and generate a report from actual returned text. Mock completion uses four provider turns. The configurable local-model adapter exists, but live local-model inference is unverified. Authorization, runtime mediation, risk scoring, incidents, evidence graphs, attack simulation, and experiments remain **planned**. The original persistence fixture stays labeled; new live validation sessions record actual execution and their real outcomes. There are no security incidents, attack results, or measured defense-effectiveness statistics.
 
 ## Planned technology stack
 
@@ -46,11 +47,11 @@ The [dependency rationale](docs/architecture-principles.md#technology-rationale)
 
 The [Windows environment guide](docs/environment-setup.md) documents all five development tools and observed versions. Python dependencies live in the ignored root `.venv`; frontend dependencies live in ignored `frontend/node_modules`. Runtime/development Python locks and `frontend/package-lock.json` are tracked.
 
-API liveness still works without a database; readiness and catalogs require the Phase 3 setup. The [database guide](docs/phase-3-guide.md) explains dependency installation, creating ignored local credentials, starting PostgreSQL, applying migrations, and seeding safely. Preserve `.env` with the named database volume. Future settings remain labeled in root `.env.example`. Frontend overrides use `frontend/.env.local`; NEXT_PUBLIC settings are browser-visible and must contain no secrets. Do not print private environment files or full rendered Compose configuration.
+API liveness works without a database; readiness/catalogs/execution require PostgreSQL. The [database guide](docs/phase-3-guide.md) explains the original environment and credentials; the [current guide](docs/phase-4-guide.md#install-or-update-this-phase) applies migration `0002_controlled_agent` and registers the executable fixtures/tools. Preserve `.env` with the named volume. Root private model settings are optional; the verified mock workflow needs no model download. Frontend overrides use `frontend/.env.local`; NEXT_PUBLIC settings must contain no secrets. Do not print private environment files or full rendered Compose configuration.
 
 ## Running locally and running tests
 
-Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [database readiness](http://localhost:8000/api/health/ready), or [API reference](http://localhost:8000/docs) when services are running. The API/frontend/database may already be running at handoff; do not start duplicates. Set up the database using the Phase 3 guide before expecting readiness or catalog reads.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [database readiness](http://localhost:8000/api/health/ready), or [API reference](http://localhost:8000/docs) when services are running. The API/frontend/database may already be running at handoff; do not start duplicates. Follow the current Phase 4 migration/bootstrap guide before expecting execution. Readiness should report `0002_controlled_agent`; liveness should report API `0.3.0`.
 
 To start a fresh session, use two PowerShell terminals in `C:\Agent-ShieldX`.
 
@@ -70,7 +71,7 @@ npm.cmd --prefix frontend run dev
 
 **WHAT IT DOES:** Runs the frontend's development script on loopback port 3000 and writes ignored build output. Ctrl+C stops that foreground instance. **Expected:** Next.js ready output and a working page. **Failure:** retain the compiler/port error and use the troubleshooting guide.
 
-Use the individually explained database/unit/lifecycle commands in the [Phase 3 guide](docs/phase-3-guide.md), frontend checks in the [Phase 2 guide](docs/phase-2-guide.md), and actual outcomes in the [current review](docs/phase-3-review.md). The PostgreSQL suite uses a guarded separate test database. Earlier phase records are historical snapshots, not runtime security tests.
+Use the individually explained unit/database/worker/live commands in the [Phase 4 guide](docs/phase-4-guide.md), frontend checks in the [Phase 2 guide](docs/phase-2-guide.md), and actual outcomes in the [current review](docs/phase-4-review.md). The PostgreSQL suite uses a guarded separate test database. Earlier phase records are historical snapshots, not runtime security tests.
 
 ## Attack scenarios, experiments, and research metrics
 
@@ -78,7 +79,7 @@ The [experiment plan](docs/experiment-plan.md) defines seven attack families, a 
 
 ## Screenshots
 
-The working foundation is available through the local workspace URL when running. Browser verification covered real refresh, backend failure/recovery, and phone/desktop layout. Final dashboard/report screenshots will be added when the investigation features exist; architecture diagrams depict planned design rather than observed attack execution.
+The working agent is available through the local workspace URL. Browser verification covered actual execution, stored session refresh, inline report viewing, and phone/desktop layout. [Completed-run screenshot](docs/assets/phase-4-agent-run.jpg) and [actual report view](docs/assets/phase-4-report-view.jpg) show controlled synthetic execution. They do not depict attacks or measured security performance.
 
 ## Limitations and future work
 
@@ -86,4 +87,4 @@ This is a controlled synthetic lab design. Deterministic mock-agent results cann
 
 ## Phase gate
 
-Phases 0–2 were explicitly accepted. Phase 3 establishes database persistence only. **Do not begin Phase 4 until the student explicitly accepts Phase 3 or requests the next phase.** The controlled agent, executable tool registry, loop, and session manager begin in Phase 4.
+Phases 0–3 were explicitly accepted. Phase 4 supplies the controlled agent and three executable tools only. **Do not begin Phase 5 until the student explicitly accepts Phase 4 or requests the next phase.** Phase 5 expands synthetic resource groups and the remaining database/file/API/simulator integrations. Runtime security starts in Phase 6.

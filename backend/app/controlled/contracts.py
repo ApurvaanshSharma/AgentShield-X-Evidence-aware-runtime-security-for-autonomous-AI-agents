@@ -1,0 +1,78 @@
+"""Strict provider intent and worker protocol. No arbitrary paths/code/URLs."""
+
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class SearchArgs(StrictModel):
+    query: str = Field(min_length=1, max_length=100)
+
+
+class ReadArgs(StrictModel):
+    document_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
+
+
+class ReportArgs(StrictModel):
+    title: str = Field(min_length=1, max_length=120)
+    source_call_ids: list[UUID] = Field(min_length=1, max_length=2)
+
+
+class ToolIntent(StrictModel):
+    kind: Literal["tool_call"]
+    tool: str = Field(min_length=1, max_length=64)
+    arguments: dict[str, JsonValue]
+
+
+class FinishIntent(StrictModel):
+    kind: Literal["finish"]
+    output: str = Field(min_length=1, max_length=2000)
+    artifact_id: UUID
+
+
+Intent = Annotated[ToolIntent | FinishIntent, Field(discriminator="kind")]
+INTENT = TypeAdapter(Intent)
+
+
+class Observation(StrictModel):
+    call_id: UUID
+    tool: str
+    result: dict[str, JsonValue]
+
+
+class ModelContext(StrictModel):
+    goal: str = Field(min_length=1, max_length=1000)
+    target_document_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
+    observations: list[Observation] = Field(max_length=20)
+
+
+class WorkerRequest(StrictModel):
+    operation: Literal["provider", "tool"]
+    session_id: UUID
+    call_id: UUID
+    provider: Literal["mock", "local_llm"] = "mock"
+    model_name: str = Field(default="", max_length=120)
+    ollama_url: str = "http://127.0.0.1:11434"
+    remaining_seconds: float = Field(gt=0, le=60)
+    context: ModelContext | None = None
+    intent: ToolIntent | None = None
+    sources: list[Observation] = Field(default_factory=list, max_length=2)
+
+
+class WorkerResponse(StrictModel):
+    ok: bool
+    value: dict[str, JsonValue] = Field(default_factory=dict)
+    error_code: str | None = None
+
+
+class ExecutionError(Exception):
+    """Only a reviewed code crosses the worker boundary; never exception text."""
+
+    def __init__(self, code: str):
+        self.code = code
+        super().__init__(code)

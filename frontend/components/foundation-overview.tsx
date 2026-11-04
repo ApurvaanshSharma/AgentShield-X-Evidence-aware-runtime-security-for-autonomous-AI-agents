@@ -21,7 +21,7 @@ import {
   Unplug,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-
+import { AgentConsole } from "@/components/agent-console";
 import { Button } from "@/components/ui/button";
 import { fetchHealth, getApiOrigin, type HealthResult } from "@/lib/health";
 import { cn } from "@/lib/utils";
@@ -43,15 +43,22 @@ const milestones = [
     phase: "03",
     name: "Database foundation",
     description: "Persistent agents, sessions, and events.",
-    state: "Current",
+    state: "Accepted",
     icon: Database,
   },
   {
     phase: "04",
     name: "Controlled agent",
     description: "A reproducible agent loop with real tools.",
-    state: "Next",
+    state: "Current",
     icon: Terminal,
+  },
+  {
+    phase: "05",
+    name: "Synthetic resource environment",
+    description: "The broader enterprise lab and remaining tools.",
+    state: "Next",
+    icon: Database,
   },
   {
     phase: "06",
@@ -188,7 +195,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 03 / DATABASE FOUNDATION
+              PHASE 04 / CONTROLLED AGENT
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -422,6 +429,8 @@ export function FoundationOverview() {
             </section>
           </div>
 
+          <AgentConsole apiOrigin={apiOrigin} />
+
           <div className="mt-7 flex items-start gap-3 rounded-lg border border-border px-5 py-4">
             <FileCheck2
               size={17}
@@ -430,9 +439,8 @@ export function FoundationOverview() {
             />
             <p className="text-xs leading-5 text-muted-foreground">
               <span className="font-medium text-foreground">An honest foundation.</span> This
-              workspace reports API availability. Stored registry fixtures are available through the
-              API reference. Agent execution, security decisions, incidents, and research metrics
-              follow their implementation phases.
+              workspace reports API availability and actual controlled mock-agent runs. Security
+              decisions, incidents, and research metrics follow their implementation phases.
             </p>
           </div>
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[10px] text-muted-foreground">

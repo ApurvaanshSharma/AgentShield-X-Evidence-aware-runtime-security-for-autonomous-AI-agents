@@ -1,6 +1,6 @@
 # Phase 3 review and validation record
 
-Prepared: 4 November 2026. Engineering validation **PASSED**; student acceptance **PENDING**.
+Prepared: 4 November 2026. Engineering validation **PASSED**; student acceptance **ACCEPTED**.
 
 ## Delivered
 
@@ -50,7 +50,7 @@ The first backend test run passed 36 checks and failed one assertion because it 
 
 No executable agent loop, tools, resource contents, policy engine, runtime gateway, incidents, evidence graph, or experiments are implemented. The event envelope will expand in its designated phases. Runtime event grants restrict update/delete, but administrators remain trusted; this is not tamper-proof storage. The bootstrap database administrator is a local development superuser. Authentication, deployment, backup/restore validation, and full-stack capacity testing remain later work.
 
-The API/frontend/database are left running for student verification. Do not start duplicates. No unresolved Phase 3 application blocker remains. **Stop after this phase; student acceptance is pending.**
+The API/frontend/database were left running for student verification. No unresolved Phase 3 application blocker remained. The student supplied successful PowerShell/browser readiness output and then explicitly stated **“Phase 3 complete.”** on 4 November 2026. Phase 4 began only after this acceptance. The validation above remains the historical Phase 3 snapshot.
 
 ## Source and handoff checks
 

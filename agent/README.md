@@ -1,3 +1,5 @@
 # Agent implementation boundary
 
-Phase 2 reserves this directory for provider assets, prompts, and constrained-agent integration. The actual mock agent and tool loop begin in Phase 4. This directory contains no executable agent or simulated security result yet. Shared API/security contracts belong to the backend; do not create a second competing implementation here.
+Phase 4 supplies two explicitly synthetic execution documents under `fixtures/phase4`. They are minimal fixtures for proving search/read/report work, not the Phase 5 enterprise resource environment.
+
+The single executable implementation is `backend/app/controlled`: provider abstraction, offline mock provider, configurable local adapter, typed intent, worker host, tool registry, and persistent session manager. See [the Phase 4 guide](../docs/phase-4-guide.md). Shared contracts stay in the backend; do not create a second competing loop here. No security result or experiment outcome is fabricated.

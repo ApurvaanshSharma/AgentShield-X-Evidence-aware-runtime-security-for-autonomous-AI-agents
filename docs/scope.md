@@ -14,7 +14,7 @@ Only documentation is created. Do not initialize Git, install dependencies, crea
 
 Phase 0 was accepted on 4 November 2026. Phase 1 was then authorized to verify the development environment, document installation, create `.gitignore`/`.env.example`, and initialize local Git history. The Phase 0 restrictions above describe that completed phase; they did not prohibit its explicitly authorized successor. Application scaffolding waited for Phase 2.
 
-The student subsequently accepted Phase 1. Phase 2 now supplies the monorepo directories, working local API/interface, foundation checks, dependency locks, and source/run explanations. Reserved agent/tool/policy/provenance/experiment/infra folders contain ownership notes only. Database setup waits for explicit Phase 2 acceptance and Phase 3 authorization.
+The student subsequently accepted Phases 1–3. Phase 2 supplied the API/interface foundation; Phase 3 added PostgreSQL, mappings, migrations, fixtures, and read-only catalogs. Phase 4 now supplies the offline controlled loop, three executable tools, two minimal synthetic execution documents, durable session commands/events, and a working browser control panel. The larger six-group enterprise resource environment and remaining integrations remain Phase 5; runtime security remains Phase 6 onward. Later ownership folders still contain notes only until their phases are authorized.
 
 ## Complete-project scope: planned for later phases
 

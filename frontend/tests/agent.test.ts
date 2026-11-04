@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { agentRequest } from "../lib/agent.ts";
+
+const created = {
+  id: "00000000-0000-4000-8000-000000000001",
+  goal: "test",
+  status: "CREATED",
+  steps_used: 0,
+  max_steps: 8,
+  stop_reason: null,
+  final_output: null,
+  artifact_id: null,
+  events: [],
+};
+
+test("sends one explicit JSON command without automatic retries", async () => {
+  let calls = 0;
+  const result = await agentRequest<{ status: string }>("http://localhost:8000", "/api/sessions", {
+    body: { goal: "synthetic test" },
+    fetcher: async (_input, init) => {
+      calls++;
+      assert.equal(init?.method, "POST");
+      assert.equal(new Headers(init?.headers).get("Content-Type"), "application/json");
+      assert.equal(init?.body, '{"goal":"synthetic test"}');
+      return new Response(JSON.stringify(created), { status: 201 });
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.status, "CREATED");
+});
+
+test("rejects a successful response with an invalid session contract", async () => {
+  await assert.rejects(
+    agentRequest("http://localhost:8000", "/api/sessions", {
+      fetcher: async () => new Response('{"status":"COMPLETED"}', { status: 200 }),
+    }),
+    /invalid agent response/,
+  );
+});
+
+test("does not retry an ambiguous failed command or expose error bodies", async () => {
+  let calls = 0;
+  await assert.rejects(
+    agentRequest("http://localhost:8000", "/api/sessions", {
+      body: {},
+      fetcher: async () => {
+        calls++;
+        return new Response("private details", { status: 503 });
+      },
+    }),
+    (error: Error) => !error.message.includes("private details") && error.message.includes("503"),
+  );
+  assert.equal(calls, 1);
+});
+
+test("rejects a non-local origin or an unexpected API path before sending", async () => {
+  const fetcher = async () => {
+    throw new Error("must not send");
+  };
+  await assert.rejects(
+    agentRequest("https://example.com", "/api/sessions", { fetcher }),
+    /local HTTP/,
+  );
+  await assert.rejects(
+    agentRequest("http://localhost:8000", "/api/../outside", { fetcher }),
+    /Invalid local/,
+  );
+});

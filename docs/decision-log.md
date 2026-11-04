@@ -101,3 +101,15 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 3. Decision: use digest-pinned Postg
 ## ADR-018 — Honest registry fixtures and independent readiness
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 3. Decision: seed stable registry descriptors and one explicitly marked persistence-only session/event transactionally and idempotently. Expose typed, bounded read-only catalogs and separate API liveness from database/schema readiness. Verify real PostgreSQL outage/recovery and record-ID preservation. Consequence: a demonstrable data foundation without pretending an agent, tool, security decision, or experiment has run. Agent execution stays behind the Phase 4 gate.
+
+## Phase 3 acceptance record
+
+After supplying successful PowerShell and browser readiness output, the student explicitly stated “Phase 3 complete.” on 4 November 2026. Phase 4 began after this confirmation. Earlier source/review documents remain historical snapshots.
+
+## ADR-019 — Prove the loop with three real bounded tools
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 4. Decision: implement a provider interface, deterministic mock, configured local adapter, typed search/read/report registry, and two clearly synthetic documents. Feed actual tool observations into subsequent provider turns and require a verified artifact before completion. Keep the larger six-group resource environment and remaining tool categories for Phase 5. Consequence: AG-01 has a real reproducible execution path without fake chatbot results or prematurely starting later phases. Live local-model inference remains unverified.
+
+## ADR-020 — Durable claims, child deadlines, and honest interrupted outcomes
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 4. Decision: claim a session through a PostgreSQL row lock/status transition, commit tool requests before execution, run only a fixed reviewed child with minimal environment, and persist results afterward. Start the Windows interpreter directly so timeout termination does not target only a venv launcher. Refuse duplicate run claims, enforce budgets, cancel only unstarted work, and provide explicit stale-run failure recovery without replay. Consequence: real audit-before-action behavior and controlled failures, while acknowledging that filesystem effects and PostgreSQL are not one atomic transaction. UNKNOWN outcomes are retained; no exactly-once crash-recovery or OS-sandbox claim is made. Phase 6 still owns mandatory runtime security mediation.

@@ -1,11 +1,8 @@
 """Real PostgreSQL tests. Schema resets are confined to agentshieldx_test."""
 
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from app.core.config import Settings
 from app.core.database import SCHEMA_REVISION, Database, DatabaseUnavailable
 from app.main import create_app
@@ -17,53 +14,6 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.database
-
-
-@pytest.fixture(scope="module")
-def engine():
-    url = Settings().database_url_for("test")
-    # Settings validates the exact driver, loopback host, port, role and database.
-    assert url.database == url.username == "agentshieldx_test"
-    engine = create_engine(
-        url, hide_parameters=True, connect_args={"connect_timeout": 3}
-    )
-    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-    try:
-        with engine.connect() as connection:
-            identity = connection.execute(
-                text("SELECT current_database(), current_user")
-            ).one()
-            assert identity == ("agentshieldx_test", "agentshieldx_test")
-            allowed = {
-                "alembic_version",
-                "agents",
-                "agent_sessions",
-                "events",
-                "tools",
-                "resources",
-            }
-            assert set(inspect(connection).get_table_names()) <= allowed
-            connection.rollback()
-            config.attributes["connection"] = connection
-            command.upgrade(config, "head")
-            command.check(config)
-            command.downgrade(config, "base")
-            assert set(inspect(connection).get_table_names()) == {"alembic_version"}
-            connection.rollback()
-            command.upgrade(config, "head")
-            command.check(config)
-        yield engine
-    finally:
-        engine.dispose()
-
-
-@pytest.fixture
-def session(engine):
-    with engine.connect() as connection, connection.begin():
-        with Session(connection, join_transaction_mode="create_savepoint") as session:
-            yield session
-        # The outer transaction rolls all fixture changes back after each test.
-        connection.rollback()
 
 
 def test_migration_created_all_five_entities_and_current_revision(engine):
@@ -230,7 +180,7 @@ def test_http_catalog_uses_stored_rows_and_bounded_pagination(engine):
             assert body["items"][0]["event_id"] == str(
                 fixture_id("event:fixture-seeded")
             )
-            assert client.post("/api/sessions", json={}).status_code == 405
+            assert client.post("/api/sessions", json={}).status_code == 422
         connection.rollback()
 
 

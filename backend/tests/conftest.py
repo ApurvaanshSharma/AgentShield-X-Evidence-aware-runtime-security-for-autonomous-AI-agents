@@ -1,4 +1,11 @@
+from pathlib import Path
+
 import pytest
+from alembic import command
+from alembic.config import Config
+from app.core.config import Settings
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.orm import Session
 
 
 def pytest_addoption(parser):
@@ -18,3 +25,47 @@ def pytest_collection_modifyitems(config, items):
         for item in items:
             if "database" in item.keywords:
                 item.add_marker(skip)
+
+
+@pytest.fixture(scope="module")
+def engine():
+    url = Settings().database_url_for("test")
+    assert url.database == url.username == "agentshieldx_test"
+    engine = create_engine(
+        url, hide_parameters=True, connect_args={"connect_timeout": 3}
+    )
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    try:
+        with engine.connect() as connection:
+            assert connection.execute(
+                text("SELECT current_database(), current_user")
+            ).one() == ("agentshieldx_test", "agentshieldx_test")
+            allowed = {
+                "alembic_version",
+                "agents",
+                "agent_sessions",
+                "events",
+                "tools",
+                "resources",
+            }
+            assert set(inspect(connection).get_table_names()) <= allowed
+            connection.rollback()
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+            command.check(config)
+            command.downgrade(config, "base")
+            assert set(inspect(connection).get_table_names()) == {"alembic_version"}
+            connection.rollback()
+            command.upgrade(config, "head")
+            command.check(config)
+        yield engine
+    finally:
+        engine.dispose()
+
+
+@pytest.fixture
+def session(engine):
+    with engine.connect() as connection, connection.begin():
+        with Session(connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+        connection.rollback()
