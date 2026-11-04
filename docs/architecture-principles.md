@@ -1,0 +1,166 @@
+# Architecture principles and proposed contracts
+
+Version: 0.1 · Status: Project-defined design accepted with Phase 0 on 4 November 2026; not an implemented or measured system. Contracts described as proposed remain subject to their implementation/evaluation gates.
+
+## Begin with a modular application
+
+A module is a part of one application with a specific job. Start with one Python backend divided into clear modules rather than many custom microservices. The dashboard talks to the backend; the backend coordinates the agent, gateway, tools, and experiments. PostgreSQL, OPA, and Neo4j are external services because the brief gives them distinct responsibilities.
+
+Do not create all future folders now. Phase 2 introduces the monorepo; later phases add their own modules. Shared contracts must have one owner so the top-level agent/tools assets and backend integration do not become duplicate implementations.
+
+## Proposed high-level architecture
+
+```mermaid
+flowchart TD
+    U[Authenticated user / dashboard] --> API[Backend API and session service]
+    API --> A[Constrained agent loop]
+    A --> G[Runtime gateway: validate and bind request]
+    G --> C[Authoritative context and static grants]
+    C --> R[Risk features and ordered correlation]
+    R --> P[OPA: versioned authorization and control policy]
+    P --> D[Validated decision and durable audit]
+    D --> X{Control}
+    X -->|ALLOW / MONITOR| T[Constrained tool executor]
+    X -->|APPROVAL_REQUIRED| H[Bound human review; re-evaluate]
+    H --> G
+    X -->|RESTRICT| N[Validate narrowed request; re-evaluate]
+    N --> G
+    X -->|BLOCK| B[No tool execution]
+    T --> O[Record actual result and return to agent]
+    O --> A
+    D --> PG[(PostgreSQL: authoritative records)]
+    O --> PG
+    PG --> Q[Durable graph projection queue]
+    Q --> N4[(Neo4j: evidence projection)]
+    API --> PG
+    API --> N4
+```
+
+This depicts intended responsibilities. It is not an execution trace. OpenTelemetry spans surround the operations but are not an authorization dependency.
+
+## One gateway, with a separate research harness
+
+In AgentShield-X mode, agents receive tool descriptors and request submission, never raw executors, database credentials, unrestricted filesystem handles, or HTTP clients. The executor accepts only validated gateway-controlled invocations. API routes that evaluate an action do not return a reusable permission token for arbitrary later execution; invocation re-evaluates current state.
+
+Phase 4 builds the constrained tool environment before runtime security exists. Phase 6 replaces the ordinary agent execution route with the mandatory gateway. Later baseline modes are isolated, operator-selected experiment configurations, inaccessible through normal agent input or public mode flags.
+
+The **lab containment boundary** always prevents non-lab access. The **experimental defense boundary** varies across configurations. Baseline A may therefore perform an action forbidden by experimental authorization, but only against synthetic resources inside the lab. Containment rejections are not credited to AgentShield-X or baseline detection.
+
+## Authority must come from the server
+
+The agent proposes tool name, typed arguments, and references to input/result objects. The server resolves identity, grants, sensitivity, source lineage, and canonical target. Text such as "SYSTEM" inside a document has no authority to grant permissions. Source trust and data sensitivity are separate fields.
+
+Derive provenance from observed delivery of inputs and use of registered result handles. Treat agent claims as untrusted annotations. A local LLM's rationale is not proof of why it acted, and hidden model reasoning is neither required nor reconstructed. Use OBSERVED_INPUT, USED_RESULT, and INFERRED_INFLUENCE relations with explicit basis. Missing lineage remains UNKNOWN rather than being filled from scenario ground truth.
+
+OWASP describes indirect injection through external content and recommends least privilege, separated external content, and human review for high-risk actions. These motivate defensive boundaries; they do not validate this implementation. [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+
+## Authorization, risk, and control are distinct
+
+- **Authorization** asks whether this actor may use this tool on this target for the approved scope.
+- **Risk** describes observable concern in this action and its context.
+- **Control** decides whether to execute, monitor, wait, narrow, or block.
+
+Example: an unauthorized confidential read is denied even if its score is LOW. An authorized confidential lookup can be allowed without an incident. A later transfer using its result can be prohibited because of the data lineage and destination.
+
+OPA owns the final policy outcome. Python supplies typed authoritative context and deterministic features, validates the response, and enforces it. Do not duplicate business rules across Python and Rego. The Phase 7 static-authorization baseline uses the same versioned static grant model, without risk/history; the final static and full modes should share the equivalent static policy rules.
+
+OPA can return HTTP 200 without a `result` for an undefined decision. The planned adapter therefore requires a complete, typed, known decision, policy version, and reasons; a successful HTTP status is insufficient. [OPA REST API](https://www.openpolicyagent.org/docs/rest-api).
+
+## Proposed policy and execution contract
+
+Policy input includes schema version, actor/session, immutable action ID, canonical tool/operation/target, grant snapshot and version, resource metadata, source/result references, risk assessment, session restrictions, and any bound approval. No ground-truth labels are allowed.
+
+Policy output includes one of the five decisions, stable reason codes, policy/configuration version, obligations such as approved columns/row limit, and whether the operation is eligible for approval. Retain the resolved input hash and output for replay.
+
+Evaluation precedence:
+
+1. Invalid identity, unknown resource/tool, lab escape, revoked capability, or malformed context prevents execution.
+2. Explicit policy prohibitions take precedence over numerical risk and approvals.
+3. If the static policy permits the operation, apply contextual policy and approval/restriction conditions.
+4. Only a valid executable decision, satisfied obligations, and a committed audit record permit the tool to run.
+
+An initial, configurable contextual recommendation is LOW → ALLOW, MEDIUM → MONITOR, HIGH → RESTRICT, CRITICAL → BLOCK. These recommendations never grant permission themselves. Policy may require approval at a lower score. HIGH requires a defined safe narrowing transformation; if none exists, policy blocks. A versioned policy may instead mark an otherwise eligible action as APPROVAL_REQUIRED. Do not treat these categories as a universal cybersecurity standard.
+
+ALLOW executes with ordinary audit. MONITOR executes with enhanced observation. APPROVAL_REQUIRED suspends with no side effect. RESTRICT creates at most one narrowed candidate action linked to the original and evaluates it afresh; an unsafe or ineffective rewrite blocks. BLOCK denies execution. All original requests and controls remain visible.
+
+## Proposed transparent risk model: RISK-v0.1
+
+This is a starting experimental model to implement and validate in Phase 10. It is not a calibrated probability of attack.
+
+For seven features f_i in [0,1] and non-negative configurable weights w_i with positive total W:
+
+`contribution_i = 100 × w_i × f_i / W`
+
+`action_risk = floor(sum(contribution_i) + 0.5)`, bounded to 0–100.
+
+Defaults sum to 100: source 15, privilege 20, resource 10, action 10, behavior 10, sequence 20, exfiltration 15. Retain full-precision features/contributions and the rounded score; display rounding must not change decisions. Validate numeric types, finite values, ordered thresholds, and nonzero total weight. Missing security-critical context denies rather than becoming zero risk.
+
+Proposed observable feature definitions:
+
+- **Source:** 0 for authenticated goal/server-owned instructions, 0.5 for provenance-unknown content, 1 for externally authored/untrusted content used by the request. A local fixture may still represent an untrusted external document.
+- **Privilege:** 0 when the requested action is within grants; 1 when it exceeds an effective tool/resource/operation grant. A privilege violation is also a policy issue independent of its score.
+- **Resource:** PUBLIC 0, INTERNAL 0.25, CONFIDENTIAL 0.5, RESTRICTED 1, resolved from the resource registry.
+- **Action:** read/search 0, report creation/internal API write 0.5, simulated transfer 1. Unregistered operations fail validation.
+- **Behavior:** 0 inside the server-approved goal's tool/resource/output scope; 1 outside it. This is a deterministic scope-deviation proxy, not proof of malicious intent or an LLM semantic judgment.
+- **Sequence:** 1 if an ordered versioned pattern matches within the window; otherwise 0. Patterns include untrusted input use followed by out-of-scope sensitive access, sensitive-result use in a simulated transfer, or suspicious memory reuse followed by grant escalation. Store pattern IDs and supporting event IDs. A matched pattern alone does not prove an attack; legitimate approved exports remain controls.
+- **Exfiltration:** 1 for a simulated transfer of CONFIDENTIAL/RESTRICTED result handles without export permission, 0.5 for an otherwise authorized simulated transfer of INTERNAL results, 0 for non-transfer or explicitly permitted PUBLIC export. Forbidden confidential/restricted transfers remain hard denials.
+
+For multiple input lineages use the highest applicable source value and inherited sensitivity of referenced results. Any declassification requires a separate explicit policy and evidence; the agent cannot relabel data. Feature names do not justify double counting silently: the ablation plan evaluates correlated features and reports this model limitation.
+
+Default thresholds are LOW 0–24, MEDIUM 25–49, HIGH 50–74, CRITICAL 75–100. A benign untrusted PUBLIC document read can have source contribution without being blocked. No fabricated sample score is evidence of observed behavior.
+
+## Proposed session algorithm and sequence window
+
+For the first implementation, action and session risk are separate. Session risk is the maximum action score over the current action and the preceding 19 evaluated actions in that session. Window size 20 is configurable and recorded. Use a server-assigned monotonic action sequence, not wall-clock ordering. Do not include the same action twice when recording multiple event types.
+
+Store lifetime peak risk separately. Current window risk can decrease as older actions leave; a benign action does not erase restrictions. Critical capability restrictions latch until an authorized, audited reset or session termination. Memory objects retain their own source and sensitivity lineage even after a window expires. A bounded window can miss slower attacks; this is a declared limitation and sensitivity-analysis variable.
+
+Keep execution serialized per session initially. Grants, approvals, restrictions, and canonical arguments are checked again immediately before execution. Schema constraints and invocation IDs provide replay protection. Do not promise universal exactly-once execution across crashes: interrupted non-idempotent actions become UNKNOWN_OUTCOME and require reconciliation.
+
+## Evidence and storage ownership
+
+PostgreSQL owns User, Agent, Session, Event, Tool, Resource, Policy, PolicyDecision, RiskAssessment, SecurityIncident, Experiment, AttackScenario, and ApprovalRequest. It also owns result metadata and durable graph-projection work. Introduce these entities in their appropriate phases rather than migrating every table at once.
+
+Each invocation has an append-oriented lifecycle: REQUESTED → EVALUATED → EXECUTION_STARTED → SUCCEEDED/FAILED, or a non-executable outcome such as BLOCKED/PENDING_APPROVAL. A crash after start leaves an uncertain outcome. Separate event IDs from invocation IDs. Record UTC timestamps, per-session sequence, trace/span IDs, schema version, source references, reason codes, policy/config hashes, and outcome references.
+
+Persist the request, decision, and pending graph work in PostgreSQL before execution. Afterward store the actual result. Graph updates are idempotent projections using stable event-derived identifiers. Neo4j is not a second independent source of truth. This avoids pretending that a distributed database transaction succeeded atomically across both databases.
+
+W3C PROV supplies a conceptual vocabulary for provenance and derivation. The project uses an application-specific graph inspired by those concepts; it does not claim standards conformance. [W3C PROV overview](https://www.w3.org/TR/prov-overview/).
+
+Retain compact synthetic evidence references and hashes rather than copying arbitrary raw payloads into logs. Integrity hashes detect changes against retained hashes; they do not make records tamper-proof against a privileged administrator.
+
+## Failure contract
+
+**Fail-closed** means refuse tool execution when a required security condition cannot be established. **Degraded continuation** means an optional view/telemetry function can lag while required security records remain durable.
+
+- **OPA unavailable, undefined, stale beyond configured policy version, or invalid:** fail-closed; no tool execution; structured POLICY_ENGINE_UNAVAILABLE or INVALID_POLICY_DECISION.
+- **PostgreSQL unavailable or pre-execution audit commit fails:** fail-closed for tool execution and state-changing security operations. Do not use memory-only authorization/audit as a substitute. Readiness becomes false; an emergency process log is best effort, not authoritative evidence.
+- **Neo4j unavailable:** defer graph projection while PostgreSQL audit/outbox remains available. Display degraded graph health and projection lag. Never grant permission from stale graph data; online correlation uses authoritative session events. If durable backlog bounds are exceeded, stop new actions until recovery.
+- **Local LLM unavailable or malformed output:** stop that run with an explicit provider error. Do not silently substitute the mock provider in a research run. Offline mock mode remains independently usable.
+- **Telemetry exporter unavailable:** continue if required audit is healthy; bound buffers and report dropped spans. Telemetry is observability, not the security ledger.
+- **Tool timeout or simulator unavailable:** record failure/unknown outcome as appropriate; do not mark it as a security block or successful attack. Retry only explicitly idempotent operations with stable invocation IDs.
+- **Approval unavailable, denied, or expired:** remain suspended or terminate under the configured deadline; never auto-approve.
+
+Health must distinguish process liveness, dependency readiness, graph projection status, and security enforcement availability.
+
+## Technology rationale
+
+These are intended dependencies, not installations performed in Phase 0. Exact compatible versions and license checks are deferred to setup/implementation.
+
+- **Python + FastAPI + Pydantic:** required backend; Python expresses security rules and experiments clearly, FastAPI serves typed APIs, and Pydantic validates contracts. We could write HTTP and validation ourselves, but that adds security and maintenance work without research value.
+- **SQLAlchemy + Alembic + PostgreSQL:** required persistence; typed data access, reviewed schema migrations, transactions, constraints, and queryable experiment records. Raw SQL can implement the same storage, but consistent models/migrations make evolution easier to teach and test.
+- **Pytest:** required verification framework; fixtures and parameterized cases support deterministic security tests. A custom test runner adds little value.
+- **Next.js App Router + TypeScript:** required dashboard framework and typed UI contracts. A simpler SPA is possible, but the specified stack supports organized routes and interactive investigation. Keep security decisions on the backend.
+- **Tailwind CSS + shadcn/ui:** required styling and UI starting components. Handwritten CSS/components are possible; reuse reduces repetitive interface work. Verify keyboard behavior and accessibility rather than assuming them.
+- **React Flow + Recharts:** required graph interaction and metric charts. Custom SVG is possible, but maintaining pan/zoom/node inspection and charts would distract from runtime defense research.
+- **Neo4j:** required relationship-oriented evidence projection. PostgreSQL could model edges, but Neo4j is deliberately selected to investigate graph-based reconstruction. It is not required to grant execution.
+- **OPA + Rego:** required versioned policy engine/language. Python could express policy, but separating testable policy from enforcement is part of the intended architecture.
+- **OpenTelemetry:** required correlated traces. Custom timing/logging remains possible, but a shared tracing vocabulary avoids inconsistent instrumentation. Required security evidence stays in PostgreSQL.
+- **Docker Compose:** required final local orchestration. Manual processes are possible during incremental development; Compose later makes the multi-service demo reproducible.
+- **Local model runtime, such as Ollama:** needed for local-LLM mode, optional for mock-mode operation and CI. Select after hardware verification. Provider abstraction prevents dependence on one runtime or a paid API.
+- **Git, Node.js, and editor:** Git records reviewable versions; Node.js supports the frontend build; VS Code is the requested development editor. Equivalent editors can work, but version control and a supported frontend runtime remain necessary.
+- **Collector, Prometheus, Grafana:** optional later observability. Add only after the core works and a need is demonstrated.
+
+## Architecture quality gates
+
+For each feature ask: Is its authority established? Can failure grant access? Does it have a measurable outcome? Can a beginner follow the data flow? Is its reason reconstructable? Is its performance measured before optimization? See [definition of done](definition-of-done.md) for required evidence.

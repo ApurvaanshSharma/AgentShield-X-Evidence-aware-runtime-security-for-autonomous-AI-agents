@@ -1,0 +1,53 @@
+# Scope and phase boundaries
+
+Version: 0.1 · Status: Phase 0 scope accepted by the student on 4 November 2026.
+
+## What scope means
+
+Scope states what we are agreeing to build. It prevents an interesting extension from displacing a required component. AgentShield-X has a complete-project scope and a much narrower current-phase scope.
+
+## Phase 0: accepted documentation boundary
+
+Create the charter, requirements, architecture principles, threat model, research questions, hypotheses, experiment plan, risk register, decision log, scope, definition of done, and a review guide. Maintain a truthful README and preserve the supplied brief as a reference.
+
+Only documentation is created. Do not initialize Git, install dependencies, create environment files, scaffold services, implement tools, start Docker, or run attacks in this phase. Review these documents and stop for the explicit phase gate.
+
+Phase 0 was accepted on 4 November 2026. Phase 1 is now authorized to verify the development environment, document installation, create `.gitignore`/`.env.example`, and initialize local Git history. The Phase 0 restrictions above describe that completed phase; they do not prohibit its explicitly authorized successor. Application scaffolding still waits for Phase 2.
+
+## Complete-project scope: planned for later phases
+
+- One local synthetic enterprise lab; a single-user development deployment with application roles when authentication is implemented.
+- Deterministic mock agent plus a configurable local LLM provider. No mandatory paid service.
+- Seven tools: document reader, search, synthetic database query, file reader, internal API client, external HTTP simulator, report generator.
+- PUBLIC, INTERNAL, CONFIDENTIAL, and RESTRICTED resources in the six resource groups named in the charter.
+- Identity, grants, runtime interception, OPA policy, transparent risk, sequence detection, session state, dynamic restrictions, and human approval.
+- PostgreSQL application/experiment records and Neo4j evidence reconstruction.
+- A working security dashboard with agents, sessions, activity/events, decisions, incidents, simulator, graph, policies, risk analytics, experiments, health, and settings.
+- Four comparison configurations; seven attack families; benign complex workflows and false-positive controls.
+- Repeatable runs, persisted traces, real metrics, CSV/JSON exports, figures, reports, tests, CI, and Docker Compose deployment.
+- Technical documentation, final-report support, a 5–10 minute demonstration, and viva preparation.
+
+## Excluded from the initial project
+
+- Testing real organizations, live credentials, public attack endpoints, or real personal/financial data.
+- Autonomous shell access, arbitrary Python execution, arbitrary SQL, or unrestricted outbound browsing by the lab agent.
+- Production readiness claims, Internet-facing hosting, enterprise multi-tenancy, regulatory certification, or a full identity provider.
+- Kernel/container escape resistance, a compromised host, or a malicious database/policy administrator.
+- A universal prompt-injection detector, guaranteed LLM alignment, or claims about all models and attacks.
+- Learned anomaly detection, multimodal payloads, large-scale distributed agents, or optional Grafana/Prometheus infrastructure before the core works.
+
+The final-year project can be rigorous within these boundaries. Excluding production claims does not remove authentication, input validation, or secure error handling from the implementation requirements.
+
+## Implementation order
+
+Use the exact Phase 0–22 sequence in the [source brief](source-brief.md). Phase 1 prepares the environment; Phase 2 creates the monorepo and minimal services; Phases 3–5 establish storage, agent behavior, and synthetic resources; Phases 6–13 build runtime security; Phases 14–17 implement scenarios, dashboard, experiments, and evaluation; Phases 18–22 harden, deploy, document, and prepare the final demonstration.
+
+Tests accompany features as they are built. Phase 18 broadens testing and hardening; it is not permission to postpone earlier validation. Authentication follows stable core functionality and must be complete before Phase 18 acceptance. An authentication-free development build must stay local and must not be described as deployable.
+
+## Change assessment
+
+Before accepting an extension, identify its purpose, affected requirement IDs, implementation phase, security implications, effort, and impact on experiment comparability. Optional extensions require a decision-log entry. No extension may silently change a frozen evaluation configuration.
+
+## Current boundaries and unknowns
+
+Phase 1 verified host hardware, free disk space, installed tools, and Docker/WSL readiness; see the [environment baseline](environment-setup.md#observed-machine-and-tool-baseline). Combined-stack capacity, local LLM feasibility, institutional submission format, and the academic deadline remain unverified. Select a local model only after checking its actual hardware requirements; the mock provider remains mandatory regardless.

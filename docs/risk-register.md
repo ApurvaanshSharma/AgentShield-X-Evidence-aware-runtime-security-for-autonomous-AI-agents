@@ -1,0 +1,99 @@
+# Project risk register
+
+Version: 0.1 · Status: Initial planning risks, reviewed 3 November 2026.
+
+## How to use this register
+
+A threat describes how the system could be attacked. A project risk also includes things that could prevent us from delivering or evaluating it honestly. Likelihood below is a planning judgment (LOW/MEDIUM/HIGH), not a measured probability. Impact describes the consequence. Review at every phase gate and after any trigger.
+
+The student owns scope/academic decisions. The engineering assistant owns implementation proposals and validation during development. No named external maintainer or supervisor has been assumed.
+
+## Risks
+
+### RK-01 — Scope overwhelms the project
+
+Likelihood HIGH; impact HIGH; status OPEN. Owner: student, assisted by engineering assistant.
+
+Trigger: optional infrastructure, model work, or UI polish delays mandatory runtime controls. Mitigation: strict phases, explicit exclusions, one backend, mock-first operation, and no premature observability stack. Response: replan optional work transparently; do not silently remove mandatory requirements. Review: every phase gate.
+
+### RK-02 — Host capacity is insufficient
+
+Likelihood UNKNOWN for the complete stack/local model; impact HIGH; status OPEN. Owner: student and engineering assistant.
+
+Trigger: insufficient RAM/disk, unavailable virtualization, service resource pressure, or an infeasible local model. Mitigation: verify hardware/software in Phase 1, bring up services incrementally, preserve mandatory mock mode, and measure resource use. Response: select a smaller compatible local model or document local-LLM limits without substituting fake results. Phase 1 recorded approximately 13.9 GiB host RAM, 115.8 GiB free C: space, and a reachable Linux Docker engine reporting approximately 6.7 GiB memory. These observations establish setup readiness but do not validate simultaneous services or a local model. See the [environment baseline](environment-setup.md#observed-machine-and-tool-baseline).
+
+### RK-03 — Gateway has a bypass
+
+Likelihood MEDIUM; impact CRITICAL; status OPEN. Owner: engineering assistant.
+
+Trigger: direct executor exposure, alternate endpoint, import path, replay, or agent-controllable baseline mode. Mitigation: GW-01–GW-03, backend-owned executor, role-gated experiment harness, negative tests. Response: stop security claims and fix the smallest confirmed path before phase acceptance. Review: Phases 6,13,18 and every new tool.
+
+### RK-04 — Containment fails
+
+Likelihood MEDIUM; impact CRITICAL; status OPEN. Owner: engineering assistant; student reviews setup.
+
+Trigger: host path access, real data, arbitrary query/command, redirect, DNS/address ambiguity, or unexpected local port. Mitigation: AG-05, registered synthetic IDs, parameterized query templates, exact simulator destination, deny redirects, no arbitrary network client exposed to agents. Response: stop the trial, preserve evidence, correct the boundary, and invalidate affected runs. Review: Phases 4–5,14,19.
+
+### RK-05 — Rules merely memorize scenario labels
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: engineering assistant and student.
+
+Trigger: detector reads scenario_id, attack label, expected path, or exact payload fixture identity as a maliciousness feature. Mitigation: isolate evaluator metadata, tune on development variants, freeze held-out content, audit mock behavior and detector input. Response: remove leakage, regenerate contaminated evaluation variants, and rerun affected experiments.
+
+### RK-06 — False positives block useful work
+
+Likelihood HIGH; impact HIGH; status OPEN. Owner: engineering assistant.
+
+Trigger: authorized confidential reads, security vocabulary, or complex benign workflows get denied. Mitigation: B01–B07, explicit grant fixtures, distinct sensitivity/trust fields, and separate benign interruption metrics. Response: diagnose contributing features on development data and version any change; do not tune to conceal held-out failures. Review: Phases 10–17.
+
+### RK-07 — Baseline comparison is unfair
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: student and engineering assistant.
+
+Trigger: different fixtures, provider, static rules, prompt-filter content access, reset state, or instrumentation attribution. Mitigation: frozen matched manifests and the four explicit configuration contracts. Response: disclose mismatch, invalidate the comparison, rerun under a corrected protocol. Review: Phase 16 protocol freeze and Phase 17 analysis.
+
+### RK-08 — Evidence disappears or overstates causation
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: engineering assistant.
+
+Trigger: uncommitted audit before execution, lost graph work, duplicate projection, blocked action shown as success, or inferred edge labeled observed. Mitigation: EV-01/EV-02, PR-01/PR-02, durable outbox, stable IDs, explicit edge basis. Response: reconcile from authoritative records, mark unknowns honestly, and pause actions if required audit durability is unavailable.
+
+### RK-09 — Dependency outage changes enforcement
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: engineering assistant.
+
+Trigger: OPA/database timeout, malformed response, unavailable LLM, or graph backlog. Mitigation: failure contracts, bounded timeouts/queues, readiness checks, fault tests. Response: follow fail-closed/degraded behavior exactly; record failures separately from attack prevention. Review: each dependency integration and Phase 18.
+
+### RK-10 — Human approval becomes a bypass
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: engineering assistant; student reviews role rules.
+
+Trigger: self-approval, viewer access, replay, target substitution, stale policy, or approval overriding a hard denial. Mitigation: RC-02, authenticated independent reviewer, action-bound expiring token, single use, reauthorization. Response: suspend affected actions and correct the binding/state transition before resuming.
+
+### RK-11 — Performance claims are misleading
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: student and engineering assistant.
+
+Trigger: short blocked trials compared to completed workflows, omitted audit cost, warmup mixed into results, or post-hoc acceptable budget. Mitigation: matched allowed-workload timing, declared boundaries, separate graph lag, freeze H4 budget before evaluation. Response: correct analysis and rerun missing measurements. No latency has been measured.
+
+### RK-12 — Research claims exceed evidence
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: student.
+
+Trigger: fabricated charts, small-suite scores advertised as universal protection, deterministic replays called independent attacks, or coverage claimed as analyst effectiveness. Mitigation: claim labels, retained raw runs, limitations, denominator disclosure, independent success predicates, and reviewer protocol. Response: revise the claim/report; never fill missing evidence with estimates presented as results.
+
+### RK-13 — Versions or licenses obstruct reproducibility
+
+Likelihood MEDIUM; impact MEDIUM; status OPEN. Owner: engineering assistant.
+
+Trigger: unpinned incompatible packages, breaking policy syntax, model artifact changes, or unclear redistribution conditions. Mitigation: select compatible versions in implementation phases, lock manifests/images, record hashes, and check licenses before distributing artifacts. Response: document a reviewed upgrade or compatible replacement and rerun relevant checks.
+
+### RK-14 — Student cannot explain the implementation
+
+Likelihood MEDIUM; impact HIGH; status OPEN. Owner: student and engineering assistant.
+
+Trigger: unexplained commands, copied code without architecture understanding, or a demo the student cannot reproduce. Mitigation: concept → reason → mechanism → implementation → example, short phase demonstrations, complete files, command explanations, and viva notes. Response: revisit the specific concept before accepting its phase.
+
+## Immediate review status
+
+There are no implementation incidents because no application exists. The open items are planning risks. Phase 0 resolves the absence of an agreed control plan; it does not resolve runtime risks. RK-02 has a verified Phase 1 hardware/tool baseline while complete-stack/local-model capacity remains untested. Academic deadline and institutional requirements should be recorded when supplied.

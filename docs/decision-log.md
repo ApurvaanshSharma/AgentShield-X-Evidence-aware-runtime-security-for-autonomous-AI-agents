@@ -1,0 +1,75 @@
+# Decision log
+
+Version: 0.1 · Prepared: 3 November 2026.
+
+## How to read this log
+
+A design decision records the reason for a choice so it can be reviewed later. The student explicitly accepted Phase 0 on 4 November 2026. ADR-001 through ADR-012 are now the **ACCEPTED PHASE 0 DESIGN BASELINE**; their original PROPOSED labels below preserve how they were presented for review and do not indicate pending Phase 0 acceptance. Later implementation details and evaluation settings still require their own validation. Changing a choice requires a new entry that identifies what it supersedes and why.
+
+## ADR-001 — Strict gated development
+
+Status: REQUIRED BY BRIEF. Context: the student explicitly requires Phases 0–22, with acceptance between phases. Decision: complete and validate the current phase, then stop until explicit confirmation. Consequence: Phase 0 creates documentation only; even convenient scaffolding and Git initialization wait for Phase 1/2. Source: brief §§1,61–66,78; requirement GV-01.
+
+## ADR-002 — Modular backend and specified stack
+
+Status: PROPOSED. Context: the system has many responsibilities but is a beginner-led final-year project. Decision: one modular Python/FastAPI backend, specified frontend, and PostgreSQL/Neo4j/OPA services; no extra custom microservices. Alternatives: distributed custom services or a single file. Consequence: clear module boundaries without unnecessary orchestration. See architecture technology rationale; ED-01.
+
+## ADR-003 — Mock-first, local-model-capable agent
+
+Status: REQUIRED BY BRIEF; adapter details PROPOSED. Decision: a genuine constrained tool loop works offline through MockProvider; a local LLM adapter is added and tested separately. Consequence: reproducible CI/evaluation without paid APIs; no claim that mock behavior proves real-model robustness. AG-01/AG-02.
+
+## ADR-004 — Separate containment from experimental defense
+
+Status: PROPOSED clarification of baseline and safety requirements. Context: the unprotected baseline must lack the defense being compared, but experiments must never affect real resources. Decision: all modes share lab containment and tool input validation; only experimental defenses vary. Consequence: containment rejections are separately attributed and ordinary agents cannot select baseline mode. AG-05, GW-01, EX-01.
+
+## ADR-005 — One gateway and server-owned authority
+
+Status: REQUIRED BY BRIEF; contract PROPOSED. Decision: all AgentShield-X tool execution passes the gateway; identity, grants, resource sensitivity, and lineage are server-established. Alternatives: trust model-emitted metadata or duplicate checks in individual routes. Consequence: a testable enforcement boundary and no direct executor access. GW-01/GW-02.
+
+## ADR-006 — OPA decides policy; Python enforces
+
+Status: REQUIRED BY BRIEF; response validation PROPOSED. Decision: versioned Rego owns business rules and response selection; Python validates input/output and enforces the decision. Undefined/malformed/time-out responses fail closed. Consequence: transport success does not grant access, and policy changes are reviewable independently. PO-01–PO-03.
+
+## ADR-007 — Transparent, configurable experimental risk
+
+Status: PROPOSED. Decision: implement RISK-v0.1 feature normalization, weights, thresholds, contribution records, and the action/session distinction described in the architecture. Alternatives: random score, unexplained LLM score, or an unvalidated learned detector. Consequence: replayable explanation; feature calibration and dependence remain limitations to evaluate. RI-01/RI-02, BE-01/BE-02. Thresholds are project-defined, not a standard.
+
+## ADR-008 — PostgreSQL authority and Neo4j projection
+
+Status: PROPOSED. Context: two databases cannot be assumed to commit atomically. Decision: PostgreSQL stores authoritative lifecycle events and durable pending graph work; Neo4j is an idempotent rebuildable projection. Alternative: independent dual writes. Consequence: graph can lag with visible degraded status, but cannot grant access from stale state. EV-02, PR-01/PR-02.
+
+## ADR-009 — Explicit approval and failure semantics
+
+Status: PROPOSED. Decision: action-bound expiring single-use approvals, reauthorization after review, hard-denial precedence, fail-closed OPA/audit dependencies, degraded optional graph/telemetry under bounded conditions. Consequence: lower availability under security-critical failure is preferable to unaudited access. RC-01–RC-03, OP-01. Exact timeout/backlog bounds will be versioned before integration tests/evaluation.
+
+## ADR-010 — Independent outcomes and matched comparisons
+
+Status: PROPOSED. Decision: isolate evaluator labels; freeze four configuration contracts; distinguish detection, blocked actions, actual objective success, failure, and pending approval. Use fixed forbidden-action probes for comparable prevention denominators. Consequence: more explicit measurement work but fewer misleading claims. EX-01–EX-04.
+
+## ADR-011 — Evidence edges record their basis
+
+Status: PROPOSED. Decision: distinguish observed input/result use from inferred influence, and attempted actions from completed effects. Do not require or claim to reconstruct hidden model reasoning. Consequence: graph explains recorded evidence without claiming psychological/model causation. PR-01/PR-02, IN-01.
+
+## ADR-012 — Incremental tests and bounded local deployment
+
+Status: PROPOSED. Decision: add tests with each feature; Phase 18 extends hardening. Authentication is completed before Phase 18 acceptance, and pre-auth builds stay local. Compose/CI deployment follows Phase 19. Consequence: the frontend can be developed against local core APIs, but an unfinished development build is never called deployable. QA-01, SE-01/SE-02, DO-01.
+
+## Decisions intentionally deferred
+
+- Development tool versions and installation steps: recorded in Phase 1. Exact application package/image versions and dependency compatibility are selected and tested in their implementation phases.
+- Local model/runtime/artifact choice: after hardware verification; no paid API prerequisite.
+- Concrete migration schemas and API request models: their implementation phases, preserving these central contracts.
+- Timeout, event retention, backlog, approval expiry, and per-tool budget values: versioned defaults with rationale before their tests; no implicit unlimited behavior.
+- H4 acceptable overhead budget and final sampling rationale: Phase 16, before final evaluation.
+- Institutional report format, academic deadline, and any reviewer-study process: when supplied or before the study is planned.
+- Optional observability services or learned detector: only after core functionality and an explicit scope decision.
+
+## Phase 0 acceptance record
+
+Engineering document validation: see [review guide](phase-0-review.md).
+
+Student acceptance: **ACCEPTED, 4 November 2026**. The student explicitly stated "Phase 0 complete." Phase 1 environment setup began after this confirmation.
+
+## ADR-013 — Reuse verified tools and prepare safe local history
+
+Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 1. Context: all five development tools are already installed and execute successfully; Docker's Linux engine and Compose are reachable. Decision: reuse the observed Python 3.14 and Node 24 series for the initial dependency check, record exact versions, and postpone package installation/pinning to Phase 2. Do not reinstall working tools, change global Git settings, or weaken PowerShell's execution policy. Use `npm.cmd` on Windows. Initialize a local `main` repository with `.gitignore`, blank-secret `.env.example`, and explicit line-ending attributes that preserve the original source brief. Consequence: reproducible setup facts without prematurely building the application. Complete-stack and third-party dependency compatibility remain to be tested. See the [environment guide](environment-setup.md).

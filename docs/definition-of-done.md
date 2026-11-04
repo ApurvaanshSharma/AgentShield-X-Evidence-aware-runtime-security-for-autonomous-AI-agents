@@ -1,0 +1,66 @@
+# Definition of done
+
+Version: 0.1 · Status: Completion contract accepted with Phase 0 on 4 November 2026.
+
+## Why this exists
+
+Writing a file is not the same as delivering a working feature. A definition of done lists the evidence needed before claiming completion. The evidence depends on the phase: documentation checks for Phase 0, running behavior and tests for implementation phases, and real datasets for evaluation phases.
+
+## Phase 0 exit criteria
+
+- All nine documents requested in the brief exist and contain substantive content.
+- Scope, requirement IDs, threat boundaries, research endpoints, formulas, baseline definitions, risks, and decisions are documented.
+- Scope and definition of done are explicit; the review guide explains validation and expected output.
+- Relative document links resolve; required IDs are unique; scenario and baseline inventories are complete.
+- Planned functionality is labeled as planned. Research results are marked Not yet measured.
+- No application code, dependency setup, infrastructure, or attack execution has been introduced.
+- Automated document checks have a recorded actual result, distinct from manual student review.
+- The student verifies the checklist and explicitly accepts Phase 0 before Phase 1 begins.
+
+Until the last item is satisfied, the status is **engineering preparation validated; student acceptance pending**, not phase accepted.
+
+Acceptance record: the student explicitly stated "Phase 0 complete" on 4 November 2026. The Phase 0 gate is accepted. Apply the equivalent engineering-evidence-plus-student-acceptance distinction to later phases; see the [Phase 1 checklist](phase-1-review.md).
+
+## Every implementation phase
+
+- The intended behavior exists and is demonstrated using documented inputs and outputs.
+- Important concepts and files have beginner-friendly explanations and complete usable contents.
+- New behavior has proportionate unit, integration, or end-to-end tests. Meaningful negative cases are included.
+- Required tests, formatting, and build checks pass; failures are diagnosed and fixed before proceeding.
+- Security invariants, structured errors, dependency failures, and evidence behavior are verified where applicable.
+- Configuration is documented; secrets and real personal data are absent.
+- The README and relevant design documents match the actual implementation.
+- Validation records include commands, working directory, expected behavior, actual outcome, and remaining issues.
+- No unresolved critical defect affects that phase. Accepted lower-severity limitations have an owner and decision record.
+- The student receives the phase checklist and gives explicit acceptance before the next phase.
+
+## Research evaluation gate
+
+- Baseline semantics, scenario labels, scoring settings, exclusions, and endpoints are frozen before evaluation runs.
+- Tuning and evaluation scenario variants are separated; no detector reads ground truth or scenario IDs.
+- Every run has versioned configuration, seed, provider metadata, scenario hash, policy/configuration hashes, and raw outcome records.
+- Detection, blocking, containment, and attack success are separately calculated.
+- Empty denominators yield N/A with their counts, not invented zero or perfect scores.
+- Infrastructure failures, censored actions, and approvals are reported under the predefined rules.
+- Figures and comparison outputs are generated from retained data and include units, counts, configuration, and uncertainty where appropriate.
+- Negative findings and false positives are retained. There is no requirement for AgentShield-X to outperform a baseline to call the evaluation complete.
+
+## Final system gate
+
+Demonstrate the complete 25-step success sequence from the source brief: create a session, execute a legitimate workflow, introduce a synthetic indirect injection, intercept a dangerous request, evaluate context and policy, block or request approval, persist the incident and evidence, inspect timeline and risk factors, and generate real experiment comparisons and charts.
+
+Additionally verify:
+
+- No AgentShield-X tool path bypasses the gateway; baseline access cannot be selected through ordinary agent/API inputs.
+- OPA failure or invalid decisions cannot grant execution; PostgreSQL failure prevents unaudited execution.
+- Neo4j recovery rebuilds evidence without duplicate relationships or claims of nonexistent execution.
+- Approvals are authenticated, scoped, expiring, single-use, and revalidated; viewers cannot approve.
+- The simulator cannot reach a public destination, follow a redirect outside its configured endpoint, or access host data.
+- The benign workflow completes, and authorized sensitive operations are tested as controls.
+- The dashboard reads actual stored data, and each actionable button performs its advertised operation.
+- Clean-start deployment, migrations, seed data, health checks, CI, security checks, and recovery documentation are validated.
+- The final report distinguishes literature, design, implementation, measurements, interpretation, limitations, and future work.
+
+## Review ownership
+
+The engineering assistant supplies evidence and diagnoses failures. The student reviews demonstrations and accepts gates. An automated check cannot provide the student's acceptance, and a successful demo cannot substitute for missing experiment data.

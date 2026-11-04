@@ -1,0 +1,19 @@
+# Store ordinary text consistently across Windows and Linux checkouts.
+* text=auto eol=lf
+
+# Preserve the original request byte for byte, including its line endings.
+docs/source-brief.md -text whitespace=cr-at-eol
+
+# Windows command scripts require Windows line endings if introduced later.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary artifacts must never undergo text line-ending conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
