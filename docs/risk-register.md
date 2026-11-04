@@ -96,4 +96,4 @@ Trigger: unexplained commands, copied code without architecture understanding, o
 
 ## Immediate review status
 
-There are no implementation incidents because no application exists. The open items are planning risks. Phase 0 resolves the absence of an agreed control plan; it does not resolve runtime risks. RK-02 has a verified Phase 1 hardware/tool baseline while complete-stack/local-model capacity remains untested. Academic deadline and institutional requirements should be recorded when supplied.
+The Phase 2 API/UI foundation exists; its resolved validation/tooling issues are recorded in the Phase 2 review. There are no runtime security incidents or measured attacks. Phase 0 resolves the absence of an agreed control plan; it does not resolve runtime risks. RK-02 has a verified hardware/tool baseline and working API/UI pair while complete-stack/local-model capacity remains untested. Academic deadline and institutional requirements should be recorded when supplied.

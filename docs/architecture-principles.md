@@ -1,6 +1,6 @@
 # Architecture principles and proposed contracts
 
-Version: 0.1 · Status: Project-defined design accepted with Phase 0 on 4 November 2026; not an implemented or measured system. Contracts described as proposed remain subject to their implementation/evaluation gates.
+Version: 0.1 · Status: Project-defined design accepted with Phase 0 on 4 November 2026. Phase 2 implements the local API/UI foundation; the complete security architecture is not implemented or measured. Contracts described as proposed remain subject to their implementation/evaluation gates.
 
 ## Begin with a modular application
 

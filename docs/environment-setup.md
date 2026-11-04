@@ -2,6 +2,8 @@
 
 Recorded: 4 November 2026 · Scope: development tools and repository setup only.
 
+This guide records Phase 1. The student has since accepted that phase; working application/configuration behavior and current startup instructions are in the [Phase 2 guide](phase-2-guide.md). Statements about absent application features below describe the Phase 1 snapshot.
+
 ## Purpose and current result
 
 This guide explains each tool, how to install it on a fresh Windows machine, and how to verify it. All five requested tools were already installed on this machine; no installer, package upgrade, global setting change, or Windows feature change was necessary. Backend/frontend dependencies are introduced in Phase 2 and later.

@@ -12,7 +12,9 @@ Create the charter, requirements, architecture principles, threat model, researc
 
 Only documentation is created. Do not initialize Git, install dependencies, create environment files, scaffold services, implement tools, start Docker, or run attacks in this phase. Review these documents and stop for the explicit phase gate.
 
-Phase 0 was accepted on 4 November 2026. Phase 1 is now authorized to verify the development environment, document installation, create `.gitignore`/`.env.example`, and initialize local Git history. The Phase 0 restrictions above describe that completed phase; they do not prohibit its explicitly authorized successor. Application scaffolding still waits for Phase 2.
+Phase 0 was accepted on 4 November 2026. Phase 1 was then authorized to verify the development environment, document installation, create `.gitignore`/`.env.example`, and initialize local Git history. The Phase 0 restrictions above describe that completed phase; they did not prohibit its explicitly authorized successor. Application scaffolding waited for Phase 2.
+
+The student subsequently accepted Phase 1. Phase 2 now supplies the monorepo directories, working local API/interface, foundation checks, dependency locks, and source/run explanations. Reserved agent/tool/policy/provenance/experiment/infra folders contain ownership notes only. Database setup waits for explicit Phase 2 acceptance and Phase 3 authorization.
 
 ## Complete-project scope: planned for later phases
 

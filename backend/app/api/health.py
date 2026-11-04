@@ -1,0 +1,32 @@
+"""The minimal API surface for the monorepo foundation."""
+
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Request
+
+from app import __version__
+from app.schemas.health import ApiInfoResponse, HealthResponse
+
+router = APIRouter(tags=["Foundation"])
+
+
+@router.get("/", response_model=ApiInfoResponse)
+def api_info(request: Request) -> ApiInfoResponse:
+    return ApiInfoResponse(
+        name=request.app.state.settings.app_name,
+        version=__version__,
+        phase=2,
+        health_url="/api/health",
+        docs_url="/docs",
+    )
+
+
+@router.get("/api/health", response_model=HealthResponse)
+def health(request: Request) -> HealthResponse:
+    return HealthResponse(
+        status="ok",
+        service="agentshieldx-api",
+        version=__version__,
+        environment=request.app.state.settings.app_env,
+        checked_at=datetime.now(UTC),
+    )

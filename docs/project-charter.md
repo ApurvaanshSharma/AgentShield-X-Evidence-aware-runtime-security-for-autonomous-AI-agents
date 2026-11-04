@@ -1,6 +1,6 @@
 # Project charter
 
-Document version: 0.1 · Prepared: 3 November 2026 · Status: Phase 0 baseline accepted by the student on 4 November 2026; implementation remains pending.
+Document version: 0.1 · Prepared: 3 November 2026 · Status: Phase 0 baseline accepted by the student on 4 November 2026. The Phase 2 application foundation exists; full runtime security implementation remains pending.
 
 ## Purpose
 

@@ -1,0 +1,5 @@
+# Direct runtime dependencies. requirements.txt locks the resolved environment.
+fastapi==0.162.0
+uvicorn==0.54.0
+pydantic==2.14.2
+pydantic-settings==2.16.2

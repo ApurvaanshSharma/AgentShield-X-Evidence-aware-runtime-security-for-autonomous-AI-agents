@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phase 0 accepted by the student on 4 November 2026. Phase 1 environment setup prepared and validated; student acceptance pending. No application is implemented.**
+**Current status: Phases 0 and 1 accepted by the student. Phase 2 working monorepo foundation is implemented and validated; student acceptance pending. Runtime security features are not implemented yet.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
@@ -17,6 +17,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 5. Read the [risk register](docs/risk-register.md), [decision log](docs/decision-log.md), and [definition of done](docs/definition-of-done.md).
 6. See the [Phase 0 review guide](docs/phase-0-review.md) for the accepted documentation record.
 7. Follow the [Windows environment guide](docs/environment-setup.md) and [Phase 1 review](docs/phase-1-review.md) for tool versions, installation, configuration, and repository validation.
+8. Use the [Phase 2 guide](docs/phase-2-guide.md), [complete source walkthrough](docs/phase-2-source-walkthrough.md), and [validation record](docs/phase-2-review.md) to run and understand the working foundation.
 
 ## Problem
 
@@ -26,7 +27,9 @@ An agent can encounter malicious instructions inside a document while carrying o
 
 The [architecture document](docs/architecture-principles.md) defines a constrained agent, runtime gateway, authorization, versioned policy, transparent risk scoring, sequence correlation, approval, and evidence reconstruction. PostgreSQL will be the authoritative record; Neo4j will provide a rebuildable evidence graph.
 
-Every feature described here is **planned**, unless a later phase explicitly documents implementation and validation. There are no active services, functional dashboard, stored incidents, or measured security results yet.
+The **implemented foundation** consists of a local FastAPI API, typed configuration/health contracts, safe error responses, local-origin CORS, interactive API documentation, and a responsive Next.js workspace. The workspace requests real API health and supports refresh, checking, unavailable, and recovered states. Dependencies are pinned and foundation tests/lint/types/build checks pass.
+
+Agent execution, authorization, runtime mediation, risk scoring, incidents, evidence graphs, attack simulation, and experiments remain **planned**. There are no stored security incidents, attack results, or measured defense-effectiveness statistics.
 
 ## Planned technology stack
 
@@ -36,15 +39,37 @@ Every feature described here is **planned**, unless a later phase explicitly doc
 - Telemetry: OpenTelemetry; additional observability services only after the core works.
 - Agent: mandatory deterministic mock provider and a configurable local LLM adapter.
 
-The [dependency rationale](docs/architecture-principles.md#technology-rationale) explains why each group is needed. Installation versions will be selected and verified in their implementation phases.
+The [dependency rationale](docs/architecture-principles.md#technology-rationale) explains why each group is needed. [Phase 2 dependencies](docs/phase-2-guide.md#dependencies-and-why-they-exist) are pinned and validated; future component versions are selected in their implementation phases. Biome supplies frontend lint/format checks; Ruff and Pytest cover the Python foundation.
 
 ## Installation and environment variables
 
-The [Windows environment guide](docs/environment-setup.md) documents all five development tools and observed versions. They were already installed on the verified machine. The root `.env.example` supplies a proposed configuration contract with intentionally blank secrets; no active `.env` or application configuration loader exists yet. Phase 2 introduces the minimal application; subsequent phases add infrastructure. Secrets must never be committed.
+The [Windows environment guide](docs/environment-setup.md) documents all five development tools and observed versions. Python dependencies live in the ignored root `.venv`; frontend dependencies live in ignored `frontend/node_modules`. Runtime/development Python locks and `frontend/package-lock.json` are tracked.
+
+Defaults run Phase 2 without any `.env`, credentials, database, or model. The backend reads its implemented fields from an optional root `.env`. Future settings remain clearly labeled in root `.env.example`. Frontend overrides use `frontend/.env.local`, documented by its own safe `.env.example`. NEXT_PUBLIC settings are browser-visible and must not contain secrets. See the [complete installation/configuration instructions](docs/phase-2-guide.md).
 
 ## Running locally and running tests
 
-There is no application to start and no application test suite yet. Use the read-only checks in the [Phase 1 review](docs/phase-1-review.md) for current setup validation. The Phase 0 root-only check is historical and intentionally predates repository/configuration files. Tool and documentation checks are not runtime security testing.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [health JSON](http://localhost:8000/api/health), or [API reference](http://localhost:8000/docs) when the development services are running. The verification pair may already be running at handoff; do not start duplicate servers.
+
+To start a fresh session, use two PowerShell terminals in `C:\Agent-ShieldX`.
+
+**WHY:** Start the API using the project-local interpreter.
+
+```powershell
+.\.venv\Scripts\python.exe backend\run.py
+```
+
+**WHAT IT DOES:** Validates development settings and starts Uvicorn on loopback port 8000 with code reloading. It occupies the terminal; Ctrl+C stops that foreground instance. **Expected:** startup-complete/running messages. **Failure:** inspect configuration or an occupied port before stopping any process.
+
+**WHY:** Start the browser application in the second terminal.
+
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+**WHAT IT DOES:** Runs the frontend's development script on loopback port 3000 and writes ignored build output. Ctrl+C stops that foreground instance. **Expected:** Next.js ready output and a working page. **Failure:** retain the compiler/port error and use the troubleshooting guide.
+
+Use the individually explained test/lint/type/build commands in the [Phase 2 guide](docs/phase-2-guide.md) and their actual outcomes in the [Phase 2 review](docs/phase-2-review.md). Earlier phase records are historical snapshots, not runtime security tests.
 
 ## Attack scenarios, experiments, and research metrics
 
@@ -52,7 +77,7 @@ The [experiment plan](docs/experiment-plan.md) defines seven attack families, a 
 
 ## Screenshots
 
-Not available until a working dashboard exists. Architecture diagrams in the documentation depict the proposed design rather than observed execution.
+The working foundation is available through the local workspace URL when running. Browser verification covered real refresh, backend failure/recovery, and phone/desktop layout. Final dashboard/report screenshots will be added when the investigation features exist; architecture diagrams depict planned design rather than observed attack execution.
 
 ## Limitations and future work
 
@@ -60,4 +85,4 @@ This is a controlled synthetic lab design. Deterministic mock-agent results cann
 
 ## Phase gate
 
-Phase 0 was explicitly accepted by the student. Phase 1 prepares tools, configuration examples, and local Git history. **Do not begin Phase 2 until the student explicitly accepts Phase 1 or requests the next phase.** Application code, project containers, and database setup remain in later phases.
+Phases 0 and 1 were explicitly accepted. Phase 2 creates the working foundation only. **Do not begin Phase 3 until the student explicitly accepts Phase 2 or requests the next phase.** PostgreSQL, application data, and migrations begin in Phase 3.

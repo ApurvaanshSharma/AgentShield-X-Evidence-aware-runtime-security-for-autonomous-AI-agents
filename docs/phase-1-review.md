@@ -1,6 +1,8 @@
 # Phase 1 review and validation
 
-Prepared: 4 November 2026 · Phase: ENVIRONMENT SETUP · Student acceptance: PENDING.
+Prepared: 4 November 2026 · Phase: ENVIRONMENT SETUP · Student acceptance: ACCEPTED.
+
+Historical record: the student supplied matching Git/Docker verification output and explicitly stated "Phase 1 complete." Phase 2 began after that acceptance. Tool versions, file counts, and scope statements below describe the Phase 1 snapshot; use the [Phase 2 review](phase-2-review.md) for the current application foundation.
 
 ## Goal and deliverables
 
@@ -134,7 +136,7 @@ Installed version lines, four PASS lines, and `## main` when the working tree is
 - [x] `.env.example` has blank secrets and documented future settings.
 - [x] Local `main` repository and initial commit exist; no remote publication occurred.
 - [x] Engineering validation results below are recorded; the student should review them before acceptance.
-- [ ] The student explicitly accepts Phase 1 before Phase 2 starts.
+- [x] The student explicitly accepts Phase 1 before Phase 2 starts. Confirmed by "Phase 1 complete."
 
 ## Actual engineering record
 
@@ -155,7 +157,7 @@ Initial snapshot saved as `306ed09` with message `chore: initialize project cont
 
 This completion record is saved in a separate documentation commit named `docs: record phase 1 environment validation`; use the environment guide's history command to inspect both commits. Final handoff verifies the clean tree and committed source-brief object again.
 
-Engineering status: **VALIDATED**. Student acceptance: **PENDING**. Phase 2 has not started.
+Engineering status: **VALIDATED**. Student acceptance: **ACCEPTED**. Phase 2 started after explicit acceptance.
 
 ## Known limitations
 
@@ -165,4 +167,4 @@ No unresolved setup blocker remains. No project packages, backend/frontend, Comp
 
 Engineering completion requires all planned setup files, verified commands, correct ignore/default behavior, a local initial commit, and documented results with no unresolved setup blocker. Student acceptance is separate.
 
-Next: **Phase 2 — Monorepo Foundation**, only after the student says "Phase 1 complete" or explicitly asks to move to the next phase. Do not scaffold application files before that gate.
+Next: **Phase 2 — Monorepo Foundation**. This gate was satisfied by the student's explicit acceptance. No acceptance of Phase 2 or authorization for Phase 3 is implied.

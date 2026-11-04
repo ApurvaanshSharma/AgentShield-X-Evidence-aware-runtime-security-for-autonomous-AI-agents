@@ -1,6 +1,6 @@
 # Threat model
 
-Version: 0.1 · Status: Proposed controlled-lab model. No mitigations are implemented yet.
+Version: 0.1 · Status: Accepted controlled-lab design baseline. Phase 2 establishes local-only development, validated configuration, CORS, and safe API errors. Runtime agent/security mitigations remain unimplemented.
 
 ## Simple explanation and purpose
 

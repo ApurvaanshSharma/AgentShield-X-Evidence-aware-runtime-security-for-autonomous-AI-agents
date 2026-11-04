@@ -73,3 +73,19 @@ Student acceptance: **ACCEPTED, 4 November 2026**. The student explicitly stated
 ## ADR-013 — Reuse verified tools and prepare safe local history
 
 Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 1. Context: all five development tools are already installed and execute successfully; Docker's Linux engine and Compose are reachable. Decision: reuse the observed Python 3.14 and Node 24 series for the initial dependency check, record exact versions, and postpone package installation/pinning to Phase 2. Do not reinstall working tools, change global Git settings, or weaken PowerShell's execution policy. Use `npm.cmd` on Windows. Initialize a local `main` repository with `.gitignore`, blank-secret `.env.example`, and explicit line-ending attributes that preserve the original source brief. Consequence: reproducible setup facts without prematurely building the application. Complete-stack and third-party dependency compatibility remain to be tested. See the [environment guide](environment-setup.md).
+
+## Phase 1 acceptance record
+
+The student supplied successful local `git status` and Docker client/server output, then explicitly stated "Phase 1 complete." Phase 2 began after that confirmation. No later gate is implicitly accepted.
+
+## ADR-014 — Implement a local typed health foundation first
+
+Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 2. Decision: build only API metadata/health, a real browser connection, local configuration/errors, and proportionate tests. Reserve future folders with ownership notes rather than executable stubs. Defaults need no database or credentials; startup rejects public bind addresses and production mode while application authentication is absent. Separate frontend environment overrides respect Next.js' own loading boundary. Consequence: a demonstrable foundation without pretending runtime security exists.
+
+## ADR-015 — Pin resolved packages and follow the current test transport
+
+Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 2. Decision: isolate Python packages in `.venv`, retain exact runtime/development locks, and retain npm's lockfile. Current Starlette deprecated the old HTTPX TestClient path, so use HTTPX2 and verify all 11 backend tests. Keep TypeScript 5.9.3 with the verified Next.js/React set rather than floating to a new major. Consequence: verified package compatibility on the recorded machine; upgrades require renewed validation.
+
+## ADR-016 — Use Biome for the frontend foundation checks
+
+Status: IMPLEMENTATION CHOICE WITHIN AUTHORIZED PHASE 2. Context: the initial ESLint chain reported moderate minimatch advisories and peer-version issues; automatic fixes proposed unsuitable major downgrades. Decision: use the Next.js-supported Biome lint/format workflow, retain recommended accessibility checks, and configure monorepo ignore handling explicitly. Consequence: the resulting installed frontend set reports zero npm advisories at this check, with lint/types/tests/build passing. This does not assert that all future versions or application behavior are vulnerability-free.
