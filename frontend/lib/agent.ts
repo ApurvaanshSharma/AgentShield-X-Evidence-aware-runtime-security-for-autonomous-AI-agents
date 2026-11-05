@@ -3,7 +3,13 @@ import { getApiOrigin } from "./health.ts";
 export type Workflow = "document_report" | "enterprise_review" | "public_share";
 export type Sensitivity = "PUBLIC" | "INTERNAL" | "CONFIDENTIAL" | "RESTRICTED";
 export type RuntimeInfo = {
-  phase: 5;
+  phase: 6;
+  gateway: {
+    version: "gateway-v1";
+    mandatory: true;
+    authorization_implemented: false;
+    policy_implemented: false;
+  };
   mock_agent_id: string | null;
   setup_ready: boolean;
   documents: { id: string; title: string; sensitivity: Sensitivity; is_synthetic: true }[];
@@ -42,7 +48,7 @@ export type SessionDetail = {
     event_type: string;
     sequence_number: number;
     timestamp: string;
-    payload?: { tool?: string };
+    payload?: { tool?: string; reason?: string; outcome?: string; decision_id?: string };
   }[];
 };
 
@@ -81,7 +87,12 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 5 &&
+      value.phase === 6 &&
+      record(value.gateway) &&
+      value.gateway.version === "gateway-v1" &&
+      value.gateway.mandatory === true &&
+      value.gateway.authorization_implemented === false &&
+      value.gateway.policy_implemented === false &&
       typeof value.setup_ready === "boolean" &&
       (value.mock_agent_id === null ||
         (typeof value.mock_agent_id === "string" && uuid.test(value.mock_agent_id))) &&

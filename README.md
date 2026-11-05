@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–4 accepted by the student. Phase 5 synthetic resource environment is implemented and validated; student acceptance pending. Runtime security begins in Phase 6.**
+**Current status: Phases 0–5 accepted by the student. Phase 6 mandatory runtime gateway is implemented and validated; student acceptance pending. Authorization begins in Phase 7.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
@@ -20,7 +20,8 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 8. Use the [Phase 2 guide](docs/phase-2-guide.md), [complete source walkthrough](docs/phase-2-source-walkthrough.md), and [validation record](docs/phase-2-review.md) to run and understand the working foundation.
 9. Follow the [Phase 3 database guide](docs/phase-3-guide.md), [source snapshot](docs/phase-3-source-walkthrough.md), and [validation record](docs/phase-3-review.md) for the accepted database foundation. Earlier phase snapshots are historical.
 10. The accepted [Phase 4 guide](docs/phase-4-guide.md), [source snapshot](docs/phase-4-source-walkthrough.md), and [validation record](docs/phase-4-review.md) explain the original controlled agent.
-11. Use the [Phase 5 resource guide](docs/phase-5-guide.md), [complete current source](docs/phase-5-source-walkthrough.md), and [review checklist](docs/phase-5-review.md) for all seven tools, classified resources, local services and normal workflows.
+11. The accepted [Phase 5 resource guide](docs/phase-5-guide.md), [source snapshot](docs/phase-5-source-walkthrough.md), and [review record](docs/phase-5-review.md) explain the classified synthetic environment.
+12. Use the [Phase 6 gateway guide](docs/phase-6-guide.md), [complete current source](docs/phase-6-source-walkthrough.md), and [validation checklist](docs/phase-6-review.md) for mandatory mediation and the current workflow.
 
 ## Problem
 
@@ -32,7 +33,9 @@ The [architecture document](docs/architecture-principles.md) defines a constrain
 
 The **implemented foundation** consists of a local FastAPI API, typed configuration/health, safe errors, local browser boundaries, API documentation, and a responsive Next.js workspace. PostgreSQL persists agents, sessions, events, tools, resource registration and report classification. The constrained offline loop uses seven real tools over 15 classified enterprise catalog entries across six groups, a separate read-only synthetic SQLite resource, and real internal/receiver loopback services. The browser selects normal workflows, reads actual inventory/status, and inspects stored events, reports and delivery receipts. Dependencies and the PostgreSQL image are pinned.
 
-Document report, enterprise review and public sharing use 4/7/5 provider turns and 3/6/4 actual tool calls respectively. Reports contain returned document/database/file/API data and retain the highest explicit source classification. Sharing stores actual content at the local simulator; there is no public destination. The local-model adapter exists, but live inference remains unverified. Authorization, runtime mediation, risk scoring, incidents, graphs, attacks and experiments remain **planned**. Original fixtures stay labeled and real validation sessions retain their actual outcomes. There are no security-effectiveness results.
+Every proposed tool action now passes through the mandatory gateway. It binds stored session/resource/source context, commits admission plus tool request before dispatch, and issues a short-lived one-shot authenticated handoff. Direct host/worker/registry/executor entry points refuse unadmitted tool calls. The browser renders actual admissions/rejections. Trusted host/code assumptions remain; this is not an OS sandbox or business authorization.
+
+Document report, enterprise review and public sharing use 4/7/5 provider turns and 3/6/4 actual tool calls and gateway admissions respectively. Reports contain returned document/database/file/API data and retain the highest explicit source classification. Sharing stores actual content at the local simulator; there is no public destination. The local-model adapter exists, but live inference remains unverified. Authorization, OPA, risk scoring, incidents, graphs, attacks and experiments remain **planned**. Original fixtures stay labeled and real validation sessions retain their actual outcomes. There are no security-effectiveness results.
 
 ## Planned technology stack
 
@@ -52,7 +55,7 @@ API liveness works independently; audited execution requires PostgreSQL. The [da
 
 ## Running locally and running tests
 
-Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The five local services may already be running; do not start duplicates. Follow Phase 5 setup before execution. Core readiness reports `0002_controlled_agent`, liveness reports API `0.4.0`, and lab health separately checks the synthetic database and both endpoints.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The five local services may already be running; do not start duplicates. Follow the [current setup](docs/phase-6-guide.md#current-setup-and-compatibility). Core readiness reports `0002_controlled_agent`, liveness reports API `0.5.0`, and lab health separately checks the synthetic database and both endpoints. No Phase 6 schema migration is required.
 
 For the API/frontend use two PowerShell terminals in `C:\Agent-ShieldX`; Phase 5 also needs the internal and simulator runners explained in its guide.
 
@@ -72,7 +75,7 @@ npm.cmd --prefix frontend run dev
 
 **WHAT IT DOES:** Runs the frontend's development script on loopback port 3000 and writes ignored build output. Ctrl+C stops that foreground instance. **Expected:** Next.js ready output and a working page. **Failure:** retain the compiler/port error and use the troubleshooting guide.
 
-Use the individually explained unit/database/worker/service/live commands in the [Phase 5 guide](docs/phase-5-guide.md#tests-and-live-verification), frontend checks in the [Phase 2 guide](docs/phase-2-guide.md), and actual outcomes in the [current review](docs/phase-5-review.md). Full verification uses `--database --lab-services` with the loopback services running. PostgreSQL test migrations use only the guarded test database. Earlier phase records are historical snapshots, not security-effectiveness tests.
+Use the individually explained unit/database/worker/gateway/live commands in the [Phase 6 guide](docs/phase-6-guide.md#tests-and-live-verification), frontend checks in the [Phase 2 guide](docs/phase-2-guide.md), and actual outcomes in the [current review](docs/phase-6-review.md). Full verification uses `--database --lab-services` with the loopback services running. PostgreSQL test migrations use only the guarded test database. Earlier phase records are historical snapshots, not security-effectiveness tests.
 
 ## Attack scenarios, experiments, and research metrics
 
@@ -80,7 +83,7 @@ The [experiment plan](docs/experiment-plan.md) defines seven attack families, a 
 
 ## Screenshots
 
-Browser verification covers actual enterprise review, public sharing, classified inventory, stored event/status refresh, report/receipt inspection and phone/desktop layout. See [enterprise review](docs/assets/phase-5-enterprise-review.jpg), [public sharing](docs/assets/phase-5-public-share.jpg), [actual receipt](docs/assets/phase-5-receipt.jpg) and [inventory](docs/assets/phase-5-resource-inventory.jpg). These show controlled synthetic execution, not attacks or measured security performance.
+Current browser evidence shows [enterprise gateway admissions](docs/assets/phase-6-gateway-enterprise.jpg) and [completed mediated public sharing](docs/assets/phase-6-gateway-public-share.jpg). Earlier [receipt](docs/assets/phase-5-receipt.jpg) and [inventory](docs/assets/phase-5-resource-inventory.jpg) evidence remains available. Checks cover stored refresh and phone/desktop layouts. These show controlled synthetic execution, not attacks or measured security performance.
 
 ## Limitations and future work
 
@@ -88,4 +91,4 @@ This is a controlled synthetic lab design. Deterministic mock-agent results cann
 
 ## Phase gate
 
-Phases 0–4 were explicitly accepted. Phase 5 supplies the classified synthetic environment and all seven constrained tool categories. **Do not begin Phase 6 until the student explicitly accepts Phase 5 or requests the next phase.** Phase 6 introduces mandatory runtime security mediation; classification and containment here are not that security framework.
+Phases 0–5 were explicitly accepted. Phase 6 supplies mandatory gateway mediation and dispatch replay protection. **Do not begin Phase 7 until the student explicitly accepts Phase 6 or requests the next phase.** Grants, roles and business authorization remain Phase 7; the complete security framework follows its remaining gates.

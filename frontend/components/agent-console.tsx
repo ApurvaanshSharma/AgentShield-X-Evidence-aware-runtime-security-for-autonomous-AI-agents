@@ -31,7 +31,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
       })
       .catch(() => {
         if (mounted && runtimeRequest.current === request)
-          setError("Agent setup is unavailable. Check database readiness and Phase 5 setup.");
+          setError("Agent setup is unavailable. Check database readiness and the current API.");
       })
       .finally(() => clearTimeout(timer));
     return () => {
@@ -168,7 +168,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
             Controlled agent lab
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Offline mock provider · seven real tools across a classified synthetic lab
+            Offline mock provider · mandatory runtime gateway · seven synthetic tools
           </p>
         </div>
       </div>
@@ -176,8 +176,8 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
         <div>
           <p className="mb-5 text-xs leading-5 text-muted-foreground">
             Choose a normal workflow over fictional documents, database records, files and local
-            APIs. Public sharing delivers the actual report to a local receiver. Runtime security
-            begins in Phase 6.
+            APIs. Every tool passes through the runtime gateway. Public sharing delivers the actual
+            report to a local receiver. Authorization and policy rules follow in later phases.
           </p>
           <label htmlFor="agent-workflow" className="text-xs font-medium">
             Workflow
@@ -313,6 +313,14 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                   Report classification: {session.report_sensitivity}
                 </p>
               )}
+              {session.events.some((event) => event.event_type.startsWith("GATEWAY_")) && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Gateway admissions:{" "}
+                  {session.events.filter((event) => event.event_type === "GATEWAY_ALLOWED").length}
+                  {" · "}Rejections:{" "}
+                  {session.events.filter((event) => event.event_type === "GATEWAY_REJECTED").length}
+                </p>
+              )}
               <ol
                 className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"
                 aria-label="Stored session events"
@@ -325,6 +333,9 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                     <span>
                       {event.event_type.replaceAll("_", " ").toLowerCase()}
                       {event.payload?.tool ? ` · ${event.payload.tool.replaceAll("_", " ")}` : ""}
+                      {event.event_type === "GATEWAY_REJECTED" && event.payload?.reason
+                        ? ` · ${event.payload.reason.replaceAll("_", " ").toLowerCase()}`
+                        : ""}
                     </span>
                   </li>
                 ))}

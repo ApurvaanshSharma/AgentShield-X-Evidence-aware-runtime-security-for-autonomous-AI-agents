@@ -1,6 +1,6 @@
 # Phase 5 review and validation record
 
-Prepared 4 November 2026. Engineering validation **PASSED**. Student acceptance **PENDING**.
+Prepared 4 November 2026. Engineering validation **PASSED**. Student acceptance **ACCEPTED** on 5 November 2026.
 
 ## Delivered
 
@@ -72,4 +72,4 @@ Classification is not authorization. All records are synthetic; no general DLP o
 
 Old completed sessions/reports and stable fixture IDs are retained. Old unstarted executor snapshots are not silently replayed under changed behavior. No PostgreSQL/Docker data reset, global configuration change, paid API, public destination or remote publication was introduced.
 
-The five local development services are left running for review. **Phase 5 awaits student acceptance; Phase 6 has not started.**
+This is the accepted Phase 5 validation snapshot. The student stated “Phase 5 complete” on 5 November 2026, authorizing Phase 6. Follow [the current gateway guide](phase-6-guide.md) for current versions and behavior.

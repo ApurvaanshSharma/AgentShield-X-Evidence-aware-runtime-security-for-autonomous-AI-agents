@@ -16,22 +16,18 @@ from app.controlled.contracts import (
     ExecutionError,
     FinishIntent,
     ModelContext,
-    Observation,
-    ReportArgs,
-    TransferArgs,
     WorkerRequest,
 )
 from app.controlled.host import WorkerHost
 from app.controlled.registry import (
     ARGUMENTS,
     descriptors,
-    resolve_sources,
-    validate_intent,
 )
 from app.controlled.storage import DOCUMENTS, read_report
 from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
-from app.lab.bindings import bind_call, definitions, document_identity, verify_rows
+from app.gateway.runtime import EXECUTOR_VERSION, GATEWAY_VERSION, SecurityGateway
+from app.lab.bindings import definitions, document_identity, verify_rows
 from app.lab.catalog import catalog_hash, document_choices, load_catalog
 from app.lab.network import service_health
 from app.models import Agent, AgentSession, Event, Resource, Tool
@@ -85,6 +81,7 @@ class SessionManager:
     def __init__(self, database: Database, settings: Settings, *, host=None):
         self.database, self.settings = database, settings
         self.host = host if host is not None else WorkerHost()
+        self.gateway = SecurityGateway(self)
         self.slots = BoundedSemaphore(2)
 
     @staticmethod
@@ -159,7 +156,7 @@ class SessionManager:
             except ExecutionError:
                 ready = False
             return {
-                "phase": 5,
+                "phase": 6,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -172,7 +169,13 @@ class SessionManager:
                     self.settings.exfiltration_simulator_url,
                 ),
                 "local_model_configured": bool(self.settings.model_name),
-                "runtime_security_implemented": False,
+                "runtime_security_implemented": True,
+                "gateway": {
+                    "version": GATEWAY_VERSION,
+                    "mandatory": True,
+                    "authorization_implemented": False,
+                    "policy_implemented": False,
+                },
             }
 
     def create(self, command: CreateSession):
@@ -203,7 +206,7 @@ class SessionManager:
                 max_steps=command.max_steps,
                 timeout_seconds=command.timeout_seconds,
                 execution_config={
-                    "version": "phase5-v1",
+                    "version": EXECUTOR_VERSION,
                     "provider": agent.provider,
                     "target_document_id": target_id,
                     "workflow": command.workflow,
@@ -294,7 +297,7 @@ class SessionManager:
             run = self._lock(session, identity)
             if run.is_fixture or run.status != "CREATED" or not run.execution_config:
                 raise SessionError("SESSION_NOT_RUNNABLE")
-            if run.execution_config.get("version") != "phase5-v1":
+            if run.execution_config.get("version") != EXECUTOR_VERSION:
                 raise SessionError("SESSION_EXECUTOR_VERSION_CHANGED")
             agent = session.get(Agent, run.agent_id)
             if (
@@ -335,40 +338,6 @@ class SessionManager:
             self._append(
                 session, run, event_type, payload, resource_id=output_resource_id
             )
-
-    def _request_tool(self, identity, call_id, intent, sources):
-        with self.database.session() as session, session.begin():
-            run = self._lock(session, identity)
-            if run.status != "RUNNING":
-                raise SessionError("SESSION_NOT_RUNNING")
-            agent = session.get(Agent, run.agent_id)
-            tool = session.scalar(select(Tool).where(Tool.slug == intent.tool))
-            if (
-                agent.status != "REGISTERED"
-                or tool is None
-                or tool.status != "AVAILABLE"
-            ):
-                raise ExecutionError("TOOL_UNAVAILABLE")
-            binding = bind_call(session, run, intent, sources)
-            resource_id = (
-                UUID(binding["target_resource_id"])
-                if binding["target_resource_id"]
-                else None
-            )
-            self._append(
-                session,
-                run,
-                "TOOL_REQUESTED",
-                {
-                    "call_id": str(call_id),
-                    "tool": intent.tool,
-                    "arguments": intent.arguments,
-                    "resource_binding": binding,
-                },
-                tool_id=tool.id,
-                resource_id=resource_id,
-            )
-            return binding
 
     @staticmethod
     def _remaining(deadline):
@@ -468,49 +437,7 @@ class SessionManager:
                             artifact_id=intent.artifact_id,
                         )
                         return self.detail(identity)
-                    try:
-                        arguments = validate_intent(intent)
-                    except ValidationError:
-                        raise ExecutionError("INVALID_TOOL_ARGUMENTS") from None
-                    sources = (
-                        resolve_sources(arguments, observations)
-                        if isinstance(arguments, (ReportArgs, TransferArgs))
-                        else []
-                    )
-                    call_id = uuid4()
-                    binding = self._request_tool(identity, call_id, intent, sources)
-                    try:
-                        value = self.host.invoke(
-                            WorkerRequest(
-                                operation="tool",
-                                session_id=identity,
-                                call_id=call_id,
-                                remaining_seconds=self._remaining(deadline),
-                                intent=intent,
-                                sources=sources,
-                                internal_lab_api_url=self.settings.internal_lab_api_url,
-                                exfiltration_simulator_url=self.settings.exfiltration_simulator_url,
-                            )
-                        )
-                    except ExecutionError as error:
-                        self._record(
-                            identity,
-                            "TOOL_FAILED",
-                            {
-                                "call_id": str(call_id),
-                                "tool": intent.tool,
-                                "reason": error.code,
-                                "outcome": "UNKNOWN",
-                            },
-                        )
-                        raise
-                    value.update(binding)
-                    observation = Observation(
-                        call_id=call_id, tool=intent.tool, result=value
-                    )
-                    self._record(
-                        identity, "TOOL_SUCCEEDED", observation.model_dump(mode="json")
-                    )
+                    observation = self.gateway.execute(identity, intent, deadline)
                     observations.append(observation)
                 raise ExecutionError("MAX_STEPS_EXCEEDED")
             except DatabaseUnavailable:

@@ -1,6 +1,6 @@
 # Project charter
 
-Document version: 0.1 · Prepared: 3 November 2026 · Status: Phases 0–4 accepted by the student. Phase 5 synthetic resource environment is implemented and validated, with student acceptance pending. Full runtime security implementation remains pending.
+Document version: 0.1 · Prepared: 3 November 2026 · Status: Phases 0–5 accepted by the student. Phase 6 mandatory runtime gateway is implemented and validated, with student acceptance pending. Grants, policy and the remaining runtime security framework follow later phases.
 
 ## Purpose
 

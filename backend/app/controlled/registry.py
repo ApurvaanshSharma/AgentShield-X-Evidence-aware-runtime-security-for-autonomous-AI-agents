@@ -1,4 +1,4 @@
-"""One typed allowlist of Phase 4 tools. Executors are used only by the worker."""
+"""Typed tool allowlist. Execution requires an authenticated gateway child scope."""
 
 from app.controlled.contracts import (
     ExecutionError,
@@ -54,8 +54,10 @@ def resolve_sources(
 
 
 def execute(request: WorkerRequest) -> dict:
+    from app.gateway.dispatch import require_dispatch
     from app.lab.executors import execute_tool
 
+    require_dispatch(request)
     intent = request.intent
     if intent is None:
         raise ExecutionError("INVALID_WORKER_REQUEST")

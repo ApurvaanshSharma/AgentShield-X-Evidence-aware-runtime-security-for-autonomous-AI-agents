@@ -1,5 +1,7 @@
 # Phase 5 — Synthetic resource environment
 
+Historical Phase 5 guide, accepted on 5 November 2026. Use [the current Phase 6 guide](phase-6-guide.md) for current versions and mandatory mediation; earlier source snapshots remain historical.
+
 Prepared 4 November 2026. Phases 0–4 are accepted. Phase 5 supplies actual lab resources and seven working tool categories. The runtime security gateway begins only after Phase 5 acceptance, in Phase 6.
 
 ## What the components mean

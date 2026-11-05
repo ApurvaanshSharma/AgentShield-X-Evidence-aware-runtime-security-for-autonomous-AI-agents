@@ -129,3 +129,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 5. Decision: keep PostgreSQL authori
 ## ADR-023 — Verify actual report inputs and byte-exact delivery
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 5. Decision: normal profiles must execute their required tools and include the selected/required returned data in a real verified report before completion. Transfers resolve same-session successful handles, preserve source whitespace, save exclusive receiver receipts and verify payload hashes. Network/DB failures never fabricate delivery or auto-retry; interrupted outcomes can remain UNKNOWN. Consequence: meaningful repeatable normal workflows without calling containment failures security detections, claiming atomic cross-service effects, or starting Phase 6 early.
+
+## Phase 5 acceptance record
+
+The student explicitly stated “Phase 5 complete” on 5 November 2026. Phase 6 began only after that confirmation. Accepted earlier source/review artifacts remain historical snapshots.
+
+## ADR-024 — Make gateway admission the only application dispatch path
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 6. Decision: remove inline session-loop tool execution, validate/canonicalize proposals inside one gateway, bind actual running identity/resource metadata and load same-session source results from PostgreSQL. Commit GATEWAY_ALLOWED plus TOOL_REQUESTED before transport, then record actual results. Fail closed on unavailable gateway/audit; expose no client mode or direct execution endpoint. Consequence: mandatory application mediation without prematurely implementing Phase 7 grants or Phase 8 policy.
+
+## ADR-025 — Bind a one-shot handoff to the exact child request
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 6. Decision: use a locked process-local single-use handle and per-dispatch random HMAC key, bind canonical request/nonce/expiry, authenticate the child and require a matching temporary scope at registry/executor entry. Provider children receive no key; keys/proofs are not API/audit/configuration fields. Consequence: changed/replayed/unadmitted requests cannot use the normal tool entry points. Python/host/executor code remains trusted; this is not an OS sandbox or protection from arbitrary host-user code. Crash ambiguity is retained rather than replayed.
+
+## ADR-026 — Distinguish baseline admission from future authorization
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 6. Decision: expose actual admission/rejection counts and reasons with explicit authorization/policy-not-implemented metadata. Preserve labels and normal confidential queries without calling sensitivity alone malicious. Keep roles/grants, risk/control, approvals, full telemetry, graph, scenarios and metrics in their designated phases. Consequence: an observable first security component with concrete bypass/audit/replay tests and honest limits, not a premature effectiveness claim.

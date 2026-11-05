@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra -p no:cacheprovider"
+addopts = "-ra --tb=short -p no:cacheprovider"
 markers = [
     "database: requires the explicitly named local PostgreSQL test database",
     "lab_services: requires the actual Phase 5 internal and simulator loopback services",

@@ -57,16 +57,23 @@ const milestones = [
   {
     phase: "05",
     name: "Synthetic resource environment",
-    description: "The broader enterprise lab and remaining tools.",
-    state: "Current",
+    description: "Classified resources and seven working tools.",
+    state: "Accepted",
     icon: Database,
   },
   {
     phase: "06",
     name: "Runtime gateway",
     description: "A central boundary before tool execution.",
-    state: "Next",
+    state: "Current",
     icon: ShieldCheck,
+  },
+  {
+    phase: "07",
+    name: "Authorization engine",
+    description: "Tool and resource permissions bound to identity.",
+    state: "Next",
+    icon: Shield,
   },
 ];
 
@@ -196,7 +203,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 05 / SYNTHETIC RESOURCE ENVIRONMENT
+              PHASE 06 / RUNTIME SECURITY GATEWAY
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -441,8 +448,8 @@ export function FoundationOverview() {
             />
             <p className="text-xs leading-5 text-muted-foreground">
               <span className="font-medium text-foreground">An honest foundation.</span> This
-              workspace reports API availability and actual controlled mock-agent runs. Security
-              decisions, incidents, and research metrics follow their implementation phases.
+              workspace reports API availability, actual mock-agent runs and stored gateway
+              decisions. Authorization, policy, incidents and research metrics follow their phases.
             </p>
           </div>
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[10px] text-muted-foreground">

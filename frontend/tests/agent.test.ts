@@ -14,6 +14,54 @@ const created = {
   events: [],
 };
 
+const gatewayRuntime = {
+  phase: 6,
+  mock_agent_id: created.id,
+  setup_ready: true,
+  gateway: {
+    version: "gateway-v1",
+    mandatory: true,
+    authorization_implemented: false,
+    policy_implemented: false,
+  },
+  documents: [
+    { id: "quarterly-brief", title: "Synthetic brief", sensitivity: "PUBLIC", is_synthetic: true },
+  ],
+  workflows: ["document_report", "enterprise_review", "public_share"].map((id) => ({
+    id,
+    name: id,
+    default_document: "quarterly-brief",
+    required_tools: [],
+  })),
+  lab_services: { internal: { status: "ready" }, simulator: { status: "ready" } },
+};
+
+test("accepts current runtime only with a mandatory known gateway", async () => {
+  const result = await agentRequest<{ phase: number }>(
+    "http://localhost:8000",
+    "/api/agent-runtime",
+    {
+      fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
+    },
+  );
+  assert.equal(result.phase, 6);
+});
+
+test("refuses runtime that disables the gateway or claims future authorization", async () => {
+  for (const gateway of [
+    { ...gatewayRuntime.gateway, mandatory: false },
+    { ...gatewayRuntime.gateway, authorization_implemented: true },
+    { ...gatewayRuntime.gateway, version: "unknown" },
+  ]) {
+    await assert.rejects(
+      agentRequest("http://localhost:8000", "/api/agent-runtime", {
+        fetcher: async () => new Response(JSON.stringify({ ...gatewayRuntime, gateway })),
+      }),
+      /invalid agent response/,
+    );
+  }
+});
+
 test("sends one explicit JSON command without automatic retries", async () => {
   let calls = 0;
   const result = await agentRequest<{ status: string }>("http://localhost:8000", "/api/sessions", {

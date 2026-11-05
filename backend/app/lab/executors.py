@@ -14,6 +14,7 @@ from app.controlled.contracts import (
 )
 from app.controlled.registry import resolve_sources
 from app.controlled.storage import read_report, write_report
+from app.gateway.dispatch import require_dispatch
 from app.lab.catalog import document_choices, highest, read_text
 from app.lab.database import query_dataset
 from app.lab.network import deliver, internal_call
@@ -40,6 +41,7 @@ def materialize(source, session_id):
 
 
 def execute_tool(request, arguments):
+    require_dispatch(request)
     if isinstance(arguments, SearchArgs):
         matches = []
         for choice in document_choices():

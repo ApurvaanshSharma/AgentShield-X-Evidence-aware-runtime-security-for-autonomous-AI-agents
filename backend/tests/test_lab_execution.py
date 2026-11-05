@@ -136,4 +136,4 @@ def test_inventory_exposes_actual_statuses_and_complete_classified_groups(manage
             "RESTRICTED",
         }
         assert client.get("/api/lab/health").status_code == 200
-        assert client.get("/api/agent-runtime").json()["phase"] == 5
+        assert client.get("/api/agent-runtime").json()["phase"] == 6

@@ -12,11 +12,13 @@ from app.controlled.contracts import (
 )
 from app.controlled.providers import LocalLLMProvider, MockProvider
 from app.controlled.registry import execute
+from app.gateway.dispatch import execution_scope
 
 
 def dispatch(request: WorkerRequest) -> dict:
     if request.operation == "tool":
-        return execute(request)
+        with execution_scope(request):
+            return execute(request)
     if request.context is None:
         raise ExecutionError("INVALID_WORKER_REQUEST")
     provider = (

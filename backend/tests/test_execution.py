@@ -118,21 +118,17 @@ def test_invalid_provider_intent_and_timeout_stop_safely(manager, failure):
 
 
 def test_tool_failure_records_unknown_outcome_and_does_not_retry(manager):
-    real = WorkerHost()
-
     class Host:
         calls = 0
 
-        def invoke(self, request):
+        def invoke_admitted(self, dispatch):
             self.calls += 1
-            if request.operation == "tool":
-                raise ExecutionError("WORKER_FAILED")
-            return real.invoke(request)
+            raise ExecutionError("WORKER_FAILED")
 
     host = Host()
-    manager.host = host
+    manager.gateway.host = host
     result = manager.run(create(manager).id)
-    assert result.status == "FAILED" and host.calls == 2
+    assert result.status == "FAILED" and host.calls == 1
     failed = next(event for event in result.events if event.event_type == "TOOL_FAILED")
     assert failed.payload["outcome"] == "UNKNOWN"
 
@@ -154,7 +150,7 @@ def test_database_failure_before_tool_audit_prevents_tool_invocation(
     def unavailable(*args):
         raise DatabaseUnavailable()
 
-    monkeypatch.setattr(manager, "_request_tool", unavailable)
+    monkeypatch.setattr(manager.gateway, "_prepare", unavailable)
     with pytest.raises(DatabaseUnavailable):
         manager.run(created.id)
     assert calls == ["provider"]

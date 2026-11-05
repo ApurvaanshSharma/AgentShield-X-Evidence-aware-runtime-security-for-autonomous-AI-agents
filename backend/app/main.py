@@ -40,9 +40,9 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 5 synthetic enterprise lab. Seven bounded tools operate only "
-            "on classified synthetic resources and loopback services. "
-            "Security mediation begins in Phase 6."
+            "Phase 6 mandatory runtime gateway. Seven bounded synthetic tools "
+            "require committed gateway admission and single-use dispatch. "
+            "Business authorization and policy follow in later phases."
         ),
         lifespan=lifespan,
     )

@@ -35,7 +35,7 @@ def request(**overrides):
     )
 
 
-def test_real_worker_runs_mock_provider_and_real_document_reader():
+def test_real_worker_runs_provider_but_refuses_direct_tool_dispatch():
     host = WorkerHost()
     intent = INTENT.validate_python(host.invoke(request()))
     assert intent.tool == "search_documents"
@@ -44,11 +44,8 @@ def test_real_worker_runs_mock_provider_and_real_document_reader():
         tool="read_document",
         arguments={"document_id": "quarterly-brief"},
     )
-    value = host.invoke(
-        request().model_copy(update={"operation": "tool", "intent": read})
-    )
-    assert "48 service requests" in value["content"]
-    assert value["is_synthetic"] is True
+    with pytest.raises(ExecutionError, match="GATEWAY_REQUIRED"):
+        host.invoke(request().model_copy(update={"operation": "tool", "intent": read}))
 
 
 @pytest.mark.parametrize(
@@ -152,13 +149,16 @@ def test_worker_environment_does_not_inherit_database_credentials(
     tmp_path, monkeypatch
 ):
     monkeypatch.setenv("DATABASE_PASSWORD", "unit-test-private-value")
+    monkeypatch.setenv("AGENTSHIELDX_DISPATCH_KEY", "unit-test-private-dispatch")
     helper_worker(
         tmp_path,
         monkeypatch,
         "import json,os\nprint(json.dumps({'ok':True,"
-        "'value':{'has_password':'DATABASE_PASSWORD' in os.environ}}))\n",
+        "'value':{'has_password':'DATABASE_PASSWORD' in os.environ,"
+        "'has_dispatch_key':'AGENTSHIELDX_DISPATCH_KEY' in os.environ}}))\n",
     )
-    assert WorkerHost().invoke(request())["has_password"] is False
+    result = WorkerHost().invoke(request())
+    assert result["has_password"] is False and result["has_dispatch_key"] is False
 
 
 def test_report_write_is_exclusive_and_source_size_is_bounded(tmp_path):

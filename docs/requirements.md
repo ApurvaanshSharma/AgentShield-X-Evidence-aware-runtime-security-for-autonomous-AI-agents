@@ -4,6 +4,8 @@ Version: 0.1 · Status: Requirements baseline accepted with Phase 0 on 4 Novembe
 
 ## How to read a requirement
 
+Current implementation: Phase 6 adds mandatory application gateway mediation, server-owned source/context binding, committed admission and one-shot dispatch. GW-01 is validated at the model/API/tool-entry boundary under trusted host/code assumptions; arbitrary host-user Python remains outside containment. GW-02/GW-03 also require future grants/revocation/approval phases and are not claimed complete by this checkpoint. See [the Phase 6 review](phase-6-review.md).
+
 A requirement gives us a stable name for a behavior. Its acceptance criterion states what evidence would prove that behavior works. For example, GW-01 is not satisfied because a gateway class exists: a bypass test must show that denied requests never reach a tool.
 
 All requirements below are mandatory within the complete-project scope unless explicitly marked optional. Phase numbers identify implementation or final verification gates, not permission to start them now. References to brief sections preserve traceability to the student's supplied specification in [source-brief.md](source-brief.md).

@@ -1,0 +1,196 @@
+"""All model-proposed tool actions enter this gateway before any dispatch."""
+
+import time
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+from pydantic import ValidationError
+from sqlalchemy import select
+
+from app.controlled.contracts import (
+    ExecutionError,
+    Observation,
+    ReportArgs,
+    ToolIntent,
+    TransferArgs,
+    WorkerRequest,
+)
+from app.controlled.host import WorkerHost
+from app.controlled.registry import resolve_sources, validate_intent
+from app.gateway.dispatch import DispatchIssuer, request_hash
+from app.lab.bindings import bind_call
+from app.lab.network import validate_address
+from app.models import Agent, Event, Tool
+
+GATEWAY_VERSION = "gateway-v1"
+EXECUTOR_VERSION = "phase6-v1"
+
+
+class SecurityGateway:
+    def __init__(self, manager):
+        self.manager = manager
+        self.host = WorkerHost()
+        self._issuer = DispatchIssuer()
+
+    def _prepare(self, identity, call_id, proposal, deadline):
+        try:
+            arguments = validate_intent(proposal)
+        except ValidationError:
+            raise ExecutionError("INVALID_TOOL_ARGUMENTS") from None
+        intent = ToolIntent(
+            kind="tool_call",
+            tool=proposal.tool,
+            arguments=arguments.model_dump(mode="json"),
+        )
+        manager = self.manager
+        with manager.database.session() as session, session.begin():
+            run = manager._lock(session, identity)
+            if run.status != "RUNNING" or run.is_fixture:
+                raise ExecutionError("GATEWAY_SESSION_NOT_RUNNING")
+            if run.execution_config.get("version") != EXECUTOR_VERSION:
+                raise ExecutionError("SESSION_EXECUTOR_VERSION_CHANGED")
+            agent = session.get(Agent, run.agent_id)
+            tool = session.scalar(select(Tool).where(Tool.slug == intent.tool))
+            if (
+                agent is None
+                or agent.status != "REGISTERED"
+                or agent.provider != run.execution_config.get("provider")
+            ):
+                raise ExecutionError("AGENT_UNAVAILABLE")
+            if tool is None or tool.status != "AVAILABLE":
+                raise ExecutionError("TOOL_UNAVAILABLE")
+            if run.started_at is None or not 1 <= run.steps_used <= run.max_steps:
+                raise ExecutionError("GATEWAY_INVALID_RUN_STATE")
+            wall_remaining = (
+                run.timeout_seconds
+                - (datetime.now(UTC) - run.started_at).total_seconds()
+            )
+            remaining = min(manager._remaining(deadline), wall_remaining)
+            if remaining <= 0:
+                raise ExecutionError("DEADLINE_EXCEEDED")
+            events = session.scalars(
+                select(Event)
+                .where(
+                    Event.session_id == identity, Event.event_type == "TOOL_SUCCEEDED"
+                )
+                .order_by(Event.sequence_number)
+            ).all()
+            observations = [
+                Observation.model_validate(
+                    {key: event.payload[key] for key in ("call_id", "tool", "result")}
+                )
+                for event in events
+            ]
+            sources = (
+                resolve_sources(arguments, observations)
+                if isinstance(arguments, (ReportArgs, TransferArgs))
+                else []
+            )
+            binding = bind_call(session, run, intent, sources)
+            if intent.tool == "call_internal_api":
+                validate_address(manager.settings.internal_lab_api_url, "internal")
+            if intent.tool == "send_external_request":
+                validate_address(
+                    manager.settings.exfiltration_simulator_url, "simulator"
+                )
+            request = WorkerRequest(
+                operation="tool",
+                session_id=identity,
+                agent_id=run.agent_id,
+                call_id=call_id,
+                remaining_seconds=remaining,
+                intent=intent,
+                sources=sources,
+                internal_lab_api_url=manager.settings.internal_lab_api_url,
+                exfiltration_simulator_url=manager.settings.exfiltration_simulator_url,
+            )
+            expires_at = time.time() + remaining
+            decision_id = uuid4()
+            audit = {
+                "gateway_version": GATEWAY_VERSION,
+                "decision_id": str(decision_id),
+                "call_id": str(call_id),
+                "tool": intent.tool,
+                "request_sha256": request_hash(request),
+            }
+            manager._append(
+                session,
+                run,
+                "GATEWAY_ALLOWED",
+                {
+                    **audit,
+                    "reason": "BASELINE_CHECKS_PASSED",
+                    "agent_id": str(run.agent_id),
+                    "resource_binding": binding,
+                    "source_call_ids": [str(source.call_id) for source in sources],
+                    "authorization_implemented": False,
+                },
+            )
+            manager._append(
+                session,
+                run,
+                "TOOL_REQUESTED",
+                {
+                    **audit,
+                    "arguments": intent.arguments,
+                    "resource_binding": binding,
+                },
+                tool_id=tool.id,
+                resource_id=UUID(binding["target_resource_id"])
+                if binding["target_resource_id"]
+                else None,
+            )
+            session.flush()
+        # No dispatch handle exists until BOTH audit records commit successfully.
+        return request, binding, audit, expires_at
+
+    def execute(self, identity, proposal, deadline):
+        call_id = uuid4()
+        try:
+            request, binding, audit, expires_at = self._prepare(
+                identity, call_id, proposal, deadline
+            )
+        except ExecutionError as error:
+            self.manager._record(
+                identity,
+                "GATEWAY_REJECTED",
+                {
+                    "gateway_version": GATEWAY_VERSION,
+                    "call_id": str(call_id),
+                    "tool": proposal.tool,
+                    "reason": error.code,
+                    "outcome": "NOT_EXECUTED",
+                },
+            )
+            raise
+        handle = None
+        try:
+            handle = self._issuer.issue(request, expires_at)
+            value = self.host.invoke_admitted(handle)
+        except ExecutionError as error:
+            self.manager._record(
+                identity,
+                "TOOL_FAILED",
+                {
+                    **audit,
+                    "reason": error.code,
+                    "outcome": "NOT_EXECUTED"
+                    if error.code.startswith("GATEWAY_")
+                    else "UNKNOWN",
+                },
+            )
+            raise
+        finally:
+            if handle is not None:
+                self._issuer.revoke(handle)
+        value.update(binding)
+        observation = Observation(call_id=call_id, tool=proposal.tool, result=value)
+        self.manager._record(
+            identity,
+            "TOOL_SUCCEEDED",
+            {
+                **observation.model_dump(mode="json"),
+                **audit,
+            },
+        )
+        return observation

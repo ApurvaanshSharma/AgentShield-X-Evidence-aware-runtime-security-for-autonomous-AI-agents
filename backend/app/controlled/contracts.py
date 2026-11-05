@@ -72,6 +72,12 @@ class ModelContext(StrictModel):
     )
 
 
+class DispatchProof(StrictModel):
+    nonce: UUID
+    expires_at: float = Field(gt=0, allow_inf_nan=False)
+    signature: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class WorkerRequest(StrictModel):
     operation: Literal["provider", "tool"]
     session_id: UUID
@@ -85,6 +91,8 @@ class WorkerRequest(StrictModel):
     sources: list[Observation] = Field(default_factory=list, max_length=6)
     internal_lab_api_url: str = "http://127.0.0.1:9001"
     exfiltration_simulator_url: str = "http://127.0.0.1:9000/exfiltration-simulator"
+    agent_id: UUID | None = None
+    gateway_proof: DispatchProof | None = None
 
 
 class WorkerResponse(StrictModel):
