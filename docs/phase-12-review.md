@@ -1,5 +1,7 @@
 # Phase 12 review and validation record
 
+Acceptance addendum: the student explicitly stated “Phase 12 complete” on 10 November 2026. The following is the historical delivery record; Phase13 proceeds after that acceptance.
+
 Prepared 9–10 November 2026 after explicit Phase11 acceptance. Engineering validation is recorded below; student acceptance remains **PENDING**. Phase13 has not started.
 
 ## Delivered scope

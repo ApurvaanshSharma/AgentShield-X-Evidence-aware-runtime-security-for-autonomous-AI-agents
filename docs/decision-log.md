@@ -249,3 +249,7 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE12. Rebuild serializes generation ass
 ## ADR-046 — Index only actual matches and preserve uncertainty
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE12. New MATCHED assessments create immutable recorded findings in their audit transaction. Explicit setup marks indexes of already recorded historical matches as retrospective; it never re-scores pending history. Reconstruction joins original witness timeline, redacted canonical proposal where captured, OPA reason/version, risk contributions and actual invocation outcome. Graph edges name their observation basis; prepared context is not proven influence, and rejected access is not successful access. The UI focuses lineage and retains an all-stage view. Responses/approvals remain Phase13.
+
+## Phase 12 acceptance record
+
+The student explicitly stated “Phase 12 complete” on 10 November 2026. Phase13 response/human approval is authorized by that phase-gate acceptance. Earlier source snapshots and actual evidence remain preserved.
