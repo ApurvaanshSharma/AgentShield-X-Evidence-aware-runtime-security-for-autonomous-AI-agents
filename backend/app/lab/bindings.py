@@ -6,7 +6,6 @@ from app.controlled.contracts import ExecutionError
 from app.controlled.storage import DOCUMENTS
 from app.lab.catalog import (
     catalog_hash,
-    document_choices,
     highest,
     load_catalog,
     resource,
@@ -64,12 +63,14 @@ def verify_rows(session, keys, *, require_available=True):
             raise ExecutionError("RESOURCE_UNAVAILABLE")
 
 
-def bind_call(session, run, intent, sources):
+def bind_call(session, run, intent, sources, *, search_document_ids=()):
     if run.execution_config.get("catalog_sha256") != catalog_hash():
         raise ExecutionError("RESOURCE_CATALOG_CHANGED")
     target = None
     if intent.tool == "search_documents":
-        keys = [str(document_identity(choice["id"])) for choice in document_choices()]
+        if not search_document_ids:
+            raise ExecutionError("AUTH_SEARCH_SCOPE_EMPTY")
+        keys = [str(document_identity(identity)) for identity in search_document_ids]
         level = highest(definitions()[key]["sensitivity"] for key in keys)
     elif intent.tool == "read_document":
         target = document_identity(intent.arguments["document_id"])

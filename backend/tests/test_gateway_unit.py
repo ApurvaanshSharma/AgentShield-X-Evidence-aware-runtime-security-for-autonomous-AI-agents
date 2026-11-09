@@ -89,6 +89,8 @@ def test_one_shot_dispatch_runs_real_reader_once_and_refuses_replay(monkeypatch)
         "internal_url",
         "receiver_url",
         "budget",
+        "search_scope",
+        "authorization_context",
     ],
 )
 def test_changed_dispatch_is_refused_before_spawning(monkeypatch, change):
@@ -109,6 +111,10 @@ def test_changed_dispatch_is_refused_before_spawning(monkeypatch, change):
         request.internal_lab_api_url = "http://example.invalid"
     elif change == "receiver_url":
         request.exfiltration_simulator_url = "http://example.invalid"
+    elif change == "search_scope":
+        request.search_document_ids = ["restricted-planning"]
+    elif change == "authorization_context":
+        request.authorization_context = {"role": "admin"}
     else:
         request.remaining_seconds = 30
     monkeypatch.setattr(

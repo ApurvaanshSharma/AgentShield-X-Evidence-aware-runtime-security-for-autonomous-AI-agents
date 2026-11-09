@@ -17,11 +17,11 @@ def main():
     parser.add_argument("--database-outage", action="store_true")
     options = parser.parse_args()
     status, runtime = request("/api/agent-runtime")
-    assert status == 200 and runtime["phase"] == 6 and runtime["setup_ready"]
+    assert status == 200 and runtime["phase"] in {6, 7} and runtime["setup_ready"]
     assert runtime["gateway"] == {
-        "version": "gateway-v1",
+        "version": "gateway-v2" if runtime["phase"] == 7 else "gateway-v1",
         "mandatory": True,
-        "authorization_implemented": False,
+        "authorization_implemented": runtime["phase"] == 7,
         "policy_implemented": False,
     }
 

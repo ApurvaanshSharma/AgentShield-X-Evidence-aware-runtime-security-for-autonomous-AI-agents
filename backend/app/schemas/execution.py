@@ -28,6 +28,7 @@ class EmptyCommand(StrictModel):
 
 
 class SessionDetail(SessionRead):
+    authorization: dict | None = None
     max_steps: int
     timeout_seconds: int
     steps_used: int

@@ -2,12 +2,29 @@ import { getApiOrigin } from "./health.ts";
 
 export type Workflow = "document_report" | "enterprise_review" | "public_share";
 export type Sensitivity = "PUBLIC" | "INTERNAL" | "CONFIDENTIAL" | "RESTRICTED";
+export type LabRole = "analyst" | "public_reader";
+export type AuthorizedAgent = {
+  id: string;
+  name: string;
+  provider: "mock" | "local_llm";
+  role: LabRole;
+  workflows: { id: Workflow; document_ids: string[] }[];
+};
+export type AuthorizationContext = {
+  version: "static-auth-v1";
+  role: LabRole;
+  agent_id: string;
+  session_id: string;
+  workflow: Workflow;
+  configuration_sha256: string;
+  scope_sha256: string;
+};
 export type RuntimeInfo = {
-  phase: 6;
+  phase: 7;
   gateway: {
-    version: "gateway-v1";
+    version: "gateway-v2";
     mandatory: true;
-    authorization_implemented: false;
+    authorization_implemented: true;
     policy_implemented: false;
   };
   mock_agent_id: string | null;
@@ -15,6 +32,8 @@ export type RuntimeInfo = {
   documents: { id: string; title: string; sensitivity: Sensitivity; is_synthetic: true }[];
   workflows: { id: Workflow; name: string; default_document: string; required_tools: string[] }[];
   lab_services: Record<string, { status: string }>;
+  authorized_agents: AuthorizedAgent[];
+  authorization_version: "static-auth-v1";
 };
 
 export type LabInventory = {
@@ -43,6 +62,7 @@ export type SessionDetail = {
   artifact_id: string | null;
   report_sensitivity?: Sensitivity | null;
   receipt_url?: string | null;
+  authorization?: AuthorizationContext | null;
   events: {
     event_id: string;
     event_type: string;
@@ -60,6 +80,31 @@ function knownLevel(value: unknown): boolean {
   return (
     typeof value === "string" &&
     ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"].includes(value)
+  );
+}
+function knownRole(value: unknown): boolean {
+  return value === "analyst" || value === "public_reader";
+}
+function knownWorkflow(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    ["document_report", "enterprise_review", "public_share"].includes(value)
+  );
+}
+function authorization(value: unknown): boolean {
+  return (
+    record(value) &&
+    value.version === "static-auth-v1" &&
+    knownRole(value.role) &&
+    knownWorkflow(value.workflow) &&
+    typeof value.agent_id === "string" &&
+    uuid.test(value.agent_id) &&
+    typeof value.session_id === "string" &&
+    uuid.test(value.session_id) &&
+    typeof value.configuration_sha256 === "string" &&
+    /^[0-9a-f]{64}$/.test(value.configuration_sha256) &&
+    typeof value.scope_sha256 === "string" &&
+    /^[0-9a-f]{64}$/.test(value.scope_sha256)
   );
 }
 function validPayload(value: unknown, path: string): boolean {
@@ -87,12 +132,36 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 6 &&
+      value.phase === 7 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v1" &&
+      value.gateway.version === "gateway-v2" &&
       value.gateway.mandatory === true &&
-      value.gateway.authorization_implemented === false &&
+      value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === false &&
+      value.authorization_version === "static-auth-v1" &&
+      Array.isArray(value.authorized_agents) &&
+      value.authorized_agents.length <= 3 &&
+      value.authorized_agents.every(
+        (agent) =>
+          record(agent) &&
+          typeof agent.id === "string" &&
+          uuid.test(agent.id) &&
+          typeof agent.name === "string" &&
+          ["mock", "local_llm"].includes(String(agent.provider)) &&
+          knownRole(agent.role) &&
+          Array.isArray(agent.workflows) &&
+          agent.workflows.length <= 3 &&
+          agent.workflows.every(
+            (scope) =>
+              record(scope) &&
+              knownWorkflow(scope.id) &&
+              Array.isArray(scope.document_ids) &&
+              scope.document_ids.length <= 20 &&
+              scope.document_ids.every(
+                (id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id),
+              ),
+          ),
+      ) &&
       typeof value.setup_ready === "boolean" &&
       (value.mock_agent_id === null ||
         (typeof value.mock_agent_id === "string" && uuid.test(value.mock_agent_id))) &&
@@ -143,6 +212,7 @@ function validPayload(value: unknown, path: string): boolean {
     (value.artifact_id === null ||
       (typeof value.artifact_id === "string" && uuid.test(value.artifact_id))) &&
     (value.report_sensitivity == null || knownLevel(value.report_sensitivity)) &&
+    (value.authorization == null || authorization(value.authorization)) &&
     (value.receipt_url == null ||
       (typeof value.receipt_url === "string" &&
         /^\/api\/lab\/receipts\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(value.receipt_url))) &&
@@ -177,6 +247,10 @@ export async function agentRequest<T>(
     cache: "no-store",
   });
   if (!response.ok) {
+    if (response.status === 403)
+      throw new Error(
+        "This identity is not permitted to use the selected workflow or resource. Check its server-assigned grants.",
+      );
     throw new Error(
       `Request returned HTTP ${response.status}. Check the session and API reference.`,
     );

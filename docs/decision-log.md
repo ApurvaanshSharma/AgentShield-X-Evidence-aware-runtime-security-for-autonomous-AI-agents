@@ -145,3 +145,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 6. Decision: use a locked process-lo
 ## ADR-026 — Distinguish baseline admission from future authorization
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 6. Decision: expose actual admission/rejection counts and reasons with explicit authorization/policy-not-implemented metadata. Preserve labels and normal confidential queries without calling sensitivity alone malicious. Keep roles/grants, risk/control, approvals, full telemetry, graph, scenarios and metrics in their designated phases. Consequence: an observable first security component with concrete bypass/audit/replay tests and honest limits, not a premature effectiveness claim.
+
+## Phase 6 acceptance record
+
+The student explicitly stated “Phase 6 complete” on 5 November 2026. Phase 7 began only after this confirmation. Earlier source/review documents remain accepted historical snapshots.
+
+## ADR-027 — Make role grants intersect a server-defined task scope
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 7. Decision: bind known agent UUID/slug/provider to an explicit role in a strict reviewed static registry. Require tool/operation/resource/level/record grants and narrow them to a fixed workflow plus selected document. Bind snapshot/config/scope hashes to the actual session and reject changed/copied authority. Consequence: legitimate confidential work can succeed while ungranted resources or unrelated work fail before dispatch. Goal text/provider claims never grant authority. This is agent authorization inside a trusted local operator interface, not remote-user authentication.
+
+## ADR-028 — Authorize search before content access and retain source permissions
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 7. Decision: derive the exact search document scope in the gateway and cover it with authenticated dispatch, rather than read ungranted files then filter matches. Resolve report/transfer sources from successful same-session results and independently check underlying resource/export grants. Consequence: no hidden broad search and no declassification through a PUBLIC destination/claim. Explicit handles still do not provide complete semantic DLP; host/code assumptions remain.
+
+## ADR-029 — Keep static authorization distinct from OPA and dynamic revocation
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 7. Decision: implement the required static baseline without a new service/package/migration, expose truthful role/refusal/context data, and demonstrate fail-closed missing configuration with restoration. Keep policy evaluation False until Phase 8. Require reviewed updates with no active runs; detect changes at admission boundaries without claiming atomic cancellation of in-flight work. Consequence: concrete AU-01 evidence with no fabricated incidents, scores, attack outcomes or early Phase 8 implementation.

@@ -40,9 +40,9 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 6 mandatory runtime gateway. Seven bounded synthetic tools "
-            "require committed gateway admission and single-use dispatch. "
-            "Business authorization and policy follow in later phases."
+            "Phase 7 static authorization. Server-owned role, tool, resource "
+            "and task grants gate every admitted tool action. "
+            "OPA policy evaluation follows in Phase 8."
         ),
         lifespan=lifespan,
     )
@@ -65,7 +65,7 @@ def create_app(
     @application.exception_handler(ExecutionError)
     async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
         return JSONResponse(
-            status_code=409,
+            status_code=403 if error.code.startswith("AUTH_") else 409,
             content={
                 "error": {
                     "code": error.code,

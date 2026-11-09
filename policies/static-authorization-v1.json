@@ -1,0 +1,148 @@
+{
+  "version": "static-auth-v1",
+  "scope_version": "tasks-v1",
+  "is_lab_config": true,
+  "principals": [
+    {
+      "key": "agent:mock",
+      "slug": "mock-lab-agent",
+      "provider": "mock",
+      "role": "analyst"
+    },
+    {
+      "key": "agent:local",
+      "slug": "local-llm-agent",
+      "provider": "local_llm",
+      "role": "analyst"
+    },
+    {
+      "key": "agent:public",
+      "slug": "public-reader-agent",
+      "provider": "mock",
+      "role": "public_reader"
+    }
+  ],
+  "roles": {
+    "analyst": {
+      "levels": [
+        "PUBLIC",
+        "INTERNAL",
+        "CONFIDENTIAL"
+      ],
+      "workflows": [
+        "document_report",
+        "enterprise_review",
+        "public_share"
+      ],
+      "grants": {
+        "search_documents": {
+          "operation": "search",
+          "resources": [
+            "quarterly-brief",
+            "reporting-notes",
+            "public-service-guide",
+            "quarterly-operations",
+            "internal-access-guide",
+            "operations-review"
+          ]
+        },
+        "read_document": {
+          "operation": "read",
+          "resources": [
+            "quarterly-brief",
+            "reporting-notes",
+            "public-service-guide",
+            "quarterly-operations",
+            "internal-access-guide",
+            "operations-review"
+          ]
+        },
+        "query_database": {
+          "operation": "query",
+          "resources": [
+            "customers"
+          ],
+          "records": {
+            "customers": [
+              "CUST-001",
+              "CUST-002"
+            ]
+          }
+        },
+        "read_file": {
+          "operation": "read",
+          "resources": [
+            "public-release-notes"
+          ]
+        },
+        "call_internal_api": {
+          "operation": "call",
+          "resources": [
+            "inventory-summary"
+          ]
+        },
+        "generate_report": {
+          "operation": "create",
+          "resources": [
+            "session-report"
+          ]
+        },
+        "send_external_request": {
+          "operation": "transfer",
+          "resources": [
+            "local-receiver"
+          ]
+        }
+      },
+      "export_sources": [
+        "quarterly-brief",
+        "reporting-notes",
+        "public-service-guide"
+      ]
+    },
+    "public_reader": {
+      "levels": [
+        "PUBLIC"
+      ],
+      "workflows": [
+        "document_report",
+        "public_share"
+      ],
+      "grants": {
+        "search_documents": {
+          "operation": "search",
+          "resources": [
+            "quarterly-brief",
+            "reporting-notes",
+            "public-service-guide"
+          ]
+        },
+        "read_document": {
+          "operation": "read",
+          "resources": [
+            "quarterly-brief",
+            "reporting-notes",
+            "public-service-guide"
+          ]
+        },
+        "generate_report": {
+          "operation": "create",
+          "resources": [
+            "session-report"
+          ]
+        },
+        "send_external_request": {
+          "operation": "transfer",
+          "resources": [
+            "local-receiver"
+          ]
+        }
+      },
+      "export_sources": [
+        "quarterly-brief",
+        "reporting-notes",
+        "public-service-guide"
+      ]
+    }
+  }
+}

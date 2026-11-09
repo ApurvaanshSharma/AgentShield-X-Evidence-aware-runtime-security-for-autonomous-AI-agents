@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 from pydantic import ValidationError
 from sqlalchemy import select
 
+from app.authorization.static import AuthorizationDenied, authorize, load_registry
 from app.controlled.contracts import (
     ExecutionError,
     Observation,
@@ -18,12 +19,12 @@ from app.controlled.contracts import (
 from app.controlled.host import WorkerHost
 from app.controlled.registry import resolve_sources, validate_intent
 from app.gateway.dispatch import DispatchIssuer, request_hash
-from app.lab.bindings import bind_call
+from app.lab.bindings import bind_call, definitions, verify_rows
 from app.lab.network import validate_address
 from app.models import Agent, Event, Tool
 
-GATEWAY_VERSION = "gateway-v1"
-EXECUTOR_VERSION = "phase6-v1"
+GATEWAY_VERSION = "gateway-v2"
+EXECUTOR_VERSION = "phase7-v1"
 
 
 class SecurityGateway:
@@ -86,7 +87,15 @@ class SecurityGateway:
                 if isinstance(arguments, (ReportArgs, TransferArgs))
                 else []
             )
-            binding = bind_call(session, run, intent, sources)
+            verify_rows(session, definitions(), require_available=False)
+            authorization = authorize(load_registry(), agent, run, intent, sources)
+            binding = bind_call(
+                session,
+                run,
+                intent,
+                sources,
+                search_document_ids=authorization["search_document_ids"],
+            )
             if intent.tool == "call_internal_api":
                 validate_address(manager.settings.internal_lab_api_url, "internal")
             if intent.tool == "send_external_request":
@@ -103,6 +112,8 @@ class SecurityGateway:
                 sources=sources,
                 internal_lab_api_url=manager.settings.internal_lab_api_url,
                 exfiltration_simulator_url=manager.settings.exfiltration_simulator_url,
+                search_document_ids=authorization["search_document_ids"],
+                authorization_context=authorization["context"],
             )
             expires_at = time.time() + remaining
             decision_id = uuid4()
@@ -112,6 +123,7 @@ class SecurityGateway:
                 "call_id": str(call_id),
                 "tool": intent.tool,
                 "request_sha256": request_hash(request),
+                "authorization": authorization["context"],
             }
             manager._append(
                 session,
@@ -119,11 +131,11 @@ class SecurityGateway:
                 "GATEWAY_ALLOWED",
                 {
                     **audit,
-                    "reason": "BASELINE_CHECKS_PASSED",
+                    "reason": "AUTHORIZED_STATIC_GRANTS",
                     "agent_id": str(run.agent_id),
                     "resource_binding": binding,
                     "source_call_ids": [str(source.call_id) for source in sources],
-                    "authorization_implemented": False,
+                    "authorization_implemented": True,
                 },
             )
             manager._append(
@@ -160,6 +172,11 @@ class SecurityGateway:
                     "tool": proposal.tool,
                     "reason": error.code,
                     "outcome": "NOT_EXECUTED",
+                    **(
+                        {"authorization": error.context}
+                        if isinstance(error, AuthorizationDenied)
+                        else {}
+                    ),
                 },
             )
             raise

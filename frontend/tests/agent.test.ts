@@ -15,13 +15,13 @@ const created = {
 };
 
 const gatewayRuntime = {
-  phase: 6,
+  phase: 7,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
-    version: "gateway-v1",
+    version: "gateway-v2",
     mandatory: true,
-    authorization_implemented: false,
+    authorization_implemented: true,
     policy_implemented: false,
   },
   documents: [
@@ -34,6 +34,19 @@ const gatewayRuntime = {
     required_tools: [],
   })),
   lab_services: { internal: { status: "ready" }, simulator: { status: "ready" } },
+  authorization_version: "static-auth-v1",
+  authorized_agents: [
+    {
+      id: created.id,
+      name: "Synthetic analyst",
+      provider: "mock",
+      role: "analyst",
+      workflows: ["document_report", "enterprise_review", "public_share"].map((id) => ({
+        id,
+        document_ids: ["quarterly-brief"],
+      })),
+    },
+  ],
 };
 
 test("accepts current runtime only with a mandatory known gateway", async () => {
@@ -44,13 +57,14 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 6);
+  assert.equal(result.phase, 7);
 });
 
-test("refuses runtime that disables the gateway or claims future authorization", async () => {
+test("refuses runtime that disables gateway authorization or claims future policy", async () => {
   for (const gateway of [
     { ...gatewayRuntime.gateway, mandatory: false },
-    { ...gatewayRuntime.gateway, authorization_implemented: true },
+    { ...gatewayRuntime.gateway, authorization_implemented: false },
+    { ...gatewayRuntime.gateway, policy_implemented: true },
     { ...gatewayRuntime.gateway, version: "unknown" },
   ]) {
     await assert.rejects(
@@ -60,6 +74,51 @@ test("refuses runtime that disables the gateway or claims future authorization",
       /invalid agent response/,
     );
   }
+});
+
+test("does not invent a default role for an unknown runtime identity", async () => {
+  await assert.rejects(
+    agentRequest("http://localhost:8000", "/api/agent-runtime", {
+      fetcher: async () =>
+        new Response(
+          JSON.stringify({
+            ...gatewayRuntime,
+            authorized_agents: [{ ...gatewayRuntime.authorized_agents[0], role: "admin" }],
+          }),
+        ),
+    }),
+    /invalid agent response/,
+  );
+});
+
+test("rejects unknown roles in stored session authorization", async () => {
+  await assert.rejects(
+    agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+      fetcher: async () =>
+        new Response(
+          JSON.stringify({
+            ...created,
+            authorization: { version: "static-auth-v1", role: "admin" },
+          }),
+        ),
+    }),
+    /invalid agent response/,
+  );
+});
+
+test("reports authorization refusal safely without retry or upstream body exposure", async () => {
+  let calls = 0;
+  await assert.rejects(
+    agentRequest("http://localhost:8000", "/api/sessions", {
+      body: { goal: "Synthetic permission test" },
+      fetcher: async () => {
+        calls++;
+        return new Response("private upstream detail", { status: 403 });
+      },
+    }),
+    /not permitted/,
+  );
+  assert.equal(calls, 1);
 });
 
 test("sends one explicit JSON command without automatic retries", async () => {

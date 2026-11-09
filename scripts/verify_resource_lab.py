@@ -17,7 +17,7 @@ def main():
     parser.add_argument("--expect-database-outage", action="store_true")
     options = parser.parse_args()
     status, runtime = request("/api/agent-runtime")
-    assert status == 200 and runtime["phase"] in {5, 6} and runtime["setup_ready"]
+    assert status == 200 and runtime["phase"] in {5, 6, 7} and runtime["setup_ready"]
 
     def run(workflow):
         status, created = request(

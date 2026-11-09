@@ -93,6 +93,8 @@ class WorkerRequest(StrictModel):
     exfiltration_simulator_url: str = "http://127.0.0.1:9000/exfiltration-simulator"
     agent_id: UUID | None = None
     gateway_proof: DispatchProof | None = None
+    search_document_ids: list[str] = Field(default_factory=list, max_length=20)
+    authorization_context: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class WorkerResponse(StrictModel):

@@ -4,6 +4,7 @@ import json
 from uuid import UUID
 
 from app.controlled.contracts import (
+    ExecutionError,
     FileArgs,
     InternalArgs,
     QueryArgs,
@@ -43,8 +44,12 @@ def materialize(source, session_id):
 def execute_tool(request, arguments):
     require_dispatch(request)
     if isinstance(arguments, SearchArgs):
+        if not request.search_document_ids:
+            raise ExecutionError("AUTH_SEARCH_SCOPE_EMPTY")
         matches = []
         for choice in document_choices():
+            if choice["id"] not in request.search_document_ids:
+                continue
             document = read_text(choice["id"])
             haystack = " ".join((choice["id"], document["title"], document["content"]))
             if arguments.query.casefold() in haystack.casefold():

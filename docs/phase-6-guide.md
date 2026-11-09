@@ -1,5 +1,7 @@
 # Phase 6 — Mandatory runtime security gateway
 
+Historical Phase 6 guide, accepted on 5 November 2026. Use [the current Phase 7 guide](phase-7-guide.md) for current versions and static authorization; earlier source snapshots remain historical.
+
 Prepared 5 November 2026. Phases 0–5 are accepted. Phase 6 introduces the mandatory application gateway; tool/resource grants begin in Phase 7 and OPA policy in Phase 8.
 
 ## Concepts before code

@@ -31,7 +31,7 @@ def bootstrap(session):
         if tool.status == "AVAILABLE":
             tool.description = (
                 "Implemented bounded synthetic lab tool. "
-                "Runtime security mediation begins in Phase 6."
+                "Runtime execution requires gateway admission and static authorization."
             )
     for key, values in definitions().items():
         row = session.get(Resource, values["id"])

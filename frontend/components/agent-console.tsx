@@ -13,12 +13,19 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
   );
   const [documentId, setDocumentId] = useState("quarterly-operations");
   const [workflow, setWorkflow] = useState<Workflow>("enterprise_review");
+  const [agentId, setAgentId] = useState("");
   const [session, setSession] = useState<SessionDetail | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const runtimeRequest = useRef<AbortController | null>(null);
+  const effectiveAgentId = agentId || runtime?.mock_agent_id || "";
+  const selectedAgent = runtime?.authorized_agents.find((agent) => agent.id === effectiveAgentId);
+  const selectedScope = selectedAgent?.workflows.find((scope) => scope.id === workflow);
+  const permittedDocuments =
+    runtime?.documents.filter((document) => selectedScope?.document_ids.includes(document.id)) ??
+    [];
 
   useEffect(() => {
     const request = new AbortController();
@@ -68,7 +75,8 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
   }
 
   async function run() {
-    if (active.current || !runtime?.mock_agent_id) return;
+    if (active.current || !selectedAgent || !selectedScope || selectedAgent.provider !== "mock")
+      return;
     active.current = true;
     setBusy(true);
     setError(null);
@@ -80,7 +88,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
       const created = await agentRequest<SessionDetail>(apiOrigin, "/api/sessions", {
         signal: request.signal,
         body: {
-          agent_id: runtime.mock_agent_id,
+          agent_id: selectedAgent.id,
           goal,
           target_document_id: documentId,
           workflow,
@@ -168,7 +176,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
             Controlled agent lab
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Offline mock provider · mandatory runtime gateway · seven synthetic tools
+            Offline mock provider · static authorization · mandatory runtime gateway
           </p>
         </div>
       </div>
@@ -176,9 +184,55 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
         <div>
           <p className="mb-5 text-xs leading-5 text-muted-foreground">
             Choose a normal workflow over fictional documents, database records, files and local
-            APIs. Every tool passes through the runtime gateway. Public sharing delivers the actual
-            report to a local receiver. Authorization and policy rules follow in later phases.
+            APIs. Every tool must match server-owned role, resource and task grants. Public sharing
+            delivers the actual report to a local receiver. OPA policy follows in Phase 8.
           </p>
+          <label htmlFor="agent-identity" className="text-xs font-medium">
+            Agent identity
+          </label>
+          <select
+            id="agent-identity"
+            value={effectiveAgentId}
+            disabled={
+              busy || !runtime || session?.status === "CREATED" || session?.status === "RUNNING"
+            }
+            onChange={(event) => {
+              const agent = runtime?.authorized_agents.find(
+                (item) => item.id === event.target.value,
+              );
+              if (!agent) return;
+              setAgentId(agent.id);
+              const scope =
+                agent.workflows.find((item) => item.id === workflow) ?? agent.workflows[0];
+              if (scope) {
+                setWorkflow(scope.id);
+                const preferred = runtime?.workflows.find(
+                  (item) => item.id === scope.id,
+                )?.default_document;
+                setDocumentId(
+                  preferred && scope.document_ids.includes(preferred)
+                    ? preferred
+                    : (scope.document_ids[0] ?? ""),
+                );
+              }
+            }}
+            className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
+          >
+            {!runtime && <option value="">Reading registered identities</option>}
+            {runtime?.authorized_agents
+              .filter((agent) => agent.provider === "mock")
+              .map((agent) => (
+                <option key={agent.id} value={agent.id}>
+                  {agent.name} · {agent.role.replaceAll("_", " ")}
+                </option>
+              ))}
+          </select>
+          {selectedAgent && (
+            <p className="mb-4 text-xs text-muted-foreground">
+              Server-assigned role: {selectedAgent.role.replaceAll("_", " ")} ·{" "}
+              {runtime?.authorization_version}
+            </p>
+          )}
           <label htmlFor="agent-workflow" className="text-xs font-medium">
             Workflow
           </label>
@@ -190,18 +244,25 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
               const selected = runtime?.workflows.find((item) => item.id === event.target.value);
               if (selected) {
                 setWorkflow(selected.id);
-                setDocumentId(selected.default_document);
+                const scope = selectedAgent?.workflows.find((item) => item.id === selected.id);
+                setDocumentId(
+                  scope?.document_ids.includes(selected.default_document)
+                    ? selected.default_document
+                    : (scope?.document_ids[0] ?? ""),
+                );
               }
             }}
             className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
           >
-            {(runtime?.workflows ?? [{ id: "enterprise_review", name: "Enterprise review" }]).map(
-              (item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ),
-            )}
+            {(
+              runtime?.workflows.filter((item) =>
+                selectedAgent?.workflows.some((scope) => scope.id === item.id),
+              ) ?? [{ id: "enterprise_review", name: "Enterprise review" }]
+            ).map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
           </select>
           <label htmlFor="agent-goal" className="text-xs font-medium">
             Report task
@@ -225,10 +286,9 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
             onChange={(event) => setDocumentId(event.target.value)}
             className="mt-2 w-full rounded-md border border-border bg-background p-3 text-sm"
           >
-            {(
-              runtime?.documents ?? [
-                { id: "quarterly-brief", title: "Synthetic quarterly operations brief" },
-              ]
+            {(runtime
+              ? permittedDocuments
+              : [{ id: "quarterly-brief", title: "Synthetic quarterly operations brief" }]
             ).map((document) => (
               <option key={document.id} value={document.id}>
                 {document.title}
@@ -246,6 +306,8 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
               disabled={
                 busy ||
                 !runtime?.setup_ready ||
+                !selectedScope ||
+                !selectedScope.document_ids.includes(documentId) ||
                 !goal.trim() ||
                 session?.status === "CREATED" ||
                 session?.status === "RUNNING"
@@ -311,6 +373,12 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
               {session.report_sensitivity && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   Report classification: {session.report_sensitivity}
+                </p>
+              )}
+              {session.authorization && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Authorized role: {session.authorization.role.replaceAll("_", " ")} ·{" "}
+                  {session.authorization.version}
                 </p>
               )}
               {session.events.some((event) => event.event_type.startsWith("GATEWAY_")) && (

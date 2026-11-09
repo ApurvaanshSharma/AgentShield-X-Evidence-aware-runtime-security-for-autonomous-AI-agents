@@ -10,6 +10,13 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import DBAPIError
 
+from app.authorization.static import (
+    allowed_documents,
+    load_registry,
+    principal_for,
+    scope_for,
+    verify_session,
+)
 from app.controlled.bootstrap import document_resource_id
 from app.controlled.contracts import (
     INTENT,
@@ -155,8 +162,32 @@ class SessionManager:
                 verify_rows(session, definitions())
             except ExecutionError:
                 ready = False
+            registry = load_registry()
+            authorized_agents = []
+            for principal in registry.principals:
+                registered = session.get(Agent, fixture_id(principal.key))
+                if registered is None or registered.status != "REGISTERED":
+                    continue
+                _, role = principal_for(registry, registered)
+                authorized_agents.append(
+                    {
+                        "id": str(registered.id),
+                        "name": registered.name,
+                        "provider": registered.provider,
+                        "role": principal.role,
+                        "workflows": [
+                            {
+                                "id": workflow,
+                                "document_ids": allowed_documents(
+                                    registry, registered, workflow
+                                ),
+                            }
+                            for workflow in role.workflows
+                        ],
+                    }
+                )
             return {
-                "phase": 6,
+                "phase": 7,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -170,10 +201,12 @@ class SessionManager:
                 ),
                 "local_model_configured": bool(self.settings.model_name),
                 "runtime_security_implemented": True,
+                "authorized_agents": authorized_agents,
+                "authorization_version": registry.version,
                 "gateway": {
                     "version": GATEWAY_VERSION,
                     "mandatory": True,
-                    "authorization_implemented": False,
+                    "authorization_implemented": True,
                     "policy_implemented": False,
                 },
             }
@@ -216,6 +249,12 @@ class SessionManager:
                     else "",
                 },
             )
+            run.execution_config = {
+                **run.execution_config,
+                "authorization": scope_for(
+                    load_registry(), agent, run.id, command.workflow, target_id
+                ),
+            }
             session.add(run)
             session.flush()
             self._append(
@@ -238,6 +277,7 @@ class SessionManager:
             if run is None:
                 raise SessionError("SESSION_NOT_FOUND", 404)
             result = SessionDetail.model_validate(run)
+            result.authorization = run.execution_config.get("authorization")
             events = session.scalars(
                 select(Event)
                 .where(Event.session_id == identity)
@@ -305,6 +345,7 @@ class SessionManager:
                 or agent.provider != run.execution_config["provider"]
             ):
                 raise SessionError("AGENT_UNAVAILABLE")
+            verify_session(load_registry(), agent, run)
             run.status, run.started_at = "RUNNING", datetime.now(UTC)
             self._append(session, run, "SESSION_STARTED", {"provider": agent.provider})
             return SessionDetail.model_validate(run), dict(run.execution_config)

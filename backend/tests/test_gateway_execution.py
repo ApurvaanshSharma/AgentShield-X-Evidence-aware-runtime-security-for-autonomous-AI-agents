@@ -56,7 +56,7 @@ def test_every_actual_tool_has_committed_gateway_and_request_records(manager):
         assert len({e.payload["decision_id"] for e in same_call}) == 1
         assert len({e.payload["request_sha256"] for e in same_call}) == 1
         assert same_call[0].agent_id == result.agent_id
-        assert same_call[0].payload["authorization_implemented"] is False
+        assert same_call[0].payload["authorization_implemented"] is True
         assert "gateway_proof" not in str([e.payload for e in same_call])
 
 
@@ -246,5 +246,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 6 and runtime["gateway"]["mandatory"] is True
-        assert runtime["gateway"]["authorization_implemented"] is False
+        assert runtime["phase"] == 7 and runtime["gateway"]["mandatory"] is True
+        assert runtime["gateway"]["authorization_implemented"] is True

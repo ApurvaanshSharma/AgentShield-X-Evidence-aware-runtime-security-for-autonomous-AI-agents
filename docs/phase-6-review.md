@@ -1,6 +1,6 @@
 # Phase 6 review and validation record
 
-Prepared 5 November 2026. Engineering validation **PASSED**. Student acceptance **PENDING**.
+Prepared 5 November 2026. Engineering validation **PASSED**. Student acceptance **ACCEPTED** on 5 November 2026.
 
 ## Delivered scope
 
@@ -61,4 +61,4 @@ Ruff passed; **62 Python files** were already formatted. Installed Python packag
 
 The host user, Python code and executors remain trusted; this is not an OS sandbox or defense against arbitrary code/memory access. Internal issuer APIs are trusted implementation, not an agent API. Explicit handles do not prove every hidden model influence. Filesystem/database/receiver effects remain non-atomic and ambiguous outcomes are not retried. Live local-model inference is unverified.
 
-Role/grant/goal-scope authorization, OPA policy, risk/control engine, full telemetry, graph, approvals, attacks and research evaluation remain later work. No score, incident or security-effectiveness claim is made. The five development services are left running. **Phase 6 awaits student acceptance; Phase 7 has not started.**
+This is the accepted Phase 6 validation snapshot. The student stated “Phase 6 complete” on 5 November 2026, authorizing Phase 7. Follow [the current authorization guide](phase-7-guide.md) for updated versions and behavior; no later score/incident/research result is implied by this historical record.
