@@ -18,7 +18,7 @@ After the browser-discovered graph-read race was fixed, all **seven focused actu
 
 All **31 frontend tests**, TypeScript, lint and optimized build passed. All **29 real Rego tests**, Ruff checks/formatting and pip dependency checks passed. UI guard fixtures and deliberately programmed providers are identified as synthetic test inputs. No prevention/detection rate or probability is derived from these checks.
 
-Final documentation checks validated **65 Markdown files,2,080 local links,926 heading anchors and157 complete current source snapshots**, plus byte-identical original brief contents. Inclusion checks scanned **262 source files**, excluding active configuration/generated folders and every nonblank local password/secret/token value. All123 Python source files passed formatting checks. No remote publication is included.
+Final documentation checks validated **65 Markdown files,2,079 local links,926 heading anchors and157 complete current source snapshots**, plus byte-identical original brief contents. Inclusion checks scanned **261 source files**, excluding active configuration/generated folders and every nonblank local password/secret/token value. All123 Python source files passed formatting checks. No remote publication is included.
 
 ## Preservation and upgrade
 
@@ -56,7 +56,7 @@ The browser completed enterprise session **3f5f12b7-fe39-4b55-ae96-c008781635de*
 
 This run exposed a graph-read race during active execution. The fix defers CREATED/RUNNING graph snapshots with an explicit reason and locks terminal projection/generation comparison against concurrent projection. Completed-session UI lifecycle changes remount the evidence view. The same completed run then loaded ready and refreshed successfully; no evidence was deleted or replayed.
 
-The all-stage checkbox changed the normal view from47 lineage nodes to82 retained nodes. Node selection displayed actual memory SHA/resource labels and `DATA_NOT_AUTHORITY`. Finding selection showed an actual12-node focused lineage from the37-node matched session, OPA denial and supporting timeline. The [finding screenshot](assets/phase-12-evidence-graph.jpg) and [narrow layout capture](assets/phase-12-mobile-evidence.jpg) preserve the actual view. Desktop1366×900 and the default narrow viewport were inspected; the temporary viewport override was reset. An initial development stylesheet load required a normal reload; the final styled graph and production build were verified.
+The all-stage checkbox changed the normal view from47 lineage nodes to82 retained nodes. Node selection displayed actual memory SHA/resource labels and `DATA_NOT_AUTHORITY`. Finding selection showed an actual12-node focused lineage from the37-node matched session, OPA denial and supporting timeline. The [finding screenshot](assets/phase-12-evidence-graph.jpg) preserves the actual desktop view. Desktop1366×900 and the initial default319px viewport were inspected; the temporary viewport override was cleared. The capture after clearing it repeated the desktop bytes, so it was removed rather than presented as separate narrow-layout evidence. An initial development stylesheet load required a normal reload; the final styled graph and production build were verified.
 
 ## Limits and student checklist
 
