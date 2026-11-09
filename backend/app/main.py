@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
 from app.api.catalog import router as catalog_router
+from app.api.correlation import router as correlation_router
 from app.api.execution import router as execution_router
 from app.api.health import router
 from app.api.lab import router as lab_router
@@ -44,7 +45,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 10 reproducible action risk with explicit sequence coverage gaps. "
+            "Phase 11 deterministic behavior correlation and durable session risk. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
@@ -66,6 +67,7 @@ def create_app(
     application.include_router(lab_router)
     application.include_router(telemetry_router)
     application.include_router(risk_router)
+    application.include_router(correlation_router)
 
     @application.exception_handler(ExecutionError)
     async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
@@ -74,7 +76,16 @@ def create_app(
                 403
                 if isinstance(error, AuthorizationDenied)
                 else 503
-                if error.code.startswith(("POLICY_", "AUDIT_", "OBSERVATION_", "RISK_"))
+                if error.code.startswith(
+                    (
+                        "POLICY_",
+                        "AUDIT_",
+                        "OBSERVATION_",
+                        "RISK_",
+                        "CORRELATION_",
+                        "MEMORY_",
+                    )
+                )
                 and error.code
                 not in {"POLICY_APPROVAL_REQUIRED", "POLICY_RESTRICTION_REQUIRED"}
                 else 409

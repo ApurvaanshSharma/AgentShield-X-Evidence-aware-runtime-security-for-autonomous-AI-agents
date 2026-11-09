@@ -93,6 +93,13 @@ const milestones = [
     phase: "10",
     name: "Explainable action risk",
     description: "Reproducible contributions with explicit evidence gaps.",
+    state: "Accepted",
+    icon: Activity,
+  },
+  {
+    phase: "11",
+    name: "Behavior correlation",
+    description: "Ordered rules, durable memory labels and session risk.",
     state: "Current",
     icon: Activity,
   },
@@ -224,7 +231,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 10 / EXPLAINABLE ACTION RISK
+              PHASE 11 / BEHAVIOR CORRELATION
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>

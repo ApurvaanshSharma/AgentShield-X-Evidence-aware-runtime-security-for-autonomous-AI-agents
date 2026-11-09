@@ -7,6 +7,8 @@ from sqlalchemy import func, select
 
 from app.authorization.static import OPERATIONS, digest, resource_map
 from app.controlled.contracts import ExecutionError
+from app.correlation.models import CorrelatedAssessment
+from app.correlation.service import enrich, prepare_context
 from app.lab.catalog import highest
 from app.models import RiskAssessmentRecord
 from app.risk.config import load_configuration
@@ -85,6 +87,7 @@ def prepare_assessment(
             )
             or 0
         ) + 1
+        inputs, correlation = prepare_context(session, run, inputs, sequence, sources)
         with diagnostic_span(
             "risk.evaluate", session_id=str(run.id), risk_version="RISK-v0.1"
         ) as span:
@@ -96,6 +99,7 @@ def prepare_assessment(
                 model_source_sha256=snapshot.model_source_sha256,
                 provenance_sha256=snapshot.provenance_sha256,
             )
+            report = enrich(report, correlation)
             if span is not None:
                 span.set_attribute("assessment_id", str(report.id))
         data = report.model_dump(mode="json")
@@ -138,7 +142,12 @@ def reference_for(report, record_hash):
 
 def read_assessment(row):
     try:
-        report = Assessment.model_validate(row.report)
+        report_type = (
+            CorrelatedAssessment
+            if row.report.get("assessment_schema_version") == 2
+            else Assessment
+        )
+        report = report_type.model_validate(row.report)
         if (
             digest(row.report) != row.record_sha256
             or report.id != row.id
@@ -173,7 +182,7 @@ def health():
         "status": "ready",
         **snapshot.binding(),
         "configuration": snapshot.configuration.model_dump(mode="json"),
-        "sequence_detection": "NOT_IMPLEMENTED_PHASE_11",
-        "control_effect": "ADVISORY_ONLY_PHASE_10",
+        "sequence_detection": "IMPLEMENTED_CORRELATION_V1",
+        "control_effect": "ADVISORY_ONLY_PHASE_11",
         "probability_of_attack": False,
     }

@@ -1,6 +1,6 @@
 # Phase 10 review and validation record
 
-Prepared 9 November 2026 after explicit Phase 9 acceptance. Engineering validation **PASSED**; student acceptance **PENDING**. Phase 11 has not started.
+Prepared 9 November 2026 after explicit Phase 9 acceptance. Engineering validation **PASSED**; student acceptance **ACCEPTED** on 9 November 2026: “Phase 10 complete”. This is a historical record; [Phase 11](phase-11-guide.md) documents current behavior.
 
 ## Delivered scope
 
@@ -53,4 +53,4 @@ Final repository checks validated **59 Markdown files, 1,450 local links, 627 he
 - [ ] Review private backup/preservation evidence and legacy reads without invented scores.
 - [ ] Read the [guide](phase-10-guide.md) and [126 complete source snapshots](phase-10-source-walkthrough.md), then explicitly accept Phase 10.
 
-Six development services remain running. **Phase 10 awaits student acceptance. Phase 11 has not started.**
+Six development services remain running. **Phase 10 was accepted on 9 November 2026.** Phase 11 began after that confirmation.

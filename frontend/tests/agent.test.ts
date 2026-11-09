@@ -95,11 +95,11 @@ test("rejects invented complete scores and malformed contribution coverage", asy
 });
 
 const gatewayRuntime = {
-  phase: 10,
+  phase: 11,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
-    version: "gateway-v5",
+    version: "gateway-v6",
     mandatory: true,
     authorization_implemented: true,
     policy_implemented: true,
@@ -130,6 +130,120 @@ const gatewayRuntime = {
   ],
 };
 
+const sessionRisk = {
+  algorithm: "window-max-v1",
+  current_score: 0,
+  lifetime_peak: 0,
+  current_level: "LOW",
+  peak_level: "LOW",
+  window_actions: 20,
+  window_count: 1,
+  window_first_action: 1,
+  window_assessment_ids: [created.id],
+  restriction_status: "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13",
+};
+const evaluatedReport = {
+  ...provisionalAssessment.report,
+  assessment_schema_version: 2,
+  score: 0,
+  score_upper: 0,
+  completeness: "COMPLETE",
+  control_effect: "ADVISORY_ONLY_PHASE_11",
+  session_risk: sessionRisk,
+  facts: {
+    ...provisionalAssessment.report.facts,
+    sequence: {
+      status: "NO_MATCH",
+      detector_version: "correlation-v1",
+      pattern_ids: [],
+      supporting_event_ids: [],
+    },
+  },
+  correlation: {
+    configuration: { version: "correlation-v1", window_actions: 20 },
+    configuration_sha256: "a".repeat(64),
+    context_sha256: "b".repeat(64),
+    matches: [],
+  },
+  contributions: Object.fromEntries(
+    Object.entries(provisionalAssessment.report.contributions).map(([name, item]) => [
+      name,
+      { ...item, display_points: "0.000" },
+    ]),
+  ),
+};
+const evaluatedSession = {
+  ...created,
+  behavior_status: "EVALUATED",
+  session_risk: sessionRisk,
+  memory_state: [],
+  risk_assessments: [{ ...provisionalAssessment, report: evaluatedReport }],
+};
+
+test("accepts evaluated no-match separately from historical pending sequence", async () => {
+  const result = await agentRequest<{ session_risk: { current_score: number } }>(
+    "http://localhost:8000",
+    `/api/sessions/${created.id}`,
+    {
+      fetcher: async () => new Response(JSON.stringify(evaluatedSession)),
+    },
+  );
+  assert.equal(result.session_risk.current_score, 0);
+});
+
+test("rejects missing detector evidence and contradictory session risk", async () => {
+  for (const value of [
+    { ...evaluatedSession, session_risk: { ...sessionRisk, lifetime_peak: 100 } },
+    { ...evaluatedSession, behavior_status: "unknown" },
+    {
+      ...evaluatedSession,
+      risk_assessments: [
+        { ...provisionalAssessment, report: { ...evaluatedReport, correlation: null } },
+      ],
+    },
+    {
+      ...evaluatedSession,
+      risk_assessments: [{ ...provisionalAssessment, report: { ...evaluatedReport, score: null } }],
+    },
+  ]) {
+    await assert.rejects(
+      agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        fetcher: async () => new Response(JSON.stringify(value)),
+      }),
+      /invalid agent response/,
+    );
+  }
+});
+
+test("rejects cross-session working memory and invented trust labels", async () => {
+  for (const item of [
+    {
+      id: created.id,
+      session_id: "wrong-session",
+      source_event_id: created.id,
+      tool: "read_document",
+      trust: "DATA_NOT_AUTHORITY",
+      resources: [{ id: created.id, origin: "UNKNOWN", sensitivity: "PUBLIC" }],
+    },
+    {
+      id: created.id,
+      session_id: created.id,
+      source_event_id: created.id,
+      tool: "read_document",
+      trust: "TRUSTED_INSTRUCTIONS",
+      resources: [{ id: created.id, origin: "SERVER_OWNED", sensitivity: "PUBLIC" }],
+    },
+  ]) {
+    await assert.rejects(
+      agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        fetcher: async () =>
+          new Response(JSON.stringify({ ...evaluatedSession, memory_state: [item] })),
+      }),
+      /invalid agent response/,
+    );
+  }
+});
+
 test("accepts current runtime only with a mandatory known gateway", async () => {
   const result = await agentRequest<{ phase: number }>(
     "http://localhost:8000",
@@ -138,7 +252,7 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 10);
+  assert.equal(result.phase, 11);
 });
 
 test("refuses runtime that disables gateway authorization or OPA", async () => {

@@ -47,8 +47,8 @@ def test_real_assessments_reproduce_once_per_action_and_join_events(manager):
     assert len(result.risk_assessments) == 3
     for row in result.risk_assessments:
         report = row["report"]
-        assert report["score"] is None and report["completeness"] == "SEQUENCE_PENDING"
-        assert report["score_upper"] - report["score_lower"] == 20
+        assert report["score"] is not None and report["completeness"] == "COMPLETE"
+        assert report["score_upper"] == report["score_lower"]
         chain = [
             event
             for event in result.events

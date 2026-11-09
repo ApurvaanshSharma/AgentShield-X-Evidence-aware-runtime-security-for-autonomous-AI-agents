@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 from pydantic import ValidationError
 from sqlalchemy import select
 
+from app.authorization.static import resource_map
 from app.controlled.contracts import (
     ExecutionError,
     Observation,
@@ -31,8 +32,8 @@ from app.policy.authority import (
 from app.risk.config import load_configuration
 from app.risk.service import prepare_assessment, verify_configuration
 
-GATEWAY_VERSION = "gateway-v5"
-EXECUTOR_VERSION = "phase10-v1"
+GATEWAY_VERSION = "gateway-v6"
+EXECUTOR_VERSION = "phase11-v1"
 
 
 class SecurityGateway:
@@ -180,6 +181,14 @@ class SecurityGateway:
                 authorization_context=decision["context"],
                 policy_decision=decision,
                 risk_assessment=audit["risk_reference"],
+                memory_metadata={
+                    item["uuid"]: {
+                        "id": item["uuid"],
+                        "origin": snapshot.provenance["origins"][key],
+                        "sensitivity": item["sensitivity"],
+                    }
+                    for key, item in resource_map().items()
+                },
             )
             expires_at = time.time() + remaining
             audit = {
@@ -299,6 +308,10 @@ class SecurityGateway:
                 **observation.model_dump(mode="json"),
                 **audit,
                 "observation_ref": reference,
+                "memory_labels": [
+                    request.memory_metadata[str(resource)]
+                    for resource in value["resource_ids"]
+                ],
             },
         )
         return observation

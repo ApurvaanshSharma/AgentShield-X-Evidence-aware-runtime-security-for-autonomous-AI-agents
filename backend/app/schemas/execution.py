@@ -28,6 +28,9 @@ class EmptyCommand(StrictModel):
 
 
 class SessionDetail(SessionRead):
+    session_risk: dict | None = None
+    memory_state: list[dict] = Field(default_factory=list, max_length=20)
+    behavior_status: str = "LEGACY_NOT_EVALUATED"
     risk_assessments: list[dict] = Field(default_factory=list, max_length=20)
     authorization: dict | None = None
     max_steps: int

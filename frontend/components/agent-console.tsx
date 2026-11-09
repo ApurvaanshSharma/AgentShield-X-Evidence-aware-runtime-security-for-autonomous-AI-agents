@@ -3,6 +3,7 @@
 import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { BehaviorState } from "@/components/behavior-state";
 import { RiskContributions } from "@/components/risk-contributions";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
@@ -412,8 +413,21 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                   >
                     View diagnostic spans
                   </a>
+                  <a
+                    href={`${apiOrigin}/api/sessions/${session.id}/behavior`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:underline"
+                  >
+                    View behavior evidence
+                  </a>
                 </div>
               )}
+              <BehaviorState
+                state={session.session_risk ?? null}
+                memories={session.memory_state ?? []}
+                status={session.behavior_status ?? "LEGACY_NOT_EVALUATED"}
+              />
               <RiskContributions assessments={session.risk_assessments ?? []} />
               <ol
                 className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"

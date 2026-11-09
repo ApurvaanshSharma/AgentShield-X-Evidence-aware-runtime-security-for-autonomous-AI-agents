@@ -34,6 +34,7 @@ MAX_BYTES = 4 * 1024 * 1024
 CURRENT = ContextVar("agentshieldx_trace", default=None)
 ACTIVE = ContextVar("agentshieldx_tracing_service", default=None)
 ATTRIBUTE_KEYS = {
+    "detector_version",
     "assessment_id",
     "risk_version",
     "session_id",
@@ -52,6 +53,7 @@ ATTRIBUTE_KEYS = {
 }
 FILE_LOCK = threading.Lock()
 SPAN_NAMES = {
+    "correlation.evaluate",
     "risk.evaluate",
     "session.create",
     "session.run",

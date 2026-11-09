@@ -213,3 +213,23 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 10. Implement the numerical sequence
 ## ADR-039 — Persist denied-action assessments without dispatch authority
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 10. OPA v2 adds independent grant/task/export facts while retaining business grants/denial semantics. Gateway transactions commit an assessable proposal's risk record plus ASSESSMENT event and either admission/request or rejection. Return a denial after its transaction commits, with no permit. Pre-dispatch audit failures roll back the risk row and prevent transport. Unassessable contexts retain explicit absence, never a fabricated score. Current events are v3; legacy v1/v2 contents/meaning remain unchanged.
+
+## Phase 10 acceptance record
+
+The student explicitly stated “Phase 10 complete” on 9 November 2026 after verifying risk health. Phase 11 began after that acceptance. Earlier guides/source snapshots remain historical; accepted pending scores are never rewritten.
+
+## ADR-040 — Evaluate ordered rules without inferring intent
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 11. correlation-v1 applies three reviewed deterministic source/scope/handle/reuse rules over the current proposal and bounded prior assessed actions. Retain actual source/plan event IDs and one canonical witness per rule; prospective proposal identity remains its actual invocation UUID. Matches describe observed sequences, not intent or executed privilege escalation. No goal text, attack labels or LLM risk judgment enters detection. Current sequence scores are complete; historical pending evidence is preserved.
+
+## ADR-041 — Persist window and peak as immutable report state
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 11. Default 20-action window, strict configurable range1..20; current risk is max of unique assessed-action scores, lifetime peak is independently retained. Add versioned correlation/session snapshots to the existing append-only assessment JSON; no new mutable table or migration. Freeze rule/source/window hashes at creation; revalidate report math, ordered history, policy references and session bindings on reads. Dynamic restrictions remain explicitly deferred to Phase 13.
+
+## ADR-042 — Rebuild source-labeled memory from verified observations
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 11. Bind each successful result's memory descriptor to actual event/call/session/agent, producing assessment/sequence, original observation hash and independent resource labels. Seal label metadata under the existing request HMAC; append memory with actual outcome identity. Reconstruct each fresh provider context from authoritative original observations and record its prepared memory snapshot. Preserve unknown/untrusted labels across rebuilds and action-window expiry. No caller memory write, global/cross-session sharing or ambiguous-action replay is introduced.
+
+## ADR-043 — Identify controlled validation drivers and limits
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 11. Audit prepared proposal basis as registered provider worker or internal custom driver. Local optional programmed probes retain explicit goals/manifests and use actual OPA/tool boundaries; separate genuine local diagnostic export avoids shared exporter writes. They verify rule witnesses/denial outcomes, not model injection resistance or research efficacy. Versioned attack scenarios, provenance graphs and response workflows remain gated later phases.

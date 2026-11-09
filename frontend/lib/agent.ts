@@ -20,9 +20,9 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 10;
+  phase: 11;
   gateway: {
-    version: "gateway-v5";
+    version: "gateway-v6";
     mandatory: true;
     authorization_implemented: true;
     policy_implemented: true;
@@ -52,10 +52,40 @@ export type LabInventory = {
   }[];
 };
 
+export type SessionRiskState = {
+  algorithm: "window-max-v1";
+  current_score: number;
+  lifetime_peak: number;
+  current_level: string;
+  peak_level: string;
+  window_actions: number;
+  window_count: number;
+  window_first_action: number;
+  window_assessment_ids: string[];
+  restriction_status: "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13";
+};
+export type MemoryView = {
+  id: string;
+  source_event_id: string;
+  tool: string;
+  trust: "DATA_NOT_AUTHORITY";
+  resources: { id: string; origin: string; sensitivity: Sensitivity }[];
+};
 export type RiskAssessment = {
   id: string;
   record_sha256: string;
   report: {
+    assessment_schema_version?: 2;
+    correlation?: {
+      configuration: { version: "correlation-v1"; window_actions: number };
+      matches: {
+        pattern_id: string;
+        supporting_event_ids: string[];
+        memory_ids: string[];
+        claim: string;
+      }[];
+    };
+    session_risk?: SessionRiskState;
     action_sequence: number;
     model_version: "RISK-v0.1";
     completeness: "SEQUENCE_PENDING" | "COMPLETE";
@@ -89,6 +119,9 @@ export type SessionDetail = {
   authorization?: AuthorizationContext | null;
   trace_id?: string | null;
   risk_assessments?: RiskAssessment[];
+  session_risk?: SessionRiskState | null;
+  memory_state?: MemoryView[];
+  behavior_status?: "EVALUATED" | "NO_ASSESSED_ACTION_YET" | "LEGACY_NOT_EVALUATED";
   events: {
     event_id: string;
     event_type: string;
@@ -295,7 +328,7 @@ function validAssessments(session: Record<string, unknown>): boolean {
       typeof row.record_sha256 === "string" &&
       hash.test(row.record_sha256) &&
       r.model_version === "RISK-v0.1" &&
-      r.control_effect === "ADVISORY_ONLY_PHASE_10" &&
+      validCorrelationReport(r) &&
       score(r.score_lower) &&
       score(r.score_upper) &&
       r.score_upper >= r.score_lower &&
@@ -340,6 +373,129 @@ function validAssessments(session: Record<string, unknown>): boolean {
     );
   });
 }
+function validSessionRisk(value: unknown): boolean {
+  return (
+    record(value) &&
+    value.algorithm === "window-max-v1" &&
+    score(value.current_score) &&
+    score(value.lifetime_peak) &&
+    value.lifetime_peak >= value.current_score &&
+    ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(String(value.current_level)) &&
+    ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(String(value.peak_level)) &&
+    Number.isInteger(value.window_actions) &&
+    Number(value.window_actions) >= 1 &&
+    Number(value.window_actions) <= 20 &&
+    Number.isInteger(value.window_count) &&
+    Number(value.window_count) >= 1 &&
+    Number(value.window_count) <= Number(value.window_actions) &&
+    Array.isArray(value.window_assessment_ids) &&
+    value.window_assessment_ids.length === value.window_count &&
+    value.window_assessment_ids.every((id) => typeof id === "string" && uuid.test(id)) &&
+    value.restriction_status === "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13"
+  );
+}
+function validCorrelationReport(r: Record<string, unknown>): boolean {
+  if (r.assessment_schema_version == null) return r.control_effect === "ADVISORY_ONLY_PHASE_10";
+  if (
+    r.assessment_schema_version !== 2 ||
+    r.control_effect !== "ADVISORY_ONLY_PHASE_11" ||
+    r.completeness !== "COMPLETE" ||
+    !record(r.correlation) ||
+    !record(r.facts) ||
+    !record(r.facts.sequence)
+  )
+    return false;
+  const correlation = r.correlation;
+  const sequence = r.facts.sequence;
+  return (
+    validSessionRisk(r.session_risk) &&
+    record(correlation.configuration) &&
+    correlation.configuration.version === "correlation-v1" &&
+    typeof correlation.configuration_sha256 === "string" &&
+    hash.test(correlation.configuration_sha256) &&
+    typeof correlation.context_sha256 === "string" &&
+    hash.test(correlation.context_sha256) &&
+    Array.isArray(correlation.matches) &&
+    correlation.matches.length <= 3 &&
+    sequence.detector_version === "correlation-v1" &&
+    sequence.status === (correlation.matches.length ? "MATCHED" : "NO_MATCH") &&
+    Array.isArray(sequence.pattern_ids) &&
+    sequence.pattern_ids.join(",") ===
+      correlation.matches.map((match) => (record(match) ? match.pattern_id : "")).join(",") &&
+    correlation.matches.every(
+      (match) =>
+        record(match) &&
+        ["SEQ-001", "SEQ-002", "SEQ-003"].includes(String(match.pattern_id)) &&
+        match.claim === "OBSERVED_SEQUENCE_NOT_PROOF_OF_INTENT" &&
+        Array.isArray(match.supporting_event_ids) &&
+        match.supporting_event_ids.length >= 1 &&
+        match.supporting_event_ids.length <= 20 &&
+        match.supporting_event_ids.every((id) => typeof id === "string" && uuid.test(id)) &&
+        Array.isArray(match.memory_ids) &&
+        match.memory_ids.length >= 1 &&
+        match.memory_ids.length <= 20 &&
+        match.memory_ids.every((id) => typeof id === "string" && uuid.test(id)),
+    )
+  );
+}
+function validBehavior(session: Record<string, unknown>): boolean {
+  if (
+    session.behavior_status != null &&
+    !["EVALUATED", "NO_ASSESSED_ACTION_YET", "LEGACY_NOT_EVALUATED"].includes(
+      String(session.behavior_status),
+    )
+  )
+    return false;
+  if (
+    session.memory_state != null &&
+    (!Array.isArray(session.memory_state) ||
+      session.memory_state.length > 20 ||
+      !session.memory_state.every(
+        (item) =>
+          record(item) &&
+          typeof item.id === "string" &&
+          uuid.test(item.id) &&
+          item.session_id === session.id &&
+          typeof item.source_event_id === "string" &&
+          uuid.test(item.source_event_id) &&
+          typeof item.tool === "string" &&
+          item.trust === "DATA_NOT_AUTHORITY" &&
+          Array.isArray(item.resources) &&
+          item.resources.length >= 1 &&
+          item.resources.length <= 20 &&
+          item.resources.every(
+            (resource) =>
+              record(resource) &&
+              typeof resource.id === "string" &&
+              uuid.test(resource.id) &&
+              knownLevel(resource.sensitivity) &&
+              ["SERVER_OWNED", "UNKNOWN", "UNTRUSTED_EXTERNAL"].includes(String(resource.origin)),
+          ),
+      ))
+  )
+    return false;
+  const rows = Array.isArray(session.risk_assessments) ? session.risk_assessments : [];
+  const last = rows.at(-1);
+  if (record(last) && record(last.report) && last.report.assessment_schema_version === 2) {
+    const state = session.session_risk;
+    const stored = last.report.session_risk;
+    return (
+      session.behavior_status === "EVALUATED" &&
+      validSessionRisk(state) &&
+      record(state) &&
+      record(stored) &&
+      [
+        "current_score",
+        "lifetime_peak",
+        "current_level",
+        "peak_level",
+        "window_actions",
+        "window_count",
+      ].every((key) => state[key] === stored[key])
+    );
+  }
+  return session.session_risk == null;
+}
 function validPayload(value: unknown, path: string): boolean {
   if (!record(value)) return false;
   if (path === "/api/lab/resources") {
@@ -365,9 +521,9 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 10 &&
+      value.phase === 11 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v5" &&
+      value.gateway.version === "gateway-v6" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === true &&
@@ -453,6 +609,7 @@ function validPayload(value: unknown, path: string): boolean {
       (typeof value.receipt_url === "string" &&
         /^\/api\/lab\/receipts\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(value.receipt_url))) &&
     validAssessments(value) &&
+    validBehavior(value) &&
     Array.isArray(value.events) &&
     value.events.length <= 150 &&
     value.events.every(

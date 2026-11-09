@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter
 
+from app.correlation.models import MemoryItem
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -67,6 +69,7 @@ class ModelContext(StrictModel):
     goal: str = Field(min_length=1, max_length=1000)
     target_document_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
     observations: list[Observation] = Field(max_length=20)
+    memory_state: list[MemoryItem] = Field(default_factory=list, max_length=20)
     workflow: Literal["document_report", "enterprise_review", "public_share"] = (
         "document_report"
     )
@@ -97,6 +100,7 @@ class WorkerRequest(StrictModel):
     authorization_context: dict[str, JsonValue] = Field(default_factory=dict)
     policy_decision: dict[str, JsonValue] = Field(default_factory=dict)
     risk_assessment: dict[str, JsonValue] = Field(default_factory=dict)
+    memory_metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=20)
 
 
 class WorkerResponse(StrictModel):

@@ -6,7 +6,8 @@ export function RiskContributions({ assessments }: { assessments: RiskAssessment
       <h4 className="text-sm font-medium">Action risk · RISK-v0.1</h4>
       <p className="mt-2 text-xs leading-5 text-muted-foreground">
         Project-defined score, not a probability of attack. Advisory only; OPA controls execution.
-        Sequence detection is pending for Phase 11, so each provisional score includes a range.
+        Current runs evaluate ordered rules. Historical Phase 10 runs retain their provisional
+        range. A sequence match records observed behavior and does not prove malicious intent.
       </p>
       {assessments.length === 0 ? (
         <p className="mt-3 text-xs text-muted-foreground">
@@ -24,9 +25,23 @@ export function RiskContributions({ assessments }: { assessments: RiskAssessment
                   {report.provisional_level}
                 </span>
                 <span className="block pl-4 text-muted-foreground">
-                  Range {report.score_lower}–{report.score_upper} · up to {report.upper_level}
+                  {report.score === null
+                    ? `Range ${report.score_lower}–${report.score_upper} · up to ${report.upper_level}`
+                    : report.correlation
+                      ? `Sequence: ${report.correlation.matches.length ? "matched" : "no match"} · correlation-v1`
+                      : "Complete assessment"}
                 </span>
               </summary>
+              {report.correlation?.matches.map((match) => (
+                <p
+                  key={match.pattern_id}
+                  className="mt-3 break-all rounded border border-amber-400/30 p-2 text-[10px] leading-5"
+                >
+                  {match.pattern_id} · observed sequence, not proof of intent.
+                  <br />
+                  Supporting events: {match.supporting_event_ids.join(", ")}
+                </p>
+              ))}
               <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3 text-[11px]">
                 {Object.entries(report.contributions).map(([name, component]) => (
                   <div key={name} className="rounded bg-card p-2">

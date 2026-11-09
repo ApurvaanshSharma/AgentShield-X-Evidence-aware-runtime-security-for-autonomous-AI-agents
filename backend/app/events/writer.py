@@ -29,9 +29,6 @@ def append_event(
     session, run, event_type, payload, redactor, *, tool_id=None, resource_id=None
 ):
     try:
-        safe_payload, redacted = redactor.clean(payload)
-        if len(json.dumps(safe_payload).encode()) > 262_144:
-            raise ValueError("Oversized audit payload.")
         identity, timestamp = uuid4(), datetime.now(UTC)
         sequence = (
             session.scalar(
@@ -41,6 +38,16 @@ def append_event(
             )
             or 0
         ) + 1
+        if (
+            event_type == "TOOL_SUCCEEDED"
+            and run.execution_config.get("version") == "phase11-v1"
+        ):
+            from app.correlation.memory import attach_memory
+
+            payload = attach_memory(session, run, identity, sequence, payload)
+        safe_payload, redacted = redactor.clean(payload)
+        if len(json.dumps(safe_payload).encode()) > 262_144:
+            raise ValueError("Oversized audit payload.")
         trace = current_trace()
         if run.trace_id and run.trace_id != trace["trace_id"]:
             raise ValueError("Session trace differs.")

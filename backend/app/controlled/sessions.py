@@ -26,6 +26,12 @@ from app.controlled.registry import (
 from app.controlled.storage import DOCUMENTS, read_report
 from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
+from app.correlation.config import binding as correlation_binding
+from app.correlation.config import health as correlation_health
+from app.correlation.config import load_configuration as load_correlation
+from app.correlation.config import verify_configuration as verify_correlation
+from app.correlation.memory import load_memory, read_memory
+from app.correlation.service import recent_action, verify_history
 from app.events.redaction import Redactor
 from app.events.writer import append_event
 from app.gateway.runtime import EXECUTOR_VERSION, GATEWAY_VERSION, SecurityGateway
@@ -193,7 +199,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 10,
+                "phase": 11,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -211,6 +217,7 @@ class SessionManager:
                 "authorization_version": "opa-auth-v2",
                 "event_schema_version": 3,
                 "risk": risk_health(),
+                "correlation": correlation_health(),
                 "telemetry": self.telemetry.health(),
                 "gateway": {
                     "version": GATEWAY_VERSION,
@@ -224,6 +231,7 @@ class SessionManager:
     def create(self, command: CreateSession):
         self.database.check_ready()
         risk = load_configuration()
+        correlation = load_correlation()
         target_id = command.target_document_id or next(
             item["default_document"]
             for item in WORKFLOWS
@@ -253,6 +261,7 @@ class SessionManager:
                 timeout_seconds=command.timeout_seconds,
                 execution_config={
                     "version": EXECUTOR_VERSION,
+                    "correlation": correlation_binding(correlation),
                     "risk_configuration": {
                         **risk.binding(),
                         "configuration": risk.configuration.model_dump(mode="json"),
@@ -317,6 +326,25 @@ class SessionManager:
                 )
             ]
             assessments = {row["id"]: row for row in result.risk_assessments}
+            verify_history(result.risk_assessments, events, run)
+            if (
+                result.risk_assessments
+                and result.risk_assessments[-1]["report"].get(
+                    "assessment_schema_version"
+                )
+                == 2
+            ):
+                result.session_risk = result.risk_assessments[-1]["report"][
+                    "session_risk"
+                ]
+                result.behavior_status = "EVALUATED"
+            elif run.execution_config.get("version") == EXECUTOR_VERSION:
+                result.behavior_status = "NO_ASSESSED_ACTION_YET"
+            result.memory_state = [
+                read_memory(event).model_dump(mode="json")
+                for event in events
+                if event.event_type == "TOOL_SUCCEEDED" and "memory" in event.payload
+            ]
             for event in result.events:
                 reference = event.evidence.risk if event.evidence else None
                 if reference is not None:
@@ -405,6 +433,7 @@ class SessionManager:
                 raise SessionError("AGENT_UNAVAILABLE")
             verify_session(load_registry(), agent, run, url=self.settings.opa_url)
             verify_configuration(run, load_configuration())
+            verify_correlation(run, load_correlation())
             run.status, run.started_at = "RUNNING", datetime.now(UTC)
             self._append(session, run, "SESSION_STARTED", {"provider": agent.provider})
             return SessionDetail.model_validate(run), dict(run.execution_config)
@@ -416,6 +445,18 @@ class SessionManager:
                 raise SessionError("SESSION_NOT_RUNNING")
             for name, value in changes.items():
                 setattr(run, name, value)
+            if event_type == "PROVIDER_STEP":
+                memories, _ = load_memory(session, run, original_observations=False)
+                payload = {
+                    **payload,
+                    "proposal_basis": "REGISTERED_PROVIDER_WORKER"
+                    if type(self.host) is WorkerHost
+                    else "INTERNAL_CUSTOM_PROVIDER_DRIVER",
+                    "memory_snapshot": [
+                        item.model_dump(mode="json") for item in memories
+                    ],
+                    "input_basis": "PREPARED_WORKER_CONTEXT",
+                }
             output_resource_id = None
             if (
                 event_type == "TOOL_SUCCEEDED"
@@ -446,6 +487,44 @@ class SessionManager:
             raise ExecutionError("DEADLINE_EXCEEDED")
         return min(remaining, 60)
 
+    def memory(self, identity):
+        with self.database.session() as session:
+            run = session.get(AgentSession, identity)
+            if run is None:
+                raise SessionError("SESSION_NOT_FOUND", 404)
+            return load_memory(session, run)
+
+    def behavior(self, identity):
+        result = self.detail(identity)
+        with self.database.session() as session:
+            events = list(
+                session.scalars(
+                    select(Event)
+                    .where(Event.session_id == identity)
+                    .order_by(Event.sequence_number)
+                    .limit(150)
+                )
+            )
+        rows = result.risk_assessments
+        window = result.session_risk["window_actions"] if result.session_risk else 20
+        recent = (
+            [
+                recent_action(row, events).model_dump(mode="json")
+                for row in rows[-window:]
+            ]
+            if result.session_risk
+            else []
+        )
+        return {
+            "session_id": str(identity),
+            "status": result.behavior_status,
+            "session_risk": result.session_risk,
+            "recent_actions": recent,
+            "memory": result.memory_state,
+            "memory_basis": "RECORDED_ORIGINAL_OBSERVATION_REFERENCES",
+            "cross_session_memory": "DISABLED",
+        }
+
     @traced_operation("session.run")
     def run(self, identity: UUID):
         if not self.slots.acquire(blocking=False):
@@ -457,6 +536,7 @@ class SessionManager:
             try:
                 for step in range(1, run.max_steps + 1):
                     self._remaining(deadline)
+                    memory, observations = self.memory(identity)
                     self._record(
                         identity, "PROVIDER_STEP", {"step": step}, steps_used=step
                     )
@@ -472,6 +552,7 @@ class SessionManager:
                             goal=run.goal,
                             target_document_id=config["target_document_id"],
                             observations=observations,
+                            memory_state=memory,
                             workflow=config["workflow"],
                         ),
                     )

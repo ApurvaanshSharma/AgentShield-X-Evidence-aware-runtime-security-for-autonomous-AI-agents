@@ -1,0 +1,8 @@
+{
+  "version": "correlation-v1",
+  "rules": [
+    {"id": "SEQ-001", "enabled": true, "basis": "UNTRUSTED_INPUT_THEN_OUT_OF_SCOPE_SENSITIVE_PROPOSAL"},
+    {"id": "SEQ-002", "enabled": true, "basis": "SENSITIVE_RESULT_HANDLE_THEN_UNPERMITTED_SIMULATED_TRANSFER"},
+    {"id": "SEQ-003", "enabled": true, "basis": "UNTRUSTED_MEMORY_REUSE_THEN_GRANT_ESCALATION_PROPOSAL"}
+  ]
+}
