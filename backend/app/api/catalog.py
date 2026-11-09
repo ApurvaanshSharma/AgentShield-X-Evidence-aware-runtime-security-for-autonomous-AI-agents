@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -23,9 +23,18 @@ Offset = Annotated[int, Query(ge=0, le=100_000)]
 
 
 def read_page(
-    session: Session, model, schema, limit: int, offset: int, *, session_id=None
+    session: Session,
+    model,
+    schema,
+    limit: int,
+    offset: int,
+    *,
+    session_id=None,
+    trace_id=None,
 ):
     criteria = [Event.session_id == session_id] if session_id is not None else []
+    if trace_id is not None:
+        criteria.append(Event.trace_id == trace_id)
     order = (
         (Event.sequence_number, Event.id)
         if model is Event and session_id
@@ -61,10 +70,19 @@ def events(
     limit: Limit = 25,
     offset: Offset = 0,
     session_id: UUID | None = None,
+    trace_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
 ):
+    if trace_id == "0" * 32:
+        raise HTTPException(status_code=422)
     with request.app.state.database.session() as session:
         return read_page(
-            session, Event, EventRead, limit, offset, session_id=session_id
+            session,
+            Event,
+            EventRead,
+            limit,
+            offset,
+            session_id=session_id,
+            trace_id=trace_id,
         )
 
 

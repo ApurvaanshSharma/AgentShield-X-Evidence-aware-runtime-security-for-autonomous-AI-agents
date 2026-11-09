@@ -15,11 +15,11 @@ const created = {
 };
 
 const gatewayRuntime = {
-  phase: 8,
+  phase: 9,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
-    version: "gateway-v3",
+    version: "gateway-v4",
     mandatory: true,
     authorization_implemented: true,
     policy_implemented: true,
@@ -35,6 +35,7 @@ const gatewayRuntime = {
   })),
   lab_services: { internal: { status: "ready" }, simulator: { status: "ready" } },
   authorization_version: "opa-auth-v1",
+  event_schema_version: 2,
   authorized_agents: [
     {
       id: created.id,
@@ -57,7 +58,7 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 8);
+  assert.equal(result.phase, 9);
 });
 
 test("refuses runtime that disables gateway authorization or OPA", async () => {
@@ -223,6 +224,7 @@ test("rejects a non-local origin or an unexpected API path before sending", asyn
 
 test("accepts stored versioned policy evidence without issuing a command", async () => {
   const event = {
+    schema_version: 1,
     event_id: created.id,
     event_type: "GATEWAY_ALLOWED",
     sequence_number: 1,
@@ -259,6 +261,7 @@ test("refuses malformed policy evidence before rendering a stored event", async 
             ...created,
             events: [
               {
+                schema_version: 1,
                 event_id: created.id,
                 event_type: "GATEWAY_ALLOWED",
                 sequence_number: 1,
@@ -271,4 +274,54 @@ test("refuses malformed policy evidence before rendering a stored event", async 
     }),
     /invalid agent response/,
   );
+});
+
+const correlatedEvent = {
+  event_id: created.id,
+  schema_version: 2,
+  evidence_status: "verified_v2",
+  event_type: "TOOL_EXECUTION_STARTED",
+  sequence_number: 1,
+  timestamp: "2026-11-09T09:00:00Z",
+  trace_id: "a".repeat(32),
+  span_id: "b".repeat(16),
+  record_sha256: "c".repeat(64),
+  evidence: {
+    event_id: created.id,
+    trace: { trace_id: "a".repeat(32), span_id: "b".repeat(16) },
+    action: { outcome: "DISPATCH_ATTEMPTED" },
+    redacted_paths: [],
+  },
+};
+
+test("accepts typed correlated evidence without calling a tool", async () => {
+  const result = await agentRequest<{ events: unknown[] }>(
+    "http://localhost:8000",
+    `/api/sessions/${created.id}`,
+    {
+      fetcher: async (_url, options) => {
+        assert.equal(options?.method, "GET");
+        return new Response(
+          JSON.stringify({ ...created, trace_id: "a".repeat(32), events: [correlatedEvent] }),
+        );
+      },
+    },
+  );
+  assert.equal(result.events.length, 1);
+});
+
+test("refuses missing or contradictory event correlation", async () => {
+  for (const event of [
+    { ...correlatedEvent, span_id: "0".repeat(16) },
+    { ...correlatedEvent, trace_id: "d".repeat(32) },
+    { ...correlatedEvent, record_sha256: null },
+    { ...correlatedEvent, schema_version: 3 },
+  ]) {
+    await assert.rejects(
+      agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        fetcher: async () => new Response(JSON.stringify({ ...created, events: [event] })),
+      }),
+      /invalid agent response/,
+    );
+  }
 });

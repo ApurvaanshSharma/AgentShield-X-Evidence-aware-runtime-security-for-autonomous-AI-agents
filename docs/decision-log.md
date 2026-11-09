@@ -177,3 +177,23 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 8. Decision: verify loaded module/da
 ## ADR-032 — Support control decisions without inventing workflows
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 8. Decision: test ALLOW/DENY/APPROVAL_REQUIRED/RESTRICT with hard-denial precedence. Python refuses non-allow controls with truthful reasons; review/approval/reduced-action workflows remain Phase 13. Consequence: PO-01/PO-02 are testable without claiming RC-01/RC-02 implementation. Broader events/traces remain Phase 9; no attack/effectiveness results are fabricated.
+
+## Phase 8 acceptance record
+
+The student explicitly stated “Phase 8 complete” on 9 November 2026. Phase 9 began only after that confirmation. Earlier source/review records remain accepted historical snapshots.
+
+## ADR-033 — Typed current evidence without invented historical traces
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 9. Decision: add strict version-2 event envelopes and nullable trace/evidence fields; preserve every original v1 row and label absent historical traces explicitly. Bind session creation trace, actual event/invocation IDs, UTC/sequence, actors, lifecycle/source/target/policy references and absence reasons. Validate hashes/common fields on read. Consequence: observed audit can be inspected without presenting a retroactive reconstruction or unimplemented risk score.
+
+## ADR-034 — Optional SDK diagnostics never replace required audit
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 9. Decision: use pinned OpenTelemetry SDK spans and a standard metadata-only local SpanExporter behind a nonblocking bounded queue. Export failures/capacity loss are visible and do not erase PostgreSQL decisions. Ignore inbound trace headers/baggage as authority; capture no goals/source bodies/exception text. Consequence: genuine correlated diagnostics without a new collector/network dependency; process-local loss counters and diagnostic absence remain explicit.
+
+## ADR-035 — Record dispatch attempts separately from completed access
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 9. Decision: commit a distinct start-attempt stage before permit/transport, enforce one invocation/stage record, preserve UNKNOWN interruption outcomes and require actual returned results for success. Raise the bounded session-detail capacity to retain the 103-event maximum-budget outcome. Consequence: attempts/denials cannot become fake completed resource access; no automatic side-effect replay.
+
+## ADR-036 — Redact audit copies while preserving operational observations
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 9. Decision: persist bounded exclusive original synthetic observations with byte/hash bindings, redact audit copies, and verify original references before later source use. Keep raw goals/content out of SDK exports. Consequence: redaction does not silently change provider/tool inputs or become an undeclared experimental defense; known private settings are refused in observation storage. Files/result commits remain non-atomic and hashes do not protect against privileged replacement.

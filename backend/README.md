@@ -1,6 +1,6 @@
 # Database-backed development API
 
-Run from the repository root using the project `.venv` and follow [the Phase 8 guide](../docs/phase-8-guide.md). PostgreSQL remains the application authority; unavailable application storage never falls back elsewhere. The separate SQLite file is an explicit read-only synthetic resource for the query tool.
+Run from the repository root using the project `.venv` and follow [the Phase 9 guide](../docs/phase-9-guide.md). PostgreSQL remains the application authority; unavailable application storage never falls back elsewhere. The separate SQLite file is an explicit read-only synthetic resource for the query tool.
 
 - `app/models`: SQLAlchemy schema metadata and five persistent entities.
 - `migrations`: reviewed Alembic changes; API startup never creates tables.
@@ -12,6 +12,8 @@ Run from the repository root using the project `.venv` and follow [the Phase 8 g
 - `app/gateway`: authoritative context/OPA authorization, durable pre-execution audit, one-shot dispatch and request-bound authenticated child scope.
 - `app/authorization`: retained static baseline fact models/helpers and explicit identity bootstrap from current policy data.
 - `app/policy`: bounded versioned assets, direct OPA client and strict decision enforcement facade.
+- `app/events`: typed durable envelopes, audit redaction and hash-bound original operational observations.
+- `app/telemetry`: actual SDK tracing, bounded optional queue/export and safe local diagnostics.
 - `app/core/local_writes.py`: local-Origin checks and bounded JSON commands.
 - `app/lab`: strict classified catalog, exact PostgreSQL binding, explicit synthetic database, seven executor integrations, loopback HTTP client and internal/receiver services.
 - `run_lab.py`: starts one fixed loopback component, `internal` (9001) or `simulator` (9000).
@@ -19,4 +21,4 @@ Run from the repository root using the project `.venv` and follow [the Phase 8 g
 
 Use `--database` only for the designated disposable test target. Its migration round trip does not target `agentshieldx`. Do not downgrade the application database or erase its volume to resolve a failure. The administrator is for migrations; the API uses `agentshieldx_app`.
 
-Complete current code and explanations are retained in [the Phase 8 source walkthrough](../docs/phase-8-source-walkthrough.md). Full tests use `--database --lab-services --opa` after the lab runners are ready. Phase 9 has not begun. Live local-model inference remains unverified; real role-based mock workflows and refusals are validated. This local operator API does not implement remote-user authentication.
+Complete current code and explanations are retained in [the Phase 9 source walkthrough](../docs/phase-9-source-walkthrough.md). Full tests use `--database --lab-services --opa` after the lab runners are ready. Phase 10 has not begun. Live local-model inference remains unverified; real role-based mock workflows and refusals are validated. This local operator API does not implement remote-user authentication.

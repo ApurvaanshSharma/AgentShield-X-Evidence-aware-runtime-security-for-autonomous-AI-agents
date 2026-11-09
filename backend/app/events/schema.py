@@ -1,0 +1,172 @@
+"""Typed observed events, explicit missing-field reasons and integrity checks."""
+
+from datetime import timedelta
+from typing import Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+EVENT_TYPES = {
+    "SESSION_CREATED",
+    "SESSION_STARTED",
+    "SESSION_CANCELLED",
+    "SESSION_COMPLETED",
+    "SESSION_FAILED",
+    "PROVIDER_STEP",
+    "GATEWAY_ALLOWED",
+    "GATEWAY_REJECTED",
+    "TOOL_REQUESTED",
+    "TOOL_EXECUTION_STARTED",
+    "TOOL_SUCCEEDED",
+    "TOOL_FAILED",
+}
+
+
+class StrictEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", regex_engine="python-re")
+
+
+class TraceReference(StrictEvidence):
+    trace_id: str = Field(pattern=r"^(?!0{32}$)[0-9a-f]{32}$")
+    span_id: str = Field(pattern=r"^(?!0{16}$)[0-9a-f]{16}$")
+    parent_span_id: str | None = Field(
+        default=None, pattern=r"^(?!0{16}$)[0-9a-f]{16}$"
+    )
+
+
+class Actor(StrictEvidence):
+    kind: Literal["AGENT", "SYSTEM", "LOCAL_OPERATOR"]
+    id: UUID | None
+    component: Literal["runtime", "provider", "gateway", "tool"]
+
+
+class Action(StrictEvidence):
+    stage: Literal["LIFECYCLE", "PLAN", "DECISION", "REQUEST", "START", "OUTCOME"]
+    invocation_id: UUID | None
+    tool: str | None = Field(default=None, pattern=r"^[a-z_]{1,64}$")
+    outcome: Literal[
+        "NOT_APPLICABLE",
+        "ADMITTED",
+        "REQUESTED",
+        "DISPATCH_ATTEMPTED",
+        "NOT_EXECUTED",
+        "SUCCEEDED",
+        "UNKNOWN",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+        "CREATED",
+        "RUNNING",
+    ]
+
+
+class SourceReference(StrictEvidence):
+    event_id: UUID
+    invocation_id: UUID
+    resource_ids: list[UUID] = Field(max_length=20)
+    basis: Literal["OBSERVED_SUCCESSFUL_SOURCE_HANDLE"] = (
+        "OBSERVED_SUCCESSFUL_SOURCE_HANDLE"
+    )
+
+
+class DecisionReference(StrictEvidence):
+    gateway_decision_id: UUID
+    policy_request_id: UUID
+    policy_version: Literal["opa-auth-v1"]
+    source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    data_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    effect: Literal["ALLOW", "DENY", "APPROVAL_REQUIRED", "RESTRICT"]
+    reason: str = Field(pattern=r"^[A-Z][A-Z0-9_]{1,79}$")
+
+
+class EvidenceV2(StrictEvidence):
+    schema_version: Literal[2] = 2
+    event_id: UUID
+    session_id: UUID
+    agent_id: UUID
+    sequence_number: int = Field(ge=1, le=1000, strict=True)
+    event_type: str
+    timestamp: AwareDatetime
+    capture: Literal["OBSERVED_RUNTIME"] = "OBSERVED_RUNTIME"
+    trace: TraceReference
+    session_trace_binding: Literal["CREATION", "LEGACY_OPERATION_ONLY"]
+    actor: Actor
+    action: Action
+    target_resource_ids: list[UUID] = Field(max_length=20)
+    sources: list[SourceReference] = Field(max_length=6)
+    caused_by_event_ids: list[UUID] = Field(max_length=6)
+    decision: DecisionReference | None
+    risk: None = None
+    absence_reasons: dict[str, str]
+    payload_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    redacted_paths: list[str] = Field(max_length=200)
+
+    @model_validator(mode="after")
+    def coherent_observation(self):
+        if (
+            self.event_type not in EVENT_TYPES
+            or self.timestamp.utcoffset() != timedelta(0)
+        ):
+            raise ValueError("Events require a known type and UTC time.")
+        missing = {"risk"}
+        if self.decision is None:
+            missing.add("decision")
+        if not self.sources:
+            missing.add("sources")
+        if not self.target_resource_ids:
+            missing.add("target")
+        if self.actor.id is None:
+            missing.add("actor")
+        if self.action.invocation_id is None:
+            missing.add("invocation")
+        if set(self.absence_reasons) != missing or any(
+            not value or len(value) > 80 for value in self.absence_reasons.values()
+        ):
+            raise ValueError("Every inapplicable field needs an explicit reason.")
+        if self.actor.kind == "AGENT" and self.actor.id != self.agent_id:
+            raise ValueError("Actor must match the registered agent.")
+        if self.event_type.startswith(("TOOL_", "GATEWAY_")) and (
+            self.action.invocation_id is None or self.action.tool is None
+        ):
+            raise ValueError("Tool lifecycle events require an invocation and tool.")
+        if (
+            self.event_type == "GATEWAY_REJECTED"
+            and self.action.outcome != "NOT_EXECUTED"
+        ):
+            raise ValueError("A rejected proposal cannot claim completed access.")
+        if self.event_type == "TOOL_SUCCEEDED" and self.action.outcome != "SUCCEEDED":
+            raise ValueError("Successful access requires a successful outcome.")
+        stage = (
+            "DECISION"
+            if self.event_type.startswith("GATEWAY_")
+            else "PLAN"
+            if self.event_type == "PROVIDER_STEP"
+            else "REQUEST"
+            if self.event_type == "TOOL_REQUESTED"
+            else "START"
+            if self.event_type == "TOOL_EXECUTION_STARTED"
+            else "OUTCOME"
+            if self.event_type.startswith("TOOL_")
+            else "LIFECYCLE"
+        )
+        if self.action.stage != stage:
+            raise ValueError("Event type and lifecycle stage differ.")
+        if self.event_type in {
+            "GATEWAY_ALLOWED",
+            "TOOL_REQUESTED",
+            "TOOL_EXECUTION_STARTED",
+            "TOOL_SUCCEEDED",
+            "TOOL_FAILED",
+        } and (self.decision is None or self.decision.effect != "ALLOW"):
+            raise ValueError(
+                "An admitted lifecycle needs its recorded ALLOW reference."
+            )
+        if self.actor.kind != "AGENT" and self.actor.id is not None:
+            raise ValueError("Local/system actors have no authenticated person UUID.")
+        if self.event_id in self.caused_by_event_ids or len(
+            set(self.caused_by_event_ids)
+        ) != len(self.caused_by_event_ids):
+            raise ValueError("Causal references must be distinct prior events.")
+        if any(source.event_id == self.event_id for source in self.sources):
+            raise ValueError("A result cannot be its own source.")
+        return self

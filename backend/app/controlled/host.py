@@ -29,6 +29,17 @@ class WorkerHost:
         return self._invoke(request, key=key)
 
     def _invoke(self, request, *, key=None) -> dict:
+        from app.telemetry.runtime import diagnostic_span
+
+        with diagnostic_span(
+            "agent.plan" if request.operation == "provider" else "tool.transport",
+            session_id=str(request.session_id),
+            call_id=str(request.call_id),
+            tool=request.intent.tool if request.intent else "provider",
+        ):
+            return self._invoke_process(request, key=key)
+
+    def _invoke_process(self, request, *, key=None) -> dict:
         environment = {
             name: value
             for name, value in os.environ.items()

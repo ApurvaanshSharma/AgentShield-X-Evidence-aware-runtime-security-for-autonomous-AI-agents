@@ -390,6 +390,29 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                   {session.events.filter((event) => event.event_type === "GATEWAY_REJECTED").length}
                 </p>
               )}
+              <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">
+                {session.trace_id ? `Trace: ${session.trace_id}` : "Legacy run: trace unavailable"}
+              </p>
+              {session.trace_id && (
+                <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary">
+                  <a
+                    href={`${apiOrigin}/api/events?session_id=${session.id}&trace_id=${session.trace_id}&limit=100`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:underline"
+                  >
+                    View correlated audit events
+                  </a>
+                  <a
+                    href={`${apiOrigin}/api/telemetry/traces/${session.trace_id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:underline"
+                  >
+                    View diagnostic spans
+                  </a>
+                </div>
+              )}
               <ol
                 className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"
                 aria-label="Stored session events"
@@ -410,6 +433,14 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                           {event.payload.policy_decision.effect} ·{" "}
                           {event.payload.policy_decision.policy_version} ·{" "}
                           {event.payload.policy_decision.reason}
+                        </span>
+                      )}
+                      {event.schema_version === 2 && event.evidence && (
+                        <span className="mt-1 block break-all font-mono text-[10px] text-muted-foreground">
+                          Event {event.event_id.slice(0, 8)} · {event.evidence.action.outcome}
+                          {event.evidence.redacted_paths.length > 0
+                            ? " · sensitive text redacted"
+                            : ""}
                         </span>
                       )}
                     </span>

@@ -80,7 +80,16 @@ def evaluate(
         "arguments": intent.arguments if intent else {},
         "source_keys": sorted(source_keys),
     }
-    decision = PolicyClient(url).decide(assets, facts, budget=budget)
+    from app.telemetry.runtime import diagnostic_span
+
+    with diagnostic_span(
+        "policy.evaluate",
+        session_id=str(session_id),
+        policy_version=assets.data["version"],
+    ) as span:
+        decision = PolicyClient(url).decide(assets, facts, budget=budget)
+        if span is not None:
+            span.set_attribute("policy_request_id", decision["request_id"])
     if decision["effect"] == "DENY":
         error = AuthorizationDenied(decision["reason"], decision["context"])
         error.policy_decision = decision

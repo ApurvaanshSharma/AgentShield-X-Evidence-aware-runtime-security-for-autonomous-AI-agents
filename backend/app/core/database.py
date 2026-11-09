@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import Settings
 from app.models import Agent, AgentSession, Event, Resource, Tool
 
-SCHEMA_REVISION = "0002_controlled_agent"
+SCHEMA_REVISION = "0003_correlated_events"
 logger = logging.getLogger(__name__)
 
 

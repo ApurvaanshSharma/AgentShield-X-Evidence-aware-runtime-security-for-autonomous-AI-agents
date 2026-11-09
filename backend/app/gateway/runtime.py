@@ -17,14 +17,15 @@ from app.controlled.contracts import (
 )
 from app.controlled.host import WorkerHost
 from app.controlled.registry import resolve_sources, validate_intent
+from app.events.observations import restore_observation, store_observation
 from app.gateway.dispatch import DispatchIssuer, request_hash
 from app.lab.bindings import bind_call, definitions, verify_rows
 from app.lab.network import validate_address
 from app.models import Agent, Event, Tool
 from app.policy.authority import AuthorizationDenied, authorize, load_registry
 
-GATEWAY_VERSION = "gateway-v3"
-EXECUTOR_VERSION = "phase8-v1"
+GATEWAY_VERSION = "gateway-v4"
+EXECUTOR_VERSION = "phase9-v1"
 
 
 class SecurityGateway:
@@ -76,12 +77,7 @@ class SecurityGateway:
                 )
                 .order_by(Event.sequence_number)
             ).all()
-            observations = [
-                Observation.model_validate(
-                    {key: event.payload[key] for key in ("call_id", "tool", "result")}
-                )
-                for event in events
-            ]
+            observations = [restore_observation(event) for event in events]
             sources = (
                 resolve_sources(arguments, observations)
                 if isinstance(arguments, (ReportArgs, TransferArgs))
@@ -176,7 +172,18 @@ class SecurityGateway:
         return request, binding, audit, expires_at
 
     def execute(self, identity, proposal, deadline):
+        from app.telemetry.runtime import diagnostic_span
+
         call_id = uuid4()
+        with diagnostic_span(
+            "tool.request",
+            session_id=str(identity),
+            call_id=str(call_id),
+            tool=proposal.tool,
+        ):
+            return self._execute(identity, proposal, deadline, call_id)
+
+    def _execute(self, identity, proposal, deadline, call_id):
         try:
             request, binding, audit, expires_at = self._prepare(
                 identity, call_id, proposal, deadline
@@ -189,6 +196,7 @@ class SecurityGateway:
                     "gateway_version": GATEWAY_VERSION,
                     "call_id": str(call_id),
                     "tool": proposal.tool,
+                    "decision_id": str(uuid4()),
                     "reason": error.code,
                     "outcome": "NOT_EXECUTED",
                     **(
@@ -206,6 +214,11 @@ class SecurityGateway:
             raise
         handle = None
         try:
+            self.manager._record(
+                identity,
+                "TOOL_EXECUTION_STARTED",
+                {**audit, "resource_binding": binding, "outcome": "DISPATCH_ATTEMPTED"},
+            )
             handle = self._issuer.issue(request, expires_at)
             value = self.host.invoke_admitted(handle)
         except ExecutionError as error:
@@ -216,7 +229,7 @@ class SecurityGateway:
                     **audit,
                     "reason": error.code,
                     "outcome": "NOT_EXECUTED"
-                    if error.code.startswith("GATEWAY_")
+                    if handle is None or error.code.startswith("GATEWAY_")
                     else "UNKNOWN",
                 },
             )
@@ -226,12 +239,18 @@ class SecurityGateway:
                 self._issuer.revoke(handle)
         value.update(binding)
         observation = Observation(call_id=call_id, tool=proposal.tool, result=value)
+        reference = store_observation(
+            identity,
+            observation,
+            private=self.manager.redactor.private,
+        )
         self.manager._record(
             identity,
             "TOOL_SUCCEEDED",
             {
                 **observation.model_dump(mode="json"),
                 **audit,
+                "observation_ref": reference,
             },
         )
         return observation

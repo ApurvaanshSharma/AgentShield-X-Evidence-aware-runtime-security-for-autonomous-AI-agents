@@ -118,7 +118,7 @@ def test_database_rejects_invalid_event_envelopes(session, change):
     elif change == "nonpositive_sequence":
         values["sequence_number"] = 0
     elif change == "invalid_schema":
-        values["schema_version"] = 2
+        values["schema_version"] = 3
     else:
         values["payload"] = []
     with pytest.raises(IntegrityError), session.begin_nested():

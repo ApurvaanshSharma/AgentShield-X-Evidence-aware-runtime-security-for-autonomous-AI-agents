@@ -12,6 +12,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     MetaData,
     SmallInteger,
@@ -158,6 +159,13 @@ class AgentSession(CreatedAt, Base):
         CheckConstraint(
             "jsonb_typeof(execution_config) = 'object'", name="execution_config"
         ),
+        CheckConstraint(
+            "COALESCE(((trace_id IS NULL AND root_span_id IS NULL) OR "
+            "(trace_id ~ '^[0-9a-f]{32}$' AND trace_id <> repeat('0',32) AND "
+            "root_span_id ~ '^[0-9a-f]{16}$' AND "
+            "root_span_id <> repeat('0',16))),false)",
+            name="trace_context",
+        ),
     )
     agent_id: Mapped[UUID] = mapped_column(
         ForeignKey("agents.id", ondelete="RESTRICT"), nullable=False, index=True
@@ -186,10 +194,12 @@ class AgentSession(CreatedAt, Base):
     stop_reason: Mapped[str | None] = mapped_column(String(64))
     final_output: Mapped[str | None] = mapped_column(Text)
     artifact_id: Mapped[UUID | None] = mapped_column(Uuid)
+    trace_id: Mapped[str | None] = mapped_column(String(32))
+    root_span_id: Mapped[str | None] = mapped_column(String(16))
 
 
 class Event(Base):
-    """Version-1 storage envelope; security/telemetry enrichment begins in Phase 9."""
+    """Legacy v1 and correlated typed v2 evidence, never diagnostic-only audit."""
 
     __tablename__ = "events"
     __table_args__ = (
@@ -203,9 +213,39 @@ class Event(Base):
             "session_id", "sequence_number", name="uq_events_session_sequence"
         ),
         CheckConstraint("sequence_number > 0", name="positive_sequence"),
-        CheckConstraint("schema_version = 1", name="schema_version"),
+        CheckConstraint("schema_version IN (1,2)", name="schema_version"),
         CheckConstraint("length(trim(event_type)) > 0", name="nonblank_type"),
         CheckConstraint("jsonb_typeof(payload) = 'object'", name="object_payload"),
+        CheckConstraint(
+            "COALESCE(((schema_version = 1 AND evidence IS NULL AND "
+            "trace_id IS NULL AND "
+            "span_id IS NULL AND invocation_id IS NULL AND action_stage IS NULL AND "
+            "record_sha256 IS NULL) OR (schema_version = 2 AND "
+            "evidence IS NOT NULL AND jsonb_typeof(evidence) = 'object' AND "
+            "trace_id IS NOT NULL AND trace_id ~ '^[0-9a-f]{32}$' AND "
+            "trace_id <> repeat('0',32) AND span_id IS NOT NULL AND "
+            "span_id ~ '^[0-9a-f]{16}$' AND span_id <> repeat('0',16) AND "
+            "action_stage IS NOT NULL AND action_stage IN "
+            "('LIFECYCLE','PLAN','DECISION','REQUEST','START','OUTCOME') AND "
+            "record_sha256 IS NOT NULL AND record_sha256 ~ '^[0-9a-f]{64}$' AND "
+            "evidence->>'event_id' IS NOT NULL AND "
+            "evidence->>'event_id' = id::text AND "
+            "evidence->>'session_id' = session_id::text AND "
+            "evidence->>'agent_id' = agent_id::text AND "
+            "evidence->>'event_type' = event_type AND "
+            "evidence->'trace'->>'trace_id' = trace_id AND "
+            "evidence->'trace'->>'span_id' = span_id)),false)",
+            name="versioned_evidence",
+        ),
+        Index("ix_events_trace_id", "trace_id"),
+        Index(
+            "uq_events_invocation_stage",
+            "session_id",
+            "invocation_id",
+            "action_stage",
+            unique=True,
+            postgresql_where=text("schema_version = 2 AND invocation_id IS NOT NULL"),
+        ),
     )
     session_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     agent_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
@@ -226,3 +266,9 @@ class Event(Base):
     payload: Mapped[dict[str, Any]] = mapped_column(
         JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
     )
+    trace_id: Mapped[str | None] = mapped_column(String(32))
+    span_id: Mapped[str | None] = mapped_column(String(16))
+    invocation_id: Mapped[UUID | None] = mapped_column(Uuid)
+    action_stage: Mapped[str | None] = mapped_column(String(16))
+    evidence: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    record_sha256: Mapped[str | None] = mapped_column(String(64))

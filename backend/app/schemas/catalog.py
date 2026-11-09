@@ -3,8 +3,10 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
+from app.authorization.static import digest
+from app.events.schema import EvidenceV2
 from app.models import (
     AgentStatus,
     ResourceStatus,
@@ -49,6 +51,8 @@ class SessionRead(StoredRecord):
     goal: str
     status: SessionStatus
     is_fixture: bool
+    trace_id: str | None = None
+    root_span_id: str | None = None
 
 
 class EventRead(BaseModel):
@@ -63,6 +67,58 @@ class EventRead(BaseModel):
     tool_id: UUID | None
     resource_id: UUID | None
     payload: dict[str, JsonValue]
+    trace_id: str | None = None
+    span_id: str | None = None
+    invocation_id: UUID | None = None
+    action_stage: str | None = None
+    evidence: EvidenceV2 | None = None
+    record_sha256: str | None = None
+    evidence_status: str = "legacy_untraced"
+
+    @model_validator(mode="after")
+    def verify_integrity(self):
+        if self.schema_version == 1:
+            if any(
+                value is not None
+                for value in (
+                    self.evidence,
+                    self.trace_id,
+                    self.span_id,
+                    self.invocation_id,
+                    self.action_stage,
+                    self.record_sha256,
+                )
+            ):
+                raise ValueError(
+                    "Legacy evidence cannot acquire invented trace metadata."
+                )
+            return self
+        if self.schema_version != 2 or self.evidence is None:
+            raise ValueError("Unsupported event evidence version.")
+        value = self.evidence
+        common = (
+            value.event_id == self.event_id
+            and value.session_id == self.session_id
+            and value.agent_id == self.agent_id
+            and value.event_type == self.event_type
+            and value.sequence_number == self.sequence_number
+            and value.timestamp == self.timestamp
+            and value.trace.trace_id == self.trace_id
+            and value.trace.span_id == self.span_id
+            and value.action.invocation_id == self.invocation_id
+            and value.action.stage == self.action_stage
+        )
+        if (
+            not common
+            or value.payload_sha256 != digest(self.payload)
+            or self.record_sha256
+            != digest(
+                {"evidence": value.model_dump(mode="json"), "payload": self.payload}
+            )
+        ):
+            raise ValueError("Stored event integrity mismatch.")
+        self.evidence_status = "verified_v2"
+        return self
 
 
 class Page[T](BaseModel):

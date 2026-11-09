@@ -79,8 +79,15 @@ const milestones = [
     phase: "08",
     name: "OPA policy engine",
     description: "Versioned Rego decisions before every tool action.",
-    state: "Current",
+    state: "Accepted",
     icon: ShieldCheck,
+  },
+  {
+    phase: "09",
+    name: "Events and telemetry",
+    description: "Durable events linked to diagnostic traces.",
+    state: "Current",
+    icon: Activity,
   },
 ];
 
@@ -210,7 +217,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 08 / OPA POLICY ENGINE
+              PHASE 09 / EVENTS AND TELEMETRY
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -456,8 +463,8 @@ export function FoundationOverview() {
             <p className="text-xs leading-5 text-muted-foreground">
               <span className="font-medium text-foreground">An honest foundation.</span> This
               workspace reports actual mock-agent runs, role/task policy checks and stored gateway
-              decisions. Versioned OPA decisions now gate tools. Incidents and research metrics
-              follow their phases.
+              decisions. Typed audit events and OpenTelemetry spans now share correlation IDs.
+              Incidents and research metrics follow their phases.
             </p>
           </div>
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[10px] text-muted-foreground">

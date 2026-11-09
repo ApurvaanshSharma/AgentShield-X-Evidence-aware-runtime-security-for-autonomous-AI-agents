@@ -14,6 +14,7 @@ from app.api.catalog import router as catalog_router
 from app.api.execution import router as execution_router
 from app.api.health import router
 from app.api.lab import router as lab_router
+from app.api.telemetry import router as telemetry_router
 from app.authorization.static import AuthorizationDenied
 from app.controlled.contracts import ExecutionError
 from app.controlled.sessions import SessionError, SessionManager
@@ -35,14 +36,15 @@ def create_app(
         try:
             yield
         finally:
+            _application.state.sessions.telemetry.shutdown()
             storage.dispose()
 
     application = FastAPI(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 8 OPA authorization. Versioned Rego evaluates server-owned "
-            "role, tool, resource and task facts before every tool dispatch."
+            "Phase 9 typed durable events and correlated OpenTelemetry spans. "
+            "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
     )
@@ -61,6 +63,7 @@ def create_app(
     application.include_router(catalog_router)
     application.include_router(execution_router)
     application.include_router(lab_router)
+    application.include_router(telemetry_router)
 
     @application.exception_handler(ExecutionError)
     async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
@@ -69,7 +72,7 @@ def create_app(
                 403
                 if isinstance(error, AuthorizationDenied)
                 else 503
-                if error.code.startswith("POLICY_")
+                if error.code.startswith(("POLICY_", "AUDIT_", "OBSERVATION_"))
                 and error.code
                 not in {"POLICY_APPROVAL_REQUIRED", "POLICY_RESTRICTION_REQUIRED"}
                 else 409
@@ -143,7 +146,7 @@ def create_app(
 
     @application.exception_handler(Exception)
     async def unexpected_error(_request: Request, _error: Exception) -> JSONResponse:
-        logger.exception("An unexpected API error occurred")
+        logger.error("An unexpected API error occurred: %s", type(_error).__name__)
         return JSONResponse(
             status_code=500,
             content={

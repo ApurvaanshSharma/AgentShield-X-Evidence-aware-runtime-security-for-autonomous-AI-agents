@@ -52,6 +52,7 @@ def test_every_actual_tool_has_committed_gateway_and_request_records(manager):
         assert [e.event_type for e in same_call] == [
             "GATEWAY_ALLOWED",
             "TOOL_REQUESTED",
+            "TOOL_EXECUTION_STARTED",
             "TOOL_SUCCEEDED",
         ]
         assert len({e.payload["decision_id"] for e in same_call}) == 1
@@ -84,6 +85,7 @@ def test_an_independent_connection_sees_audit_before_actual_dispatch(engine):
                 assert [event.event_type for event in chain] == [
                     "GATEWAY_ALLOWED",
                     "TOOL_REQUESTED",
+                    "TOOL_EXECUTION_STARTED",
                 ]
                 seen.append(handle.request.call_id)
             return real.invoke_admitted(handle)
@@ -247,5 +249,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 8 and runtime["gateway"]["mandatory"] is True
+        assert runtime["phase"] == 9 and runtime["gateway"]["mandatory"] is True
         assert runtime["gateway"]["authorization_implemented"] is True

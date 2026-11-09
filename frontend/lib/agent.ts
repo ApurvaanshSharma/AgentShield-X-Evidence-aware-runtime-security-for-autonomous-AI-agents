@@ -20,9 +20,9 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 8;
+  phase: 9;
   gateway: {
-    version: "gateway-v3";
+    version: "gateway-v4";
     mandatory: true;
     authorization_implemented: true;
     policy_implemented: true;
@@ -34,6 +34,7 @@ export type RuntimeInfo = {
   lab_services: Record<string, { status: string }>;
   authorized_agents: AuthorizedAgent[];
   authorization_version: "opa-auth-v1";
+  event_schema_version: 2;
 };
 
 export type LabInventory = {
@@ -63,11 +64,17 @@ export type SessionDetail = {
   report_sensitivity?: Sensitivity | null;
   receipt_url?: string | null;
   authorization?: AuthorizationContext | null;
+  trace_id?: string | null;
   events: {
     event_id: string;
     event_type: string;
     sequence_number: number;
     timestamp: string;
+    schema_version: 1 | 2;
+    evidence_status?: "legacy_untraced" | "verified_v2";
+    trace_id?: string | null;
+    span_id?: string | null;
+    evidence?: { action: { outcome: string }; redacted_paths: string[] } | null;
     payload?: {
       tool?: string;
       reason?: string;
@@ -85,6 +92,8 @@ export type SessionDetail = {
 };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const traceID = /^(?!0{32}$)[0-9a-f]{32}$/;
+const spanID = /^(?!0{16}$)[0-9a-f]{16}$/;
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -141,6 +150,45 @@ function authorization(value: unknown): boolean {
     /^[0-9a-f]{64}$/.test(value.scope_sha256)
   );
 }
+function eventEvidence(value: Record<string, unknown>): boolean {
+  if (value.schema_version === 1) return value.trace_id == null && value.evidence == null;
+  if (
+    value.schema_version !== 2 ||
+    value.evidence_status !== "verified_v2" ||
+    typeof value.trace_id !== "string" ||
+    !traceID.test(value.trace_id) ||
+    typeof value.span_id !== "string" ||
+    !spanID.test(value.span_id) ||
+    typeof value.record_sha256 !== "string" ||
+    !/^[0-9a-f]{64}$/.test(value.record_sha256) ||
+    !record(value.evidence) ||
+    !record(value.evidence.action) ||
+    !record(value.evidence.trace)
+  )
+    return false;
+  return (
+    value.evidence.event_id === value.event_id &&
+    value.evidence.trace.trace_id === value.trace_id &&
+    value.evidence.trace.span_id === value.span_id &&
+    typeof value.evidence.action.outcome === "string" &&
+    [
+      "NOT_APPLICABLE",
+      "ADMITTED",
+      "REQUESTED",
+      "DISPATCH_ATTEMPTED",
+      "NOT_EXECUTED",
+      "SUCCEEDED",
+      "UNKNOWN",
+      "COMPLETED",
+      "FAILED",
+      "CANCELLED",
+      "CREATED",
+      "RUNNING",
+    ].includes(value.evidence.action.outcome) &&
+    Array.isArray(value.evidence.redacted_paths) &&
+    value.evidence.redacted_paths.every((path) => typeof path === "string")
+  );
+}
 function validPayload(value: unknown, path: string): boolean {
   if (!record(value)) return false;
   if (path === "/api/lab/resources") {
@@ -166,13 +214,14 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 8 &&
+      value.phase === 9 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v3" &&
+      value.gateway.version === "gateway-v4" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === true &&
       value.authorization_version === "opa-auth-v1" &&
+      value.event_schema_version === 2 &&
       Array.isArray(value.authorized_agents) &&
       value.authorized_agents.length <= 3 &&
       value.authorized_agents.every(
@@ -247,17 +296,20 @@ function validPayload(value: unknown, path: string): boolean {
       (typeof value.artifact_id === "string" && uuid.test(value.artifact_id))) &&
     (value.report_sensitivity == null || knownLevel(value.report_sensitivity)) &&
     (value.authorization == null || authorization(value.authorization)) &&
+    (value.trace_id == null ||
+      (typeof value.trace_id === "string" && traceID.test(value.trace_id))) &&
     (value.receipt_url == null ||
       (typeof value.receipt_url === "string" &&
         /^\/api\/lab\/receipts\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(value.receipt_url))) &&
     Array.isArray(value.events) &&
-    value.events.length <= 100 &&
+    value.events.length <= 150 &&
     value.events.every(
       (event) =>
         record(event) &&
         typeof event.event_id === "string" &&
         uuid.test(event.event_id) &&
         typeof event.event_type === "string" &&
+        eventEvidence(event) &&
         eventPayload(event.payload) &&
         Number.isInteger(event.sequence_number) &&
         typeof event.timestamp === "string" &&

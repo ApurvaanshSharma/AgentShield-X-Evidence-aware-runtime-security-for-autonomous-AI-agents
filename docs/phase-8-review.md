@@ -1,6 +1,6 @@
 # Phase 8 review and validation record
 
-Prepared 9 November 2026. Engineering validation **PASSED**. Student acceptance **PENDING**. Phase 7 was explicitly accepted before this phase began; Phase 9 has not started.
+Prepared 9 November 2026. Engineering validation **PASSED**. Student acceptance **ACCEPTED** on 9 November 2026: “Phase 8 complete.” The implementation/evidence below is historical; the [Phase 9 guide](phase-9-guide.md) documents current event/telemetry behavior.
 
 ## Delivered scope
 
@@ -49,4 +49,4 @@ Final documentation checks validated 53 Markdown files, 939 local links, 389 hea
 - [ ] Review actual outage evidence: 503, zero steps/tool requests while offline, explicit completion after recovery.
 - [ ] Read [complete source](phase-8-source-walkthrough.md), teaching guide and trust limits; explicitly accept Phase 8 before Phase 9.
 
-Six development services remain running: frontend, API, project PostgreSQL, project OPA, internal lab and local receiver. **Phase 8 awaits student acceptance. Phase 9 is not started.**
+Six development services remain running: frontend, API, project PostgreSQL, project OPA, internal lab and local receiver. Historical gate outcome: **Phase 8 accepted on 9 November 2026.** Phase 9 began after that confirmation.

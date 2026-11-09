@@ -78,6 +78,9 @@ def engine():
             config.attributes["connection"] = connection
             command.upgrade(config, "head")
             command.check(config)
+            # Exact test DB/role/table guards above authorize disposable test reset.
+            connection.execute(text("DELETE FROM events WHERE schema_version = 2"))
+            connection.commit()
             command.downgrade(config, "base")
             assert set(inspect(connection).get_table_names()) == {"alembic_version"}
             connection.rollback()
@@ -94,3 +97,27 @@ def session(engine):
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session
         connection.rollback()
+
+
+@pytest.fixture(autouse=True)
+def isolated_span_export(monkeypatch, tmp_path):
+    """Test exporters never write the running API's diagnostic files or leak threads."""
+    from app.telemetry.runtime import LocalExporter, Telemetry
+
+    instances = []
+    original = Telemetry.__init__
+
+    def initialize(self, settings, *, exporter=None):
+        original(
+            self,
+            settings,
+            exporter=exporter
+            if exporter is not None
+            else LocalExporter(tmp_path / "telemetry"),
+        )
+        instances.append(self)
+
+    monkeypatch.setattr(Telemetry, "__init__", initialize)
+    yield
+    for instance in instances:
+        instance.shutdown()

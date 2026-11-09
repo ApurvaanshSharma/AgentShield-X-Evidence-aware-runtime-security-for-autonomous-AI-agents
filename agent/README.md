@@ -9,3 +9,5 @@ Phase 5 extended that same loop with document report, enterprise review and publ
 Phase 7 now enforces static role/tool/resource/task grants inside that gateway and registers the public-only mock identity. Roles come from the reviewed server registry, never provider claims or free-text goals. Search reads only the selected granted document. Use [the current authorization guide](../docs/phase-7-guide.md); the earlier paragraph describes the accepted gateway phase. OPA remains Phase 8.
 
 Phase 8 now moves those permission decisions into versioned Rego/data through `backend/app/policy`; the same loop and signed gateway dispatch remain. The [OPA guide](../docs/phase-8-guide.md) is current. Static business functions are retained only as the accepted baseline, with no execution fallback.
+
+Phase 9 retains the same provider loop and adds typed durable events plus SDK trace correlation. Original observations are stored separately from redacted audit copies and verified before later source use. Parent-side spans measure actual worker round trips; child internals are not separately instrumented. Read [the current event guide](../docs/phase-9-guide.md).

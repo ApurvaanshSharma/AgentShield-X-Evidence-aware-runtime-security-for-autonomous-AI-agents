@@ -7,7 +7,7 @@ from threading import BoundedSemaphore
 from uuid import UUID, uuid4
 
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
 from app.controlled.bootstrap import document_resource_id
@@ -26,6 +26,8 @@ from app.controlled.registry import (
 from app.controlled.storage import DOCUMENTS, read_report
 from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
+from app.events.redaction import Redactor
+from app.events.writer import append_event
 from app.gateway.runtime import EXECUTOR_VERSION, GATEWAY_VERSION, SecurityGateway
 from app.lab.bindings import definitions, document_identity, verify_rows
 from app.lab.catalog import catalog_hash, document_choices, load_catalog
@@ -41,6 +43,11 @@ from app.policy.authority import (
 from app.schemas.catalog import EventRead
 from app.schemas.execution import CreateSession, SessionDetail
 from app.seed import fixture_id
+from app.telemetry.runtime import (
+    Telemetry,
+    current_trace,
+    traced_operation,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +97,8 @@ class SessionManager:
         self.host = host if host is not None else WorkerHost()
         self.gateway = SecurityGateway(self)
         self.slots = BoundedSemaphore(2)
+        self.telemetry = Telemetry(settings)
+        self.redactor = Redactor(settings)
 
     @staticmethod
     def _lock(session, identity):
@@ -107,26 +116,17 @@ class SessionManager:
             raise SessionError("SESSION_NOT_FOUND", 404)
         return run
 
-    @staticmethod
-    def _append(session, run, event_type, payload, *, tool_id=None, resource_id=None):
-        sequence = (
-            session.scalar(
-                select(func.max(Event.sequence_number)).where(
-                    Event.session_id == run.id
-                )
-            )
-            or 0
-        )
-        session.add(
-            Event(
-                session_id=run.id,
-                agent_id=run.agent_id,
-                sequence_number=sequence + 1,
-                event_type=event_type,
-                payload=payload,
-                tool_id=tool_id,
-                resource_id=resource_id,
-            )
+    def _append(
+        self, session, run, event_type, payload, *, tool_id=None, resource_id=None
+    ):
+        return append_event(
+            session,
+            run,
+            event_type,
+            payload,
+            self.redactor,
+            tool_id=tool_id,
+            resource_id=resource_id,
         )
 
     def runtime(self):
@@ -190,7 +190,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 8,
+                "phase": 9,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -206,6 +206,8 @@ class SessionManager:
                 "runtime_security_implemented": True,
                 "authorized_agents": authorized_agents,
                 "authorization_version": "opa-auth-v1",
+                "event_schema_version": 2,
+                "telemetry": self.telemetry.health(),
                 "gateway": {
                     "version": GATEWAY_VERSION,
                     "mandatory": True,
@@ -214,6 +216,7 @@ class SessionManager:
                 },
             }
 
+    @traced_operation("session.create")
     def create(self, command: CreateSession):
         self.database.check_ready()
         target_id = command.target_document_id or next(
@@ -238,6 +241,8 @@ class SessionManager:
             run = AgentSession(
                 id=uuid4(),
                 agent_id=agent.id,
+                trace_id=current_trace()["trace_id"],
+                root_span_id=current_trace()["span_id"],
                 goal=command.goal,
                 max_steps=command.max_steps,
                 timeout_seconds=command.timeout_seconds,
@@ -290,7 +295,7 @@ class SessionManager:
                 select(Event)
                 .where(Event.session_id == identity)
                 .order_by(Event.sequence_number)
-                .limit(100)
+                .limit(150)
             ).all()
             result.events = [EventRead.model_validate(event) for event in events]
             if run.artifact_id is not None:
@@ -305,6 +310,7 @@ class SessionManager:
                     result.receipt_url = f"/api/lab/receipts/{identity}/{receipt_id}"
             return result
 
+    @traced_operation("session.cancel")
     def cancel(self, identity: UUID):
         with self.database.session() as session, session.begin():
             run = self._lock(session, identity)
@@ -317,6 +323,7 @@ class SessionManager:
             )
         return self.detail(identity)
 
+    @traced_operation("session.recover")
     def recover(self, identity: UUID):
         with self.database.session() as session, session.begin():
             run = self._lock(session, identity)
@@ -340,6 +347,7 @@ class SessionManager:
             )
         return self.detail(identity)
 
+    @traced_operation("session.start")
     def _start(self, identity):
         with self.database.session() as session, session.begin():
             run = self._lock(session, identity)
@@ -395,6 +403,7 @@ class SessionManager:
             raise ExecutionError("DEADLINE_EXCEEDED")
         return min(remaining, 60)
 
+    @traced_operation("session.run")
     def run(self, identity: UUID):
         if not self.slots.acquire(blocking=False):
             raise SessionError("RUN_CAPACITY_REACHED")
