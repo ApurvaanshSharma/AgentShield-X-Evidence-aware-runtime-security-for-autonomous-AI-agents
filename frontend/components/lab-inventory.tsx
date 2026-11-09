@@ -65,7 +65,7 @@ export function LabInventoryView({ apiOrigin }: { apiOrigin: string }) {
       </div>
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
         All files and records are fictional. Sensitivity comes from the server catalog. These labels
-        describe data; static role and task grants control access through the gateway.
+        describe data; OPA role and task policies control access through the gateway.
       </p>
       {error && (
         <p role="alert" className="mt-4 text-xs text-amber-300">

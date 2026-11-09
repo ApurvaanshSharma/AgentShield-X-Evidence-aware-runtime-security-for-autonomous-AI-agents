@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–6 accepted by the student. Phase 7 static authorization is implemented and validated; student acceptance pending. OPA policy begins in Phase 8.**
+**Current status: Phases 0–7 accepted by the student. Phase 8 OPA policy engine is implemented and validated; student acceptance pending. Phase 9 has not started.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
@@ -22,7 +22,8 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 10. The accepted [Phase 4 guide](docs/phase-4-guide.md), [source snapshot](docs/phase-4-source-walkthrough.md), and [validation record](docs/phase-4-review.md) explain the original controlled agent.
 11. The accepted [Phase 5 resource guide](docs/phase-5-guide.md), [source snapshot](docs/phase-5-source-walkthrough.md), and [review record](docs/phase-5-review.md) explain the classified synthetic environment.
 12. The accepted [Phase 6 gateway guide](docs/phase-6-guide.md), [source snapshot](docs/phase-6-source-walkthrough.md), and [validation record](docs/phase-6-review.md) explain mandatory mediation.
-13. Use the [Phase 7 authorization guide](docs/phase-7-guide.md), [complete current source](docs/phase-7-source-walkthrough.md), and [validation checklist](docs/phase-7-review.md) for server-owned roles/grants and current workflows.
+13. The accepted [Phase 7 guide](docs/phase-7-guide.md), [source snapshot](docs/phase-7-source-walkthrough.md), and [review](docs/phase-7-review.md) explain the static authorization baseline.
+14. Use the [Phase 8 OPA guide](docs/phase-8-guide.md), [complete current source](docs/phase-8-source-walkthrough.md), and [validation checklist](docs/phase-8-review.md) for versioned Rego decisions, strict fail-closed enforcement and current setup.
 
 ## Problem
 
@@ -34,9 +35,9 @@ The [architecture document](docs/architecture-principles.md) defines a constrain
 
 The **implemented foundation** consists of a local FastAPI API, typed configuration/health, safe errors, local browser boundaries, API documentation, and a responsive Next.js workspace. PostgreSQL persists agents, sessions, events, tools, resource registration and report classification. The constrained offline loop uses seven real tools over 15 classified enterprise catalog entries across six groups, a separate read-only synthetic SQLite resource, and real internal/receiver loopback services. The browser selects normal workflows, reads actual inventory/status, and inspects stored events, reports and delivery receipts. Dependencies and the PostgreSQL image are pinned.
 
-Every proposed tool action passes through the mandatory gateway and static authorization. Server-owned principal/role bindings, exact tool/operation/resource grants and fixed task scopes must agree before admission. Search reads only the selected granted document; report/transfer sources remain session-bound. The gateway commits admission plus tool request before one-shot authenticated dispatch. Direct host/worker/registry/executor entry points refuse unadmitted calls. The browser offers registered identities and eligible workflows/sources and renders actual roles/decisions. This is agent authorization within a trusted local operator interface, not remote user authentication or an OS sandbox.
+Every proposed tool action passes through the mandatory gateway and real OPA policy evaluation. Versioned Rego/data enforce server-owned principal/role bindings, exact tool/operation/resource grants and fixed task scopes before admission. Only explicit validated ALLOW executes; missing, malformed, stale, unknown or unavailable policy results stop the action. Loaded policy/data hashes and request/input references are recorded with each admitted action. Search reads only the selected granted document; report/transfer sources remain session-bound. The gateway commits admission plus tool request before one-shot authenticated dispatch. Direct host/worker/registry/executor entry points refuse unadmitted calls. The browser offers registered identities and eligible workflows/sources and renders actual roles/decisions. This is agent authorization within a trusted local operator interface, not remote user authentication or an OS sandbox.
 
-Document report, enterprise review and public sharing use 4/7/5 provider turns and 3/6/4 actual tool calls/admissions respectively. The analyst legitimately reads granted CONFIDENTIAL customer data in enterprise review; public_reader has public report/share permissions only. Reports retain actual returned source data and classification. Sharing stores real content at the local simulator; no public destination exists. The local-model adapter exists, but live inference remains unverified. OPA, risk scoring, incidents, graphs, attacks and experiments remain **planned**. Real validation sessions retain their outcomes; no security-effectiveness results are claimed.
+Document report, enterprise review and public sharing use 4/7/5 provider turns and 3/6/4 actual tool calls/admissions respectively. The analyst legitimately reads granted CONFIDENTIAL customer data in enterprise review; public_reader has public report/share permissions only. Reports retain actual returned source data and classification. Sharing stores real content at the local simulator; no public destination exists. The local-model adapter exists, but live inference remains unverified. Risk scoring, incidents, graphs, attacks and experiments remain **planned**. Approval/restriction policy results currently stop execution; their review/reduced-action workflows remain Phase 13. Real validation sessions retain their outcomes; no security-effectiveness results are claimed.
 
 ## Planned technology stack
 
@@ -56,9 +57,9 @@ API liveness works independently; audited execution requires PostgreSQL. The [da
 
 ## Running locally and running tests
 
-Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The five services may already be running; avoid duplicates. Follow the [current setup](docs/phase-7-guide.md#setup-and-current-versions). Core readiness remains `0002_controlled_agent`, liveness reports API `0.6.0`, and runtime metadata exposes gateway-v2/static-auth-v1. No Phase 7 migration, database role or credential is required.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The six services may already be running; avoid duplicates. Follow the [current setup](docs/phase-8-guide.md#setup-and-current-versions). Core readiness remains `0002_controlled_agent`, liveness reports API `0.7.0`, and runtime metadata exposes gateway-v3/opa-auth-v1 with policy True. Check [policy readiness](http://localhost:8000/api/policy/health) separately. No new migration, database role or credential is required.
 
-This workspace currently binds PostgreSQL to **127.0.0.1:5433** through its ignored local POSTGRES_PORT setting. Port 5432 is used by a separate checkout; its services and this workspace's existing database volume are preserved.
+This workspace currently binds PostgreSQL to **127.0.0.1:5433** through its ignored local POSTGRES_PORT setting. Port 5432 is used by a separate checkout; its services and this workspace's existing database volume are preserved. This project OPA uses **127.0.0.1:8182**; the other checkout's 8181 engine is not used.
 
 For the API/frontend use two PowerShell terminals in `C:\Agent-ShieldX`; Phase 5 also needs the internal and simulator runners explained in its guide.
 
@@ -78,7 +79,7 @@ npm.cmd --prefix frontend run dev
 
 **WHAT IT DOES:** Runs the frontend's development script on loopback port 3000 and writes ignored build output. Ctrl+C stops that foreground instance. **Expected:** Next.js ready output and a working page. **Failure:** retain the compiler/port error and use the troubleshooting guide.
 
-Use the individually explained unit/database/worker/authorization/live commands in the [Phase 7 guide](docs/phase-7-guide.md#tests-and-live-verification), frontend checks in the [Phase 2 guide](docs/phase-2-guide.md), and actual outcomes in the [current review](docs/phase-7-review.md). Full verification uses `--database --lab-services` with the loopback services running. PostgreSQL test migrations use only the guarded test database. Earlier records are historical snapshots, not security-effectiveness tests.
+Use the individually explained policy/backend/frontend/live commands in the [Phase 8 guide](docs/phase-8-guide.md#tests-and-live-verification) and actual outcomes in the [current review](docs/phase-8-review.md). Full verification uses `--database --lab-services --opa` with PostgreSQL, project OPA and both loopback lab services running. PostgreSQL test migrations use only the guarded test database. Earlier records are historical snapshots, not security-effectiveness tests.
 
 ## Attack scenarios, experiments, and research metrics
 
@@ -86,7 +87,7 @@ The [experiment plan](docs/experiment-plan.md) defines seven attack families, a 
 
 ## Screenshots
 
-Current browser evidence shows [authorized analyst review](docs/assets/phase-7-analyst-review.jpg) and [public-reader sharing](docs/assets/phase-7-public-reader-share.jpg). Earlier [receipt](docs/assets/phase-5-receipt.jpg) and [inventory](docs/assets/phase-5-resource-inventory.jpg) evidence remains available. Checks cover role-specific choices, stored refresh and phone/desktop layouts. These show controlled synthetic execution, not attacks or measured security performance.
+Current browser evidence shows [actual OPA decisions in a completed enterprise review](docs/assets/phase-8-opa-analyst.jpg). Accepted Phase 7 [analyst](docs/assets/phase-7-analyst-review.jpg) and [public-reader](docs/assets/phase-7-public-reader-share.jpg) evidence remains available. Earlier [receipt](docs/assets/phase-5-receipt.jpg) and [inventory](docs/assets/phase-5-resource-inventory.jpg) evidence remains available. Checks cover role-specific choices, stored refresh and phone/desktop layouts. These show controlled synthetic execution, not attacks or measured security performance.
 
 ## Limitations and future work
 
@@ -94,4 +95,4 @@ This is a controlled synthetic lab design. Deterministic mock-agent results cann
 
 ## Phase gate
 
-Phases 0–6 were explicitly accepted. Phase 7 supplies static agent/role/tool/resource/task authorization through the mandatory gateway. **Do not begin Phase 8 until the student explicitly accepts Phase 7 or requests the next phase.** OPA/Rego and the remaining security framework follow their own gates.
+Phases 0–7 were explicitly accepted. Phase 8 supplies real versioned OPA/Rego decisions and fail-closed enforcement through the mandatory gateway. **Do not begin Phase 9 until the student explicitly accepts Phase 8 or requests the next phase.** Expanded events/telemetry and the remaining security framework follow their own gates.

@@ -1,6 +1,6 @@
 # Phase 7 review and validation record
 
-Prepared 5 November 2026; final checkpoint resumed 9 November 2026. Engineering validation **PASSED**. Student acceptance **PENDING**.
+Prepared 5 November 2026; final checkpoint resumed 9 November 2026. Engineering validation **PASSED**. Student acceptance **ACCEPTED** on 9 November 2026: “Phase 7 complete.” The implementation/evidence below is historical; current OPA behavior is in the [Phase 8 guide](phase-8-guide.md).
 
 ## Delivered scope
 
@@ -62,4 +62,4 @@ Final documentation/source checks validated 50 Markdown files, 731 local links, 
 - [ ] Review scoped-search, task/record, cross-session/context, changed-configuration and actual configuration-outage evidence.
 - [ ] Read complete source/guide and trust limits; explicitly accept Phase 7 before Phase 8 starts.
 
-The five development services remain running. **Phase 7 awaits student acceptance; Phase 8 has not started.**
+The five development services remain running. Historical gate outcome: **Phase 7 accepted on 9 November 2026.** Phase 8 began after this confirmation.

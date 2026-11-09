@@ -3,6 +3,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --tb=short -p no:cacheprovider"
 markers = [
+    "opa: requires this project's verified OPA on port 8182",
     "database: requires the explicitly named local PostgreSQL test database",
     "lab_services: requires the actual Phase 5 internal and simulator loopback services",
 ]

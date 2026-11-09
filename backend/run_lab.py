@@ -3,6 +3,7 @@
 import argparse
 
 import uvicorn
+
 from app.lab.services import create_service
 
 if __name__ == "__main__":

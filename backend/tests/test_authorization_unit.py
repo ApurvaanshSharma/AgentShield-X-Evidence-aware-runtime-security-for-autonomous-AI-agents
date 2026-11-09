@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+
 from app.authorization.static import (
     CONFIG_PATH,
     AuthorizationDenied,

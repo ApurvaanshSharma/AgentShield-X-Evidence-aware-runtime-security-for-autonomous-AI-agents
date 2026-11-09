@@ -2,9 +2,10 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app.core.config import Settings
 from app.main import create_app
-from fastapi.testclient import TestClient
 
 
 def test_unconfigured_database_is_unready_but_process_stays_live():

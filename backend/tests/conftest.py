@@ -3,12 +3,19 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from app.core.config import Settings
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
+
 
 def pytest_addoption(parser):
+    parser.addoption(
+        "--opa",
+        action="store_true",
+        default=False,
+        help="Run integration tests against this project's verified OPA on 8182.",
+    )
     parser.addoption(
         "--lab-services",
         action="store_true",
@@ -24,6 +31,10 @@ def pytest_addoption(parser):
 
 
 def pytest_collection_modifyitems(config, items):
+    if not config.getoption("--opa"):
+        for item in items:
+            if "opa" in item.keywords:
+                item.add_marker(pytest.mark.skip(reason="Use --opa with OPA running."))
     if not config.getoption("--lab-services"):
         for item in items:
             if "lab_services" in item.keywords:

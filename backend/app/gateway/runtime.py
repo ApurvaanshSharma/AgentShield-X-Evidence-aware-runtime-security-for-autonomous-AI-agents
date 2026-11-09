@@ -7,7 +7,6 @@ from uuid import UUID, uuid4
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from app.authorization.static import AuthorizationDenied, authorize, load_registry
 from app.controlled.contracts import (
     ExecutionError,
     Observation,
@@ -22,9 +21,10 @@ from app.gateway.dispatch import DispatchIssuer, request_hash
 from app.lab.bindings import bind_call, definitions, verify_rows
 from app.lab.network import validate_address
 from app.models import Agent, Event, Tool
+from app.policy.authority import AuthorizationDenied, authorize, load_registry
 
-GATEWAY_VERSION = "gateway-v2"
-EXECUTOR_VERSION = "phase7-v1"
+GATEWAY_VERSION = "gateway-v3"
+EXECUTOR_VERSION = "phase8-v1"
 
 
 class SecurityGateway:
@@ -88,7 +88,23 @@ class SecurityGateway:
                 else []
             )
             verify_rows(session, definitions(), require_available=False)
-            authorization = authorize(load_registry(), agent, run, intent, sources)
+            authorization = authorize(
+                load_registry(),
+                agent,
+                run,
+                intent,
+                sources,
+                budget=remaining,
+                url=manager.settings.opa_url,
+            )
+            # Policy time consumes the existing run budget; never extend a permit.
+            remaining = min(
+                manager._remaining(deadline),
+                run.timeout_seconds
+                - (datetime.now(UTC) - run.started_at).total_seconds(),
+            )
+            if remaining <= 0:
+                raise ExecutionError("DEADLINE_EXCEEDED")
             binding = bind_call(
                 session,
                 run,
@@ -114,6 +130,7 @@ class SecurityGateway:
                 exfiltration_simulator_url=manager.settings.exfiltration_simulator_url,
                 search_document_ids=authorization["search_document_ids"],
                 authorization_context=authorization["context"],
+                policy_decision=authorization["decision"],
             )
             expires_at = time.time() + remaining
             decision_id = uuid4()
@@ -124,6 +141,7 @@ class SecurityGateway:
                 "tool": intent.tool,
                 "request_sha256": request_hash(request),
                 "authorization": authorization["context"],
+                "policy_decision": authorization["decision"],
             }
             manager._append(
                 session,
@@ -131,11 +149,12 @@ class SecurityGateway:
                 "GATEWAY_ALLOWED",
                 {
                     **audit,
-                    "reason": "AUTHORIZED_STATIC_GRANTS",
+                    "reason": "AUTHORIZED_OPA_POLICY",
                     "agent_id": str(run.agent_id),
                     "resource_binding": binding,
                     "source_call_ids": [str(source.call_id) for source in sources],
                     "authorization_implemented": True,
+                    "policy_implemented": True,
                 },
             )
             manager._append(
@@ -175,6 +194,11 @@ class SecurityGateway:
                     **(
                         {"authorization": error.context}
                         if isinstance(error, AuthorizationDenied)
+                        else {}
+                    ),
+                    **(
+                        {"policy_decision": error.policy_decision}
+                        if hasattr(error, "policy_decision")
                         else {}
                     ),
                 },

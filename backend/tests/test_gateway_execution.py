@@ -3,6 +3,10 @@
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
 from app.controlled.host import WorkerHost
 from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings
@@ -12,11 +16,8 @@ from app.main import create_app
 from app.models import AgentSession, Event, Resource
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
-from fastapi.testclient import TestClient
-from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
 
-pytestmark = pytest.mark.database
+pytestmark = [pytest.mark.database, pytest.mark.opa]
 
 
 @pytest.fixture
@@ -246,5 +247,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 7 and runtime["gateway"]["mandatory"] is True
+        assert runtime["phase"] == 8 and runtime["gateway"]["mandatory"] is True
         assert runtime["gateway"]["authorization_implemented"] is True

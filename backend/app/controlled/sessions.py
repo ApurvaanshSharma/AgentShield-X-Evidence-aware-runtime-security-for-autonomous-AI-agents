@@ -10,13 +10,6 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import DBAPIError
 
-from app.authorization.static import (
-    allowed_documents,
-    load_registry,
-    principal_for,
-    scope_for,
-    verify_session,
-)
 from app.controlled.bootstrap import document_resource_id
 from app.controlled.contracts import (
     INTENT,
@@ -38,6 +31,13 @@ from app.lab.bindings import definitions, document_identity, verify_rows
 from app.lab.catalog import catalog_hash, document_choices, load_catalog
 from app.lab.network import service_health
 from app.models import Agent, AgentSession, Event, Resource, Tool
+from app.policy.authority import (
+    allowed_documents,
+    load_registry,
+    principal_for,
+    scope_for,
+    verify_session,
+)
 from app.schemas.catalog import EventRead
 from app.schemas.execution import CreateSession, SessionDetail
 from app.seed import fixture_id
@@ -179,7 +179,10 @@ class SessionManager:
                             {
                                 "id": workflow,
                                 "document_ids": allowed_documents(
-                                    registry, registered, workflow
+                                    registry,
+                                    registered,
+                                    workflow,
+                                    url=self.settings.opa_url,
                                 ),
                             }
                             for workflow in role.workflows
@@ -187,7 +190,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 7,
+                "phase": 8,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -202,12 +205,12 @@ class SessionManager:
                 "local_model_configured": bool(self.settings.model_name),
                 "runtime_security_implemented": True,
                 "authorized_agents": authorized_agents,
-                "authorization_version": registry.version,
+                "authorization_version": "opa-auth-v1",
                 "gateway": {
                     "version": GATEWAY_VERSION,
                     "mandatory": True,
                     "authorization_implemented": True,
-                    "policy_implemented": False,
+                    "policy_implemented": True,
                 },
             }
 
@@ -252,7 +255,12 @@ class SessionManager:
             run.execution_config = {
                 **run.execution_config,
                 "authorization": scope_for(
-                    load_registry(), agent, run.id, command.workflow, target_id
+                    load_registry(),
+                    agent,
+                    run.id,
+                    command.workflow,
+                    target_id,
+                    url=self.settings.opa_url,
                 ),
             }
             session.add(run)
@@ -345,7 +353,7 @@ class SessionManager:
                 or agent.provider != run.execution_config["provider"]
             ):
                 raise SessionError("AGENT_UNAVAILABLE")
-            verify_session(load_registry(), agent, run)
+            verify_session(load_registry(), agent, run, url=self.settings.opa_url)
             run.status, run.started_at = "RUNNING", datetime.now(UTC)
             self._append(session, run, "SESSION_STARTED", {"provider": agent.provider})
             return SessionDetail.model_validate(run), dict(run.execution_config)

@@ -11,7 +11,7 @@ export type AuthorizedAgent = {
   workflows: { id: Workflow; document_ids: string[] }[];
 };
 export type AuthorizationContext = {
-  version: "static-auth-v1";
+  version: "opa-auth-v1" | "static-auth-v1";
   role: LabRole;
   agent_id: string;
   session_id: string;
@@ -20,12 +20,12 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 7;
+  phase: 8;
   gateway: {
-    version: "gateway-v2";
+    version: "gateway-v3";
     mandatory: true;
     authorization_implemented: true;
-    policy_implemented: false;
+    policy_implemented: true;
   };
   mock_agent_id: string | null;
   setup_ready: boolean;
@@ -33,7 +33,7 @@ export type RuntimeInfo = {
   workflows: { id: Workflow; name: string; default_document: string; required_tools: string[] }[];
   lab_services: Record<string, { status: string }>;
   authorized_agents: AuthorizedAgent[];
-  authorization_version: "static-auth-v1";
+  authorization_version: "opa-auth-v1";
 };
 
 export type LabInventory = {
@@ -68,7 +68,19 @@ export type SessionDetail = {
     event_type: string;
     sequence_number: number;
     timestamp: string;
-    payload?: { tool?: string; reason?: string; outcome?: string; decision_id?: string };
+    payload?: {
+      tool?: string;
+      reason?: string;
+      outcome?: string;
+      decision_id?: string;
+      policy_decision?: {
+        effect: string;
+        reason: string;
+        policy_version: string;
+        request_id: string;
+        data_sha256: string;
+      };
+    };
   }[];
 };
 
@@ -91,10 +103,32 @@ function knownWorkflow(value: unknown): boolean {
     ["document_report", "enterprise_review", "public_share"].includes(value)
   );
 }
+function eventPayload(value: unknown): boolean {
+  if (value == null) return true;
+  if (!record(value)) return false;
+  if (
+    !["tool", "reason", "outcome", "decision_id"].every(
+      (key) => value[key] == null || typeof value[key] === "string",
+    )
+  )
+    return false;
+  const policy = value.policy_decision;
+  return (
+    policy == null ||
+    (record(policy) &&
+      ["ALLOW", "DENY", "APPROVAL_REQUIRED", "RESTRICT"].includes(String(policy.effect)) &&
+      policy.policy_version === "opa-auth-v1" &&
+      typeof policy.reason === "string" &&
+      typeof policy.request_id === "string" &&
+      uuid.test(policy.request_id) &&
+      typeof policy.data_sha256 === "string" &&
+      /^[0-9a-f]{64}$/.test(policy.data_sha256))
+  );
+}
 function authorization(value: unknown): boolean {
   return (
     record(value) &&
-    value.version === "static-auth-v1" &&
+    ["opa-auth-v1", "static-auth-v1"].includes(String(value.version)) &&
     knownRole(value.role) &&
     knownWorkflow(value.workflow) &&
     typeof value.agent_id === "string" &&
@@ -132,13 +166,13 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 7 &&
+      value.phase === 8 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v2" &&
+      value.gateway.version === "gateway-v3" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
-      value.gateway.policy_implemented === false &&
-      value.authorization_version === "static-auth-v1" &&
+      value.gateway.policy_implemented === true &&
+      value.authorization_version === "opa-auth-v1" &&
       Array.isArray(value.authorized_agents) &&
       value.authorized_agents.length <= 3 &&
       value.authorized_agents.every(
@@ -224,6 +258,7 @@ function validPayload(value: unknown, path: string): boolean {
         typeof event.event_id === "string" &&
         uuid.test(event.event_id) &&
         typeof event.event_type === "string" &&
+        eventPayload(event.payload) &&
         Number.isInteger(event.sequence_number) &&
         typeof event.timestamp === "string" &&
         Number.isFinite(Date.parse(event.timestamp)),

@@ -1,6 +1,8 @@
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app.controlled.host import WorkerHost
 from app.controlled.sessions import SessionManager
 from app.core.config import Settings
@@ -12,9 +14,8 @@ from app.main import create_app
 from app.models import Resource
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
-from fastapi.testclient import TestClient
 
-pytestmark = [pytest.mark.database, pytest.mark.lab_services]
+pytestmark = [pytest.mark.database, pytest.mark.lab_services, pytest.mark.opa]
 
 
 @pytest.fixture
@@ -136,4 +137,4 @@ def test_inventory_exposes_actual_statuses_and_complete_classified_groups(manage
             "RESTRICTED",
         }
         assert client.get("/api/lab/health").status_code == 200
-        assert client.get("/api/agent-runtime").json()["phase"] == 7
+        assert client.get("/api/agent-runtime").json()["phase"] == 8

@@ -3,14 +3,15 @@ import sqlite3
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
 from app.controlled.contracts import ExecutionError, ToolIntent
 from app.controlled.registry import validate_intent
 from app.lab.catalog import GROUPS, LAB_ROOT, LEVELS, content, load_catalog, resource
 from app.lab.database import connect_readonly, initialize_database, query_dataset
 from app.lab.network import exchange
 from app.lab.services import Transfer, create_service, read_receipt, store_receipt
-from fastapi.testclient import TestClient
-from pydantic import ValidationError
 
 
 def test_all_six_groups_have_real_files_and_all_four_explicit_classifications():

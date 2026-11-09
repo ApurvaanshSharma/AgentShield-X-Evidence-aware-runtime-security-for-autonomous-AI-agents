@@ -14,6 +14,7 @@ from app.api.catalog import router as catalog_router
 from app.api.execution import router as execution_router
 from app.api.health import router
 from app.api.lab import router as lab_router
+from app.authorization.static import AuthorizationDenied
 from app.controlled.contracts import ExecutionError
 from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings, get_settings
@@ -40,9 +41,8 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 7 static authorization. Server-owned role, tool, resource "
-            "and task grants gate every admitted tool action. "
-            "OPA policy evaluation follows in Phase 8."
+            "Phase 8 OPA authorization. Versioned Rego evaluates server-owned "
+            "role, tool, resource and task facts before every tool dispatch."
         ),
         lifespan=lifespan,
     )
@@ -65,7 +65,15 @@ def create_app(
     @application.exception_handler(ExecutionError)
     async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
         return JSONResponse(
-            status_code=403 if error.code.startswith("AUTH_") else 409,
+            status_code=(
+                403
+                if isinstance(error, AuthorizationDenied)
+                else 503
+                if error.code.startswith("POLICY_")
+                and error.code
+                not in {"POLICY_APPROVAL_REQUIRED", "POLICY_RESTRICTION_REQUIRED"}
+                else 409
+            ),
             content={
                 "error": {
                     "code": error.code,

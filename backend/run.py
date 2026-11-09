@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 import uvicorn
+
 from app.core.config import get_settings
 
 

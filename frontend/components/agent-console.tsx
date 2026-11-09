@@ -176,7 +176,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
             Controlled agent lab
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Offline mock provider · static authorization · mandatory runtime gateway
+            Offline mock provider · OPA policy authorization · mandatory runtime gateway
           </p>
         </div>
       </div>
@@ -185,7 +185,8 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
           <p className="mb-5 text-xs leading-5 text-muted-foreground">
             Choose a normal workflow over fictional documents, database records, files and local
             APIs. Every tool must match server-owned role, resource and task grants. Public sharing
-            delivers the actual report to a local receiver. OPA policy follows in Phase 8.
+            delivers the actual report to a local receiver. Every tool needs an explicit policy
+            allow. A policy outage stops the run.
           </p>
           <label htmlFor="agent-identity" className="text-xs font-medium">
             Agent identity
@@ -404,6 +405,13 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                       {event.event_type === "GATEWAY_REJECTED" && event.payload?.reason
                         ? ` · ${event.payload.reason.replaceAll("_", " ").toLowerCase()}`
                         : ""}
+                      {event.payload?.policy_decision && (
+                        <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
+                          {event.payload.policy_decision.effect} ·{" "}
+                          {event.payload.policy_decision.policy_version} ·{" "}
+                          {event.payload.policy_decision.reason}
+                        </span>
+                      )}
                     </span>
                   </li>
                 ))}

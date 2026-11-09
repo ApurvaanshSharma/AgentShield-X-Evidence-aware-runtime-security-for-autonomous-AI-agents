@@ -4,6 +4,8 @@ import time
 from uuid import uuid4
 
 import pytest
+from pydantic import ValidationError
+
 from app.controlled import host as host_module
 from app.controlled.contracts import (
     INTENT,
@@ -17,7 +19,6 @@ from app.controlled.host import WorkerHost
 from app.controlled.providers import LocalLLMProvider, validate_ollama_url
 from app.controlled.registry import resolve_sources, validate_intent
 from app.controlled.storage import read_document, write_report
-from pydantic import ValidationError
 
 
 def request(**overrides):

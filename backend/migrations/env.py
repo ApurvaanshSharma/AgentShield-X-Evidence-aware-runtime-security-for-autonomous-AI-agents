@@ -1,10 +1,11 @@
 """Run reviewed migrations using the migration role or the isolated test role."""
 
 from alembic import context
-from app.core.config import get_settings
-from app.models import Base
 from sqlalchemy import create_engine
 from sqlalchemy.pool import NullPool
+
+from app.core.config import get_settings
+from app.models import Base
 
 config = context.config
 target_metadata = Base.metadata

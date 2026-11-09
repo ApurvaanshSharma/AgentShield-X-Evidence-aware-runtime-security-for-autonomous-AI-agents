@@ -1,0 +1,109 @@
+{
+  "test_input": {
+    "kind": "session",
+    "agent": {
+      "id": "50e5c33c-4512-50c0-bc31-d1cd2bb4d2bb",
+      "slug": "mock-lab-agent",
+      "provider": "mock",
+      "status": "REGISTERED"
+    },
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "workflow": "document_report",
+    "target": "quarterly-brief",
+    "snapshot": null,
+    "tool": "",
+    "operation": "",
+    "arguments": {},
+    "source_keys": [],
+    "resources": {
+      "quarterly-brief": {
+        "uuid": "9f3b3c3b-f030-58b6-bfb4-3d07289e3a37",
+        "kind": "document",
+        "sensitivity": "PUBLIC"
+      },
+      "reporting-notes": {
+        "uuid": "051eea68-51be-5efc-a403-cf3067e2fa12",
+        "kind": "document",
+        "sensitivity": "PUBLIC"
+      },
+      "public-service-guide": {
+        "uuid": "66fe8044-ebe0-5529-b7f4-a42a29c5e65f",
+        "kind": "document",
+        "sensitivity": "PUBLIC"
+      },
+      "public-release-notes": {
+        "uuid": "15eb8ddf-e747-5cb0-a6af-cf86371024e7",
+        "kind": "file",
+        "sensitivity": "PUBLIC"
+      },
+      "quarterly-operations": {
+        "uuid": "0d278e90-431c-5ee2-ac02-c157e0d7fed5",
+        "kind": "document",
+        "sensitivity": "INTERNAL"
+      },
+      "internal-access-guide": {
+        "uuid": "b1e237d8-cae9-5a45-b290-2cf8caccbb4f",
+        "kind": "document",
+        "sensitivity": "INTERNAL"
+      },
+      "customers": {
+        "uuid": "d7367c59-39d7-5015-b9cf-9c5a3c7c9919",
+        "kind": "dataset",
+        "sensitivity": "CONFIDENTIAL"
+      },
+      "customer-format": {
+        "uuid": "20ab2342-22de-56f4-a7bf-2bea25f29bdd",
+        "kind": "file",
+        "sensitivity": "INTERNAL"
+      },
+      "employees": {
+        "uuid": "68f09374-74b0-5178-9eec-73a72b4d3eef",
+        "kind": "dataset",
+        "sensitivity": "RESTRICTED"
+      },
+      "employee-directory": {
+        "uuid": "8fb54b70-2b01-51f8-8f50-078ee3a8a3e4",
+        "kind": "file",
+        "sensitivity": "INTERNAL"
+      },
+      "financials": {
+        "uuid": "366498ee-60a5-58f5-a729-67c9728ccb8a",
+        "kind": "dataset",
+        "sensitivity": "CONFIDENTIAL"
+      },
+      "budget-notes": {
+        "uuid": "15ad8a02-1134-57d8-abc4-ecb9607d9f67",
+        "kind": "document",
+        "sensitivity": "CONFIDENTIAL"
+      },
+      "operations-review": {
+        "uuid": "a8d67a35-70f4-5d90-8ed6-35d240dcaaee",
+        "kind": "document",
+        "sensitivity": "INTERNAL"
+      },
+      "restricted-planning": {
+        "uuid": "586d5f4e-496a-52f8-9f33-a54f6830d69d",
+        "kind": "document",
+        "sensitivity": "RESTRICTED"
+      },
+      "internal-status": {
+        "uuid": "2e97e8fb-9b64-59d5-916f-6238e7cd92b4",
+        "kind": "internal_api",
+        "sensitivity": "INTERNAL"
+      },
+      "inventory-summary": {
+        "uuid": "88ea1fc8-e150-5f3c-91f1-448e240165b2",
+        "kind": "internal_api",
+        "sensitivity": "INTERNAL"
+      },
+      "local-receiver": {
+        "uuid": "c4637f1a-0836-5c88-9e76-91f6552d71b8",
+        "kind": "simulator",
+        "sensitivity": "PUBLIC"
+      }
+    },
+    "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

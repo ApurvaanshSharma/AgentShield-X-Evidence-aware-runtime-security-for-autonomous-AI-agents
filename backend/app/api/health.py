@@ -15,7 +15,7 @@ def api_info(request: Request) -> ApiInfoResponse:
     return ApiInfoResponse(
         name=request.app.state.settings.app_name,
         version=__version__,
-        phase=7,
+        phase=8,
         health_url="/api/health",
         docs_url="/docs",
     )
@@ -30,6 +30,13 @@ def health(request: Request) -> HealthResponse:
         environment=request.app.state.settings.app_env,
         checked_at=datetime.now(UTC),
     )
+
+
+@router.get("/api/policy/health")
+def policy_ready(request: Request):
+    from app.policy.authority import policy_health
+
+    return policy_health(url=request.app.state.settings.opa_url)
 
 
 @router.get("/api/health/ready", response_model=ReadyResponse)

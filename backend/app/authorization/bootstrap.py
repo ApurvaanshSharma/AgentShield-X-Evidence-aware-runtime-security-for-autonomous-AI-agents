@@ -1,16 +1,17 @@
 """Explicitly register the public-only lab identity without changing DB roles."""
 
-from app.authorization.static import digest, load_registry
 from app.core.config import get_settings
 from app.core.database import Database
 from app.lab.bootstrap import bootstrap as bootstrap_lab
 from app.models import Agent
+from app.policy.assets import load_assets
 from app.seed import fixture_id
 
 
 def bootstrap(session):
     result = bootstrap_lab(session)
-    registry = load_registry()
+    assets = load_assets()
+    registry = assets.registry
     for principal in registry.principals:
         identity = fixture_id(principal.key)
         row = session.get(Agent, identity)
@@ -31,8 +32,8 @@ def bootstrap(session):
     session.flush()
     return {
         **result,
-        "authorization_version": registry.version,
-        "configuration_sha256": digest(registry.model_dump(mode="json")),
+        "authorization_version": assets.data["version"],
+        "configuration_sha256": assets.data_sha256,
         "roles": len(registry.roles),
         "principal_bindings": len(registry.principals),
     }

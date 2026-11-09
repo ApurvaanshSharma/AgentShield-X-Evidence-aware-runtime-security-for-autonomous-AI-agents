@@ -161,3 +161,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 7. Decision: derive the exact search
 ## ADR-029 — Keep static authorization distinct from OPA and dynamic revocation
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 7. Decision: implement the required static baseline without a new service/package/migration, expose truthful role/refusal/context data, and demonstrate fail-closed missing configuration with restoration. Keep policy evaluation False until Phase 8. Require reviewed updates with no active runs; detect changes at admission boundaries without claiming atomic cancellation of in-flight work. Consequence: concrete AU-01 evidence with no fabricated incidents, scores, attack outcomes or early Phase 8 implementation.
+
+## Phase 7 acceptance record
+
+The student explicitly stated “Phase 7 complete” on 9 November 2026. Phase 8 began only after this confirmation. Earlier review/source documents remain accepted historical evidence.
+
+## ADR-030 — OPA decides current authorization; Python enforces
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 8. Decision: move role/workflow/tool/operation/resource/level/task/record/source/export checks to versioned Rego/data. Python supplies server facts and executes only validated ALLOW, retaining static business functions solely as a baseline. Consequence: one current authority with no outage fallback or caller bypass. Existing audit-before-dispatch and one-shot authentication remain; no package/schema migration.
+
+## ADR-031 — Bind decisions to loaded policy, data, input and session
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 8. Decision: verify loaded module/data hashes through fixed read-only OPA endpoints before each decision; bind request/input/context hashes; pin the engine image; refuse URLs other than this project's 8182 loopback address. Deny administrative mutation and arbitrary query/compile. Consequence: stale/undefined/malformed/unknown results and timeouts fail closed. Host/process trust remains explicit. Updates require stopped runs, tests, service restart and new sessions.
+
+## ADR-032 — Support control decisions without inventing workflows
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 8. Decision: test ALLOW/DENY/APPROVAL_REQUIRED/RESTRICT with hard-denial precedence. Python refuses non-allow controls with truthful reasons; review/approval/reduced-action workflows remain Phase 13. Consequence: PO-01/PO-02 are testable without claiming RC-01/RC-02 implementation. Broader events/traces remain Phase 9; no attack/effectiveness results are fabricated.

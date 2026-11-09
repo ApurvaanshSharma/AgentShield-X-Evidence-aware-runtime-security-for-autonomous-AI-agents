@@ -1,6 +1,8 @@
 """Real guarded PostgreSQL/worker authorization decisions, never fake incidents."""
 
 import pytest
+from fastapi.testclient import TestClient
+
 from app.authorization.bootstrap import bootstrap
 from app.authorization.static import AuthorizationDenied
 from app.controlled.host import WorkerHost
@@ -11,9 +13,8 @@ from app.main import create_app
 from app.models import Agent, AgentSession
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
-from fastapi.testclient import TestClient
 
-pytestmark = pytest.mark.database
+pytestmark = [pytest.mark.database, pytest.mark.opa]
 
 
 @pytest.fixture
@@ -298,3 +299,105 @@ def test_authorization_loss_after_provider_step_never_dispatches(
         event.event_type in {"TOOL_REQUESTED", "TOOL_SUCCEEDED"}
         for event in result.events
     )
+
+
+@pytest.mark.parametrize(
+    "failure,code",
+    [
+        ("offline", "POLICY_UNAVAILABLE"),
+        ("timeout", "POLICY_TIMEOUT"),
+        ("undefined", "POLICY_DECISION_INVALID"),
+        ("malformed", "POLICY_DECISION_INVALID"),
+        ("unknown", "POLICY_DECISION_INVALID"),
+        ("stale_source", "POLICY_LOADED_VERSION_MISMATCH"),
+        ("stale_data", "POLICY_LOADED_VERSION_MISMATCH"),
+        ("approval", "POLICY_APPROVAL_REQUIRED"),
+        ("restriction", "POLICY_RESTRICTION_REQUIRED"),
+    ],
+)
+def test_policy_fault_after_start_records_no_execution(
+    manager, monkeypatch, failure, code
+):
+    """Inject transport faults, not simulated incidents or effectiveness results."""
+    from app.policy.assets import PolicyFault
+    from app.policy.client import PolicyClient
+
+    original = PolicyClient._exchange
+
+    def exchange(self, method, path, payload, deadline):
+        if failure in {"offline", "timeout"}:
+            raise PolicyFault(code)
+        result = original(self, method, path, payload, deadline)
+        if failure == "stale_source" and path == "/v1/policies":
+            return {"result": []}
+        if failure == "stale_data" and path == "/v1/data/authorization":
+            return {"result": {}}
+        if method == "POST":
+            if failure == "undefined":
+                return {}
+            if failure == "malformed":
+                return {"result": True}
+            if failure == "unknown":
+                result["result"]["effect"] = "UNKNOWN"
+            if failure in {"approval", "restriction"}:
+                result["result"]["effect"] = (
+                    "APPROVAL_REQUIRED" if failure == "approval" else "RESTRICT"
+                )
+                result["result"]["reason"] = code
+                result["result"]["restrictions"] = (
+                    ["REVIEW_REQUIRED_BEFORE_EXECUTION"]
+                    if failure == "restriction"
+                    else []
+                )
+        return result
+
+    class Provider:
+        def invoke(self, _request):
+            monkeypatch.setattr(PolicyClient, "_exchange", exchange)
+            return {
+                "kind": "tool_call",
+                "tool": "read_document",
+                "arguments": {"document_id": "quarterly-brief"},
+            }
+
+    class Transport:
+        def invoke_admitted(self, _handle):
+            pytest.fail("Policy failure/control reached tool transport")
+
+    created = create(manager)
+    manager.host, manager.gateway.host = Provider(), Transport()
+    result = manager.run(created.id)
+    assert result.status == "FAILED" and result.stop_reason == code
+    rejected = next(e for e in result.events if e.event_type == "GATEWAY_REJECTED")
+    assert rejected.payload["outcome"] == "NOT_EXECUTED"
+    assert not any(
+        e.event_type in {"GATEWAY_ALLOWED", "TOOL_REQUESTED", "TOOL_SUCCEEDED"}
+        for e in result.events
+    )
+    if failure in {"approval", "restriction"}:
+        assert rejected.payload["policy_decision"]["effect"] != "ALLOW"
+
+
+def test_policy_loss_before_start_is_503_and_does_not_claim_running(
+    manager, monkeypatch
+):
+    from app.policy.assets import PolicyFault
+    from app.policy.client import PolicyClient
+
+    created = create(manager)
+
+    def offline(*_args, **_kwargs):
+        raise PolicyFault("POLICY_UNAVAILABLE")
+
+    monkeypatch.setattr(PolicyClient, "_exchange", offline)
+    with TestClient(
+        create_app(Settings(_env_file=None), database=manager.database)
+    ) as client:
+        response = client.post(f"/api/sessions/{created.id}/run", json={})
+        assert response.status_code == 503
+        assert client.get("/api/policy/health").status_code == 503
+        assert client.get("/api/health").status_code == 200
+        assert client.get("/api/health/ready").status_code == 200
+    result = manager.detail(created.id)
+    assert result.status == "CREATED" and result.steps_used == 0
+    assert all(e.event_type == "SESSION_CREATED" for e in result.events)

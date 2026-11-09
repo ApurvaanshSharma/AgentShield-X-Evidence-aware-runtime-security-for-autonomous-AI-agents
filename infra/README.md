@@ -5,3 +5,5 @@ Phase 3 supplies `docker/compose.dev.yaml` for one local PostgreSQL service and 
 This is development infrastructure only. Phase 19 assembles the final reproducible deployment after the intervening features and hardening gates.
 
 Phase 5 adds two explicit host development runners, not a replacement Compose stack: `backend/run_lab.py internal` on 127.0.0.1:9001 and `simulator` on 127.0.0.1:9000. Their data is entirely synthetic. The generated SQLite resource is separate from authoritative PostgreSQL. Follow [the current service guide](../docs/phase-5-guide.md#setup-and-services); final container deployment remains Phase 19.
+
+Phase 8 adds pinned OPA 1.22.2 to the existing Compose project, host 127.0.0.1:8182, with read-only reviewed source/data and an administrative policy refusing writes/arbitrary queries. The existing project PostgreSQL uses private host port 5433; another checkout owns 5432/8181 and remains untouched. Follow the [current OPA setup](../docs/phase-8-guide.md#setup-and-current-versions). Never render private Compose configuration, delete volumes or attach this API to the other engine.

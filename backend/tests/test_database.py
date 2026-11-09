@@ -3,15 +3,16 @@
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, func, inspect, select, text
+from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.orm import Session
+
 from app.core.config import Settings
 from app.core.database import SCHEMA_REVISION, Database, DatabaseUnavailable
 from app.main import create_app
 from app.models import Agent, AgentSession, Event, Resource, Tool
 from app.seed import fixture_id, seed_foundation
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, func, inspect, select, text
-from sqlalchemy.exc import DBAPIError, IntegrityError
-from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.database
 

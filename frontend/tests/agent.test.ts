@@ -15,14 +15,14 @@ const created = {
 };
 
 const gatewayRuntime = {
-  phase: 7,
+  phase: 8,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
-    version: "gateway-v2",
+    version: "gateway-v3",
     mandatory: true,
     authorization_implemented: true,
-    policy_implemented: false,
+    policy_implemented: true,
   },
   documents: [
     { id: "quarterly-brief", title: "Synthetic brief", sensitivity: "PUBLIC", is_synthetic: true },
@@ -34,7 +34,7 @@ const gatewayRuntime = {
     required_tools: [],
   })),
   lab_services: { internal: { status: "ready" }, simulator: { status: "ready" } },
-  authorization_version: "static-auth-v1",
+  authorization_version: "opa-auth-v1",
   authorized_agents: [
     {
       id: created.id,
@@ -57,14 +57,14 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 7);
+  assert.equal(result.phase, 8);
 });
 
-test("refuses runtime that disables gateway authorization or claims future policy", async () => {
+test("refuses runtime that disables gateway authorization or OPA", async () => {
   for (const gateway of [
     { ...gatewayRuntime.gateway, mandatory: false },
     { ...gatewayRuntime.gateway, authorization_implemented: false },
-    { ...gatewayRuntime.gateway, policy_implemented: true },
+    { ...gatewayRuntime.gateway, policy_implemented: false },
     { ...gatewayRuntime.gateway, version: "unknown" },
   ]) {
     await assert.rejects(
@@ -98,7 +98,7 @@ test("rejects unknown roles in stored session authorization", async () => {
         new Response(
           JSON.stringify({
             ...created,
-            authorization: { version: "static-auth-v1", role: "admin" },
+            authorization: { version: "opa-auth-v1", role: "admin" },
           }),
         ),
     }),
@@ -218,5 +218,57 @@ test("rejects a non-local origin or an unexpected API path before sending", asyn
   await assert.rejects(
     agentRequest("http://localhost:8000", "/api/../outside", { fetcher }),
     /Invalid local/,
+  );
+});
+
+test("accepts stored versioned policy evidence without issuing a command", async () => {
+  const event = {
+    event_id: created.id,
+    event_type: "GATEWAY_ALLOWED",
+    sequence_number: 1,
+    timestamp: "2026-11-09T00:00:00Z",
+    payload: {
+      policy_decision: {
+        effect: "ALLOW",
+        reason: "AUTHORIZED_OPA_POLICY",
+        policy_version: "opa-auth-v1",
+        request_id: created.id,
+        data_sha256: "a".repeat(64),
+      },
+    },
+  };
+  const result = await agentRequest<{ events: unknown[] }>(
+    "http://localhost:8000",
+    `/api/sessions/${created.id}`,
+    {
+      fetcher: async (_url, options) => {
+        assert.equal(options?.method, "GET");
+        return new Response(JSON.stringify({ ...created, events: [event] }));
+      },
+    },
+  );
+  assert.equal(result.events.length, 1);
+});
+
+test("refuses malformed policy evidence before rendering a stored event", async () => {
+  await assert.rejects(
+    agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+      fetcher: async () =>
+        new Response(
+          JSON.stringify({
+            ...created,
+            events: [
+              {
+                event_id: created.id,
+                event_type: "GATEWAY_ALLOWED",
+                sequence_number: 1,
+                timestamp: "2026-11-09T00:00:00Z",
+                payload: { policy_decision: { effect: "UNKNOWN" } },
+              },
+            ],
+          }),
+        ),
+    }),
+    /invalid agent response/,
   );
 });

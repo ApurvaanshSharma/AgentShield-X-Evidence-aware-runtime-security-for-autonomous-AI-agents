@@ -1,6 +1,28 @@
 name: agentshieldx-dev
 
 services:
+  opa:
+    image: openpolicyagent/opa:1.22.2@sha256:951ed07a3a41f5b02f68bf6f94ba1c952642daa597c89420986fd597eb09e661
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 1.0
+    ports:
+      - "127.0.0.1:8182:8181"
+    volumes:
+      - ../../policies/opa/v1:/policies:ro
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - --authorization=basic
+      - --log-level=error
+      - /policies/authorization.rego
+      - /policies/api.rego
+      - /policies/data.json
+    restart: unless-stopped
   postgres:
     image: postgres:18.6-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8
     environment:
