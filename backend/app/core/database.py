@@ -9,9 +9,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
-from app.models import Agent, AgentSession, Event, Resource, Tool
+from app.models import Agent, AgentSession, Event, Resource, RiskAssessmentRecord, Tool
 
-SCHEMA_REVISION = "0003_correlated_events"
+SCHEMA_REVISION = "0004_action_risk"
 logger = logging.getLogger(__name__)
 
 
@@ -72,7 +72,14 @@ class Database:
             )
             if revisions != [SCHEMA_REVISION]:
                 raise DatabaseUnavailable("DATABASE_SCHEMA_NOT_READY")
-            for model in (Agent, AgentSession, Event, Tool, Resource):
+            for model in (
+                Agent,
+                AgentSession,
+                Event,
+                Tool,
+                Resource,
+                RiskAssessmentRecord,
+            ):
                 session.execute(select(model.id).limit(0))
         return SCHEMA_REVISION
 

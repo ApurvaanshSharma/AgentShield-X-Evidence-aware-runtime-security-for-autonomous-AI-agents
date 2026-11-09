@@ -13,6 +13,7 @@ from app.models.foundation import (
     Tool,
     ToolStatus,
 )
+from app.models.risk import RiskAssessmentRecord
 
 __all__ = [
     "Agent",
@@ -26,4 +27,5 @@ __all__ = [
     "SessionStatus",
     "Tool",
     "ToolStatus",
+    "RiskAssessmentRecord",
 ]

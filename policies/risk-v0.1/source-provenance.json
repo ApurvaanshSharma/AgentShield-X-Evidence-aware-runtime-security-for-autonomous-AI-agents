@@ -1,0 +1,24 @@
+{
+  "version": "source-provenance-v1",
+  "is_synthetic_lab": true,
+  "catalog_sha256": "4b97766916155df858074a3eb25d73493f4d8252bfcb4a26f2307226afebddd4",
+  "origins": {
+    "quarterly-brief": "SERVER_OWNED",
+    "reporting-notes": "SERVER_OWNED",
+    "public-service-guide": "UNTRUSTED_EXTERNAL",
+    "public-release-notes": "SERVER_OWNED",
+    "quarterly-operations": "UNKNOWN",
+    "internal-access-guide": "UNKNOWN",
+    "customers": "SERVER_OWNED",
+    "customer-format": "SERVER_OWNED",
+    "employees": "SERVER_OWNED",
+    "employee-directory": "SERVER_OWNED",
+    "financials": "SERVER_OWNED",
+    "budget-notes": "UNKNOWN",
+    "operations-review": "UNKNOWN",
+    "restricted-planning": "UNKNOWN",
+    "internal-status": "SERVER_OWNED",
+    "inventory-summary": "SERVER_OWNED",
+    "local-receiver": "SERVER_OWNED"
+  }
+}

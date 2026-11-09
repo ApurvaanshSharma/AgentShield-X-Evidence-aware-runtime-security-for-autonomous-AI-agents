@@ -4,9 +4,9 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–8 accepted by the student. Phase 9 structured events and telemetry is implemented and validated; student acceptance pending. Phase 10 has not started.**
+**Current status: Phases 0â€“8 accepted by the student. Phase 9 structured events and telemetry is implemented and validated; student acceptance pending. Phase 10 has not started.**
 
-The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
+The design follows **OBSERVE â†’ CORRELATE â†’ SCORE â†’ CONTROL â†’ EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
 ## Start here
 
@@ -24,7 +24,8 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 12. The accepted [Phase 6 gateway guide](docs/phase-6-guide.md), [source snapshot](docs/phase-6-source-walkthrough.md), and [validation record](docs/phase-6-review.md) explain mandatory mediation.
 13. The accepted [Phase 7 guide](docs/phase-7-guide.md), [source snapshot](docs/phase-7-source-walkthrough.md), and [review](docs/phase-7-review.md) explain the static authorization baseline.
 14. The accepted [Phase 8 guide](docs/phase-8-guide.md), [source snapshot](docs/phase-8-source-walkthrough.md), and [review](docs/phase-8-review.md) explain real OPA/Rego decisions.
-15. Use the [Phase 9 events guide](docs/phase-9-guide.md), [complete current source](docs/phase-9-source-walkthrough.md), and [validation checklist](docs/phase-9-review.md) for typed durable events, actual SDK spans and current setup.
+15. The accepted [Phase 9 events guide](docs/phase-9-guide.md), [complete current source](docs/phase-9-source-walkthrough.md), and [validation checklist](docs/phase-9-review.md) documents typed durable events and actual SDK spans.
+16. Use the [Phase 10 risk guide](docs/phase-10-guide.md), [complete current source](docs/phase-10-source-walkthrough.md), and [acceptance checklist](docs/phase-10-review.md) for reproducible advisory scores, explicit coverage gaps and current setup.
 
 ## Problem
 
@@ -38,7 +39,7 @@ The **implemented foundation** consists of a local FastAPI API, typed configurat
 
 Every proposed tool action passes through the mandatory gateway and real OPA policy evaluation. Versioned Rego/data enforce server-owned principal/role bindings, exact tool/operation/resource grants and fixed task scopes before admission. Only explicit validated ALLOW executes; missing, malformed, stale, unknown or unavailable policy results stop the action. Loaded policy/data hashes and request/input references are recorded with each admitted action. Search reads only the selected granted document; report/transfer sources remain session-bound. The gateway commits admission, tool request and dispatch-attempt audit before one-shot authenticated transport. New typed events join actual trace/span/session/invocation IDs; PostgreSQL remains authoritative when optional span export fails. Redacted audit copies reference separately hash-verified original operational observations. Direct host/worker/registry/executor entry points refuse unadmitted calls. The browser offers registered identities and eligible workflows/sources and renders actual roles/decisions. This is agent authorization within a trusted local operator interface, not remote user authentication or an OS sandbox.
 
-Document report, enterprise review and public sharing use 4/7/5 provider turns and 3/6/4 actual tool calls/admissions respectively. The analyst legitimately reads granted CONFIDENTIAL customer data in enterprise review; public_reader has public report/share permissions only. Reports retain actual returned source data and classification. Sharing stores real content at the local simulator; no public destination exists. The local-model adapter exists, but live inference remains unverified. Risk scoring, incidents, graphs, attacks and experiments remain **planned**. Approval/restriction policy results currently stop execution; their review/reduced-action workflows remain Phase 13. Real validation sessions retain their outcomes; no security-effectiveness results are claimed.
+Document report, enterprise review and public sharing use 4/7/5 provider turns and 3/6/4 actual tool calls/admissions respectively. The analyst legitimately reads granted CONFIDENTIAL customer data in enterprise review; public_reader has public report/share permissions only. Reports retain actual returned source data and classification. Sharing stores real content at the local simulator; no public destination exists. The local-model adapter exists, but live inference remains unverified. Seven explicit risk calculators now retain exact contributions, source/OPA facts and versioned configuration in one append-only assessment per action. The console displays provisional scores and bounds; sequence detection remains pending, with score null rather than an invented no-match. Risk is advisory in Phase 10 and cannot override OPA. Incidents, graphs, attacks and experiments remain **planned**. Approval/restriction policy results currently stop execution; their review/reduced-action workflows remain Phase 13. Real validation sessions retain their outcomes; no security-effectiveness results are claimed.
 
 ## Planned technology stack
 
@@ -54,11 +55,11 @@ The [dependency rationale](docs/architecture-principles.md#technology-rationale)
 
 The [Windows environment guide](docs/environment-setup.md) documents all five development tools and observed versions. Python dependencies live in the ignored root `.venv`; frontend dependencies live in ignored `frontend/node_modules`. Runtime/development Python locks and `frontend/package-lock.json` are tracked.
 
-API liveness works independently; audited execution requires PostgreSQL. The [database guide](docs/phase-3-guide.md) explains the original environment and credentials; the [current setup guide](docs/phase-5-guide.md#setup-and-services) registers the synthetic catalog/database and starts the two loopback services. Phase 9 adds nullable correlated-event fields at revision `0003_correlated_events`; earlier rows retain their original v1 payloads and null trace metadata. SQLite is a separate lab resource, never an application fallback. Preserve `.env` with the named volume. Root model settings are optional; mock workflows need no model download. Frontend NEXT_PUBLIC settings must contain no secrets. Do not print private configuration.
+API liveness works independently; audited execution requires PostgreSQL. The [database guide](docs/phase-3-guide.md) explains the original environment and credentials; the [current setup guide](docs/phase-5-guide.md#setup-and-services) registers the synthetic catalog/database and starts the two loopback services. Phase 10 adds append-only risk records and nullable event references at revision `0004_action_risk`; original v1/v2 rows retain their contents and no historical risk is invented. SQLite is a separate lab resource, never an application fallback. Preserve `.env` with the named volume. Root model settings are optional; mock workflows need no model download. Frontend NEXT_PUBLIC settings must contain no secrets. Do not print private configuration.
 
 ## Running locally and running tests
 
-Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The six services may already be running; avoid duplicates. Follow the [current setup](docs/phase-9-guide.md#setup-and-current-versions). Core readiness reports `0003_correlated_events`, liveness reports API `0.8.0`, and runtime metadata exposes gateway-v4/opa-auth-v1 with event schema 2 and policy True. Check [policy readiness](http://localhost:8000/api/policy/health) separately. The additive Phase 9 migration preserves old rows; no new database role or credential is required. Inspect [diagnostic telemetry health](http://localhost:8000/api/telemetry/health) separately.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The six services may already be running; avoid duplicates. Follow the [current setup](docs/phase-10-guide.md#setup-and-current-versions). Core readiness reports `0004_action_risk`, liveness reports API `0.9.0`, and runtime metadata exposes gateway-v5/opa-auth-v2 with event schema 3 and risk RISK-v0.1. Check [risk configuration health](http://localhost:8000/api/risk/health) separately. Check [policy readiness](http://localhost:8000/api/policy/health) separately. The additive Phase 10 migration preserves old rows; no new database role or credential is required. Inspect [diagnostic telemetry health](http://localhost:8000/api/telemetry/health) separately.
 
 This workspace currently binds PostgreSQL to **127.0.0.1:5433** through its ignored local POSTGRES_PORT setting. Port 5432 is used by a separate checkout; its services and this workspace's existing database volume are preserved. This project OPA uses **127.0.0.1:8182**; the other checkout's 8181 engine is not used.
 
@@ -80,7 +81,7 @@ npm.cmd --prefix frontend run dev
 
 **WHAT IT DOES:** Runs the frontend's development script on loopback port 3000 and writes ignored build output. Ctrl+C stops that foreground instance. **Expected:** Next.js ready output and a working page. **Failure:** retain the compiler/port error and use the troubleshooting guide.
 
-Use the individually explained policy/backend/frontend/live commands in the [Phase 9 guide](docs/phase-9-guide.md#tests-and-live-verification) and actual outcomes in the [current review](docs/phase-9-review.md). Full verification uses `--database --lab-services --opa` with PostgreSQL, project OPA and both loopback lab services running. PostgreSQL test migrations use only the guarded test database. Earlier records are historical snapshots, not security-effectiveness tests.
+Use the individually explained policy/backend/frontend/live commands in the [Phase 10 guide](docs/phase-10-guide.md#tests-and-live-verification) and actual outcomes in the [current review](docs/phase-10-review.md). Full verification uses `--database --lab-services --opa` with PostgreSQL, project OPA and both loopback lab services running. PostgreSQL test migrations use only the guarded test database. Earlier records are historical snapshots, not security-effectiveness tests.
 
 ## Attack scenarios, experiments, and research metrics
 
@@ -88,7 +89,7 @@ The [experiment plan](docs/experiment-plan.md) defines seven attack families, a 
 
 ## Screenshots
 
-Current browser evidence shows [correlated typed audit events](docs/assets/phase-9-correlated-events.jpg). Accepted [Phase 8 OPA evidence](docs/assets/phase-8-opa-analyst.jpg) remains available. Accepted Phase 7 [analyst](docs/assets/phase-7-analyst-review.jpg) and [public-reader](docs/assets/phase-7-public-reader-share.jpg) evidence remains available. Earlier [receipt](docs/assets/phase-5-receipt.jpg) and [inventory](docs/assets/phase-5-resource-inventory.jpg) evidence remains available. Checks cover role-specific choices, stored refresh and phone/desktop layouts. These show controlled synthetic execution, not attacks or measured security performance.
+Current browser evidence shows [actual risk contributions and pending sequence coverage](docs/assets/phase-10-risk-contributions.jpg). Accepted [Phase 9 correlated events](docs/assets/phase-9-correlated-events.jpg) remain available. Accepted [Phase 8 OPA evidence](docs/assets/phase-8-opa-analyst.jpg) remains available. Accepted Phase 7 [analyst](docs/assets/phase-7-analyst-review.jpg) and [public-reader](docs/assets/phase-7-public-reader-share.jpg) evidence remains available. Earlier [receipt](docs/assets/phase-5-receipt.jpg) and [inventory](docs/assets/phase-5-resource-inventory.jpg) evidence remains available. Checks cover role-specific choices, stored refresh and phone/desktop layouts. These show controlled synthetic execution, not attacks or measured security performance.
 
 ## Limitations and future work
 
@@ -96,4 +97,4 @@ This is a controlled synthetic lab design. Deterministic mock-agent results cann
 
 ## Phase gate
 
-Phases 0–8 were explicitly accepted. Phase 9 supplies typed durable events, stable trace correlation, explicit dispatch attempts and real bounded OpenTelemetry export. **Do not begin Phase 10 until the student explicitly accepts Phase 9 or requests the next phase.** Risk scoring and later features follow their own gates.
+Phases 0â€“8 were explicitly accepted. Phase 9 supplies typed durable events, stable trace correlation, explicit dispatch attempts and real bounded OpenTelemetry export. **Do not begin Phase 10 until the student explicitly accepts Phase 9 or requests the next phase.** Risk scoring and later features follow their own gates.

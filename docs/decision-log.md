@@ -197,3 +197,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 9. Decision: commit a distinct start
 ## ADR-036 — Redact audit copies while preserving operational observations
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 9. Decision: persist bounded exclusive original synthetic observations with byte/hash bindings, redact audit copies, and verify original references before later source use. Keep raw goals/content out of SDK exports. Consequence: redaction does not silently change provider/tool inputs or become an undeclared experimental defense; known private settings are refused in observation storage. Files/result commits remain non-atomic and hashes do not protect against privileged replacement.
+
+## Phase 9 acceptance record
+
+The student explicitly stated “Phase 9 complete” on 9 November 2026 and later “go”. Phase 10 began after acceptance; the later instruction resumed the same authorized work. Earlier phase source snapshots remain historical.
+
+## ADR-037 — Exact, reproducible advisory action scoring
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 10. Use RISK-v0.1 with seven explicit calculators, exact Fraction contributions and half-up integer rounding. Validate weights/thresholds/provenance; freeze configuration, source-code and provenance hashes in each session. Bind server-established inputs and immutable assessments to actual invocation/OPA references. No goals, attack labels or LLM-generated risk verdicts enter the engine. Risk remains advisory until Phase 13; OPA hard denial always wins.
+
+## ADR-038 — Unknown sequence coverage is not a zero-risk observation
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 10. Implement the numerical sequence calculator for strict versioned evidence, but defer actual detection/windows/session risk to Phase 11. Live sequence inputs are pending, complete score remains null, and the console shows the known provisional score plus a zero-to-one missing-feature bound. The interval is not statistical confidence; synthetic MATCHED/NO_MATCH tests are not live detector results. This preserves phase gates and avoids fabricating negative findings.
+
+## ADR-039 — Persist denied-action assessments without dispatch authority
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 10. OPA v2 adds independent grant/task/export facts while retaining business grants/denial semantics. Gateway transactions commit an assessable proposal's risk record plus ASSESSMENT event and either admission/request or rejection. Return a denial after its transaction commits, with no permit. Pre-dispatch audit failures roll back the risk row and prevent transport. Unassessable contexts retain explicit absence, never a fabricated score. Current events are v3; legacy v1/v2 contents/meaning remain unchanged.

@@ -14,12 +14,92 @@ const created = {
   events: [],
 };
 
+// Synthetic response fixture: no tool runs and no detection result is implied.
+const provisionalAssessment = {
+  id: created.id,
+  session_id: created.id,
+  record_sha256: "e".repeat(64),
+  report: {
+    id: created.id,
+    model_version: "RISK-v0.1",
+    action_sequence: 1,
+    completeness: "SEQUENCE_PENDING",
+    score: null,
+    provisional_score: 0,
+    score_lower: 0,
+    score_upper: 20,
+    provisional_level: "LOW",
+    upper_level: "LOW",
+    control_effect: "ADVISORY_ONLY_PHASE_10",
+    facts: {
+      session_id: created.id,
+      invocation_id: created.id,
+      tool: "read_document",
+      source_event_ids: [],
+      source_origins: ["SERVER_OWNED"],
+    },
+    contributions: Object.fromEntries(
+      ["source", "privilege", "resource", "action", "behavior", "sequence", "exfiltration"].map(
+        (name) => [
+          name,
+          {
+            weight: "1",
+            reason: "SYNTHETIC_TEST_INPUT",
+            display_points: name === "sequence" ? "NOT_EVALUATED" : "0.000",
+            points: null,
+            feature: null,
+          },
+        ],
+      ),
+    ),
+  },
+};
+
+test("accepts explicit provisional coverage without converting null to zero", async () => {
+  const result = await agentRequest<{ risk_assessments: (typeof provisionalAssessment)[] }>(
+    "http://localhost:8000",
+    `/api/sessions/${created.id}`,
+    {
+      fetcher: async () =>
+        new Response(JSON.stringify({ ...created, risk_assessments: [provisionalAssessment] })),
+    },
+  );
+  assert.equal(result.risk_assessments[0].report.score, null);
+  assert.equal(result.risk_assessments[0].report.score_upper, 20);
+});
+
+test("rejects invented complete scores and malformed contribution coverage", async () => {
+  for (const report of [
+    { ...provisionalAssessment.report, score: 0 },
+    { ...provisionalAssessment.report, score_upper: -1 },
+    { ...provisionalAssessment.report, contributions: {} },
+    {
+      ...provisionalAssessment.report,
+      facts: { ...provisionalAssessment.report.facts, session_id: "wrong-session" },
+    },
+    { ...provisionalAssessment.report, control_effect: "ALLOW" },
+  ]) {
+    await assert.rejects(
+      agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        fetcher: async () =>
+          new Response(
+            JSON.stringify({
+              ...created,
+              risk_assessments: [{ ...provisionalAssessment, report }],
+            }),
+          ),
+      }),
+      /invalid agent response/,
+    );
+  }
+});
+
 const gatewayRuntime = {
-  phase: 9,
+  phase: 10,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
-    version: "gateway-v4",
+    version: "gateway-v5",
     mandatory: true,
     authorization_implemented: true,
     policy_implemented: true,
@@ -34,8 +114,8 @@ const gatewayRuntime = {
     required_tools: [],
   })),
   lab_services: { internal: { status: "ready" }, simulator: { status: "ready" } },
-  authorization_version: "opa-auth-v1",
-  event_schema_version: 2,
+  authorization_version: "opa-auth-v2",
+  event_schema_version: 3,
   authorized_agents: [
     {
       id: created.id,
@@ -58,7 +138,7 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 9);
+  assert.equal(result.phase, 10);
 });
 
 test("refuses runtime that disables gateway authorization or OPA", async () => {

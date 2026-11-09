@@ -13,7 +13,7 @@ from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
 from app.lab.bootstrap import bootstrap
 from app.main import create_app
-from app.models import AgentSession, Event, Resource
+from app.models import AgentSession, Event, Resource, RiskAssessmentRecord
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
 
@@ -50,15 +50,16 @@ def test_every_actual_tool_has_committed_gateway_and_request_records(manager):
             if e.payload.get("call_id") == event.payload["call_id"]
         ]
         assert [e.event_type for e in same_call] == [
+            "RISK_ASSESSED",
             "GATEWAY_ALLOWED",
             "TOOL_REQUESTED",
             "TOOL_EXECUTION_STARTED",
             "TOOL_SUCCEEDED",
         ]
         assert len({e.payload["decision_id"] for e in same_call}) == 1
-        assert len({e.payload["request_sha256"] for e in same_call}) == 1
+        assert len({e.payload["request_sha256"] for e in same_call[1:]}) == 1
         assert same_call[0].agent_id == result.agent_id
-        assert same_call[0].payload["authorization_implemented"] is True
+        assert same_call[1].payload["authorization_implemented"] is True
         assert "gateway_proof" not in str([e.payload for e in same_call])
 
 
@@ -83,6 +84,7 @@ def test_an_independent_connection_sees_audit_before_actual_dispatch(engine):
                     if event.payload.get("call_id") == str(handle.request.call_id)
                 ]
                 assert [event.event_type for event in chain] == [
+                    "RISK_ASSESSED",
                     "GATEWAY_ALLOWED",
                     "TOOL_REQUESTED",
                     "TOOL_EXECUTION_STARTED",
@@ -107,6 +109,11 @@ def test_an_independent_connection_sees_audit_before_actual_dispatch(engine):
                 )
             )
             session.execute(delete(Event).where(Event.session_id == created.id))
+            session.execute(
+                delete(RiskAssessmentRecord).where(
+                    RiskAssessmentRecord.session_id == created.id
+                )
+            )
             session.execute(delete(AgentSession).where(AgentSession.id == created.id))
             if reports:
                 session.execute(delete(Resource).where(Resource.id.in_(reports)))
@@ -249,5 +256,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 9 and runtime["gateway"]["mandatory"] is True
+        assert runtime["phase"] == 10 and runtime["gateway"]["mandatory"] is True
         assert runtime["gateway"]["authorization_implemented"] is True

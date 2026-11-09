@@ -17,8 +17,9 @@ from app.seed import fixture_id, seed_foundation
 pytestmark = pytest.mark.database
 
 
-def test_migration_created_all_five_entities_and_current_revision(engine):
+def test_migration_created_all_six_entities_and_current_revision(engine):
     assert set(inspect(engine).get_table_names()) == {
+        "risk_assessments",
         "alembic_version",
         "agents",
         "agent_sessions",
@@ -221,6 +222,8 @@ def test_runtime_role_cannot_change_schema_events_or_connect_to_test_database():
                 "CREATE TABLE public.phase3_permission_probe (id integer)",
                 "UPDATE events SET event_type = event_type WHERE false",
                 "DELETE FROM events WHERE false",
+                "UPDATE risk_assessments SET score = score WHERE false",
+                "DELETE FROM risk_assessments WHERE false",
             ):
                 with pytest.raises(DBAPIError) as error, connection.begin():
                     connection.execute(text(statement))

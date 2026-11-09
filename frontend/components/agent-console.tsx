@@ -3,6 +3,7 @@
 import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { RiskContributions } from "@/components/risk-contributions";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
 
@@ -413,6 +414,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                   </a>
                 </div>
               )}
+              <RiskContributions assessments={session.risk_assessments ?? []} />
               <ol
                 className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"
                 aria-label="Stored session events"
@@ -435,7 +437,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                           {event.payload.policy_decision.reason}
                         </span>
                       )}
-                      {event.schema_version === 2 && event.evidence && (
+                      {event.schema_version >= 2 && event.evidence && (
                         <span className="mt-1 block break-all font-mono text-[10px] text-muted-foreground">
                           Event {event.event_id.slice(0, 8)} · {event.evidence.action.outcome}
                           {event.evidence.redacted_paths.length > 0

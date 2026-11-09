@@ -15,7 +15,7 @@ from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
 from app.lab.bootstrap import bootstrap
 from app.main import create_app
-from app.models import AgentSession, Event, Tool
+from app.models import AgentSession, Event, RiskAssessmentRecord, Tool
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
 
@@ -215,6 +215,11 @@ def test_two_concurrent_run_requests_cannot_execute_one_session_twice(engine):
     finally:
         with Session(engine) as session, session.begin():
             session.execute(delete(Event).where(Event.session_id == created.id))
+            session.execute(
+                delete(RiskAssessmentRecord).where(
+                    RiskAssessmentRecord.session_id == created.id
+                )
+            )
             session.execute(delete(AgentSession).where(AgentSession.id == created.id))
 
 

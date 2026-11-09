@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from app.authorization.static import digest
-from app.events.schema import EvidenceV2
+from app.events.schema import EvidenceV2, EvidenceV3
 from app.models import (
     AgentStatus,
     ResourceStatus,
@@ -71,7 +71,8 @@ class EventRead(BaseModel):
     span_id: str | None = None
     invocation_id: UUID | None = None
     action_stage: str | None = None
-    evidence: EvidenceV2 | None = None
+    evidence: EvidenceV2 | EvidenceV3 | None = None
+    risk_assessment_id: UUID | None = None
     record_sha256: str | None = None
     evidence_status: str = "legacy_untraced"
 
@@ -87,13 +88,18 @@ class EventRead(BaseModel):
                     self.invocation_id,
                     self.action_stage,
                     self.record_sha256,
+                    self.risk_assessment_id,
                 )
             ):
                 raise ValueError(
                     "Legacy evidence cannot acquire invented trace metadata."
                 )
             return self
-        if self.schema_version != 2 or self.evidence is None:
+        if (
+            self.schema_version not in (2, 3)
+            or self.evidence is None
+            or self.evidence.schema_version != self.schema_version
+        ):
             raise ValueError("Unsupported event evidence version.")
         value = self.evidence
         common = (
@@ -107,6 +113,8 @@ class EventRead(BaseModel):
             and value.trace.span_id == self.span_id
             and value.action.invocation_id == self.invocation_id
             and value.action.stage == self.action_stage
+            and (value.risk.assessment_id if value.risk else None)
+            == self.risk_assessment_id
         )
         if (
             not common
@@ -117,7 +125,7 @@ class EventRead(BaseModel):
             )
         ):
             raise ValueError("Stored event integrity mismatch.")
-        self.evidence_status = "verified_v2"
+        self.evidence_status = f"verified_v{self.schema_version}"
         return self
 
 

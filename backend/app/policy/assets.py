@@ -12,8 +12,8 @@ from app.controlled.contracts import ExecutionError
 from app.controlled.storage import PROJECT_ROOT, reject_links
 from app.seed import fixture_id
 
-POLICY_ROOT = PROJECT_ROOT / "policies" / "opa" / "v1"
-VERSION = "opa-auth-v1"
+POLICY_ROOT = PROJECT_ROOT / "policies" / "opa" / "v2"
+VERSION = "opa-auth-v2"
 MODULES = ("authorization.rego", "api.rego")
 
 

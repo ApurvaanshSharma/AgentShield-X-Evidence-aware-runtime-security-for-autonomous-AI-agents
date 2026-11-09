@@ -75,3 +75,5 @@ All requirements below are mandatory within the complete-project scope unless ex
 Requirements link to acceptance phases; threats link to requirement IDs; research questions link to hypotheses and measured endpoints. Implementation tests will add references to these IDs when created. A reference to a planned test is not evidence that the test exists.
 
 Change a requirement through the [decision log](decision-log.md). Preserve its ID where its meaning remains stable; assign a new ID for a materially different requirement. Report all runtime verification as **Not yet tested** until the relevant implementation exists.
+
+Phase 10 status: RI-01/RI-02 have exact arithmetic, reproducible stored inputs/contributions, configurable validated thresholds and actual advisory execution evidence. Live complete scores intentionally remain null until Phase 11 supplies sequence evidence; the implemented seven calculators are separately tested with complete synthetic facts. PO-03 has a real OPA low-provisional-score denial with zero dispatch. No behavior detector, session-risk state, dynamic response or research efficacy is claimed. See [the Phase 10 review](phase-10-review.md).

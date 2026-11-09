@@ -22,11 +22,20 @@ class DecisionScope(BaseModel):
     records: dict[str, list[str]] = Field(max_length=20)
 
 
+class RiskFacts(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_valid: bool
+    grant_permitted: bool
+    task_permitted: bool
+    export_permitted: bool
+    target_keys: list[str] = Field(max_length=20)
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     effect: Literal["ALLOW", "DENY", "APPROVAL_REQUIRED", "RESTRICT"]
     reason: str = Field(pattern=r"^[A-Z][A-Z0-9_]{1,79}$")
-    policy_version: Literal["opa-auth-v1"]
+    policy_version: Literal["opa-auth-v2"]
     data_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     request_id: str
     input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -34,6 +43,7 @@ class Decision(BaseModel):
     search_document_ids: list[str] = Field(max_length=20)
     document_ids: list[str] = Field(max_length=20)
     restrictions: list[str] = Field(max_length=20)
+    risk_facts: RiskFacts
 
 
 class PolicyClient:
@@ -170,6 +180,16 @@ class PolicyClient:
                 result.reason != "AUTHORIZED_OPA_POLICY" or result.restrictions
             ):
                 raise ValueError("Conflicting allow result.")
+            if (
+                result.effect == "ALLOW"
+                and facts.get("kind") == "action"
+                and not (
+                    result.risk_facts.context_valid
+                    and result.risk_facts.grant_permitted
+                    and result.risk_facts.task_permitted
+                )
+            ):
+                raise ValueError("Conflicting policy grant/scope facts.")
             if result.effect == "RESTRICT" and not result.restrictions:
                 raise ValueError("Missing restrictions.")
         except KeyError, TypeError, ValueError, ValidationError:

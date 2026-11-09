@@ -28,6 +28,7 @@ class EmptyCommand(StrictModel):
 
 
 class SessionDetail(SessionRead):
+    risk_assessments: list[dict] = Field(default_factory=list, max_length=20)
     authorization: dict | None = None
     max_steps: int
     timeout_seconds: int

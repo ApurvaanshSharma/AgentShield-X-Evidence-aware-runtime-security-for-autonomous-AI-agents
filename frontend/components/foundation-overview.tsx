@@ -86,6 +86,13 @@ const milestones = [
     phase: "09",
     name: "Events and telemetry",
     description: "Durable events linked to diagnostic traces.",
+    state: "Accepted",
+    icon: Activity,
+  },
+  {
+    phase: "10",
+    name: "Explainable action risk",
+    description: "Reproducible contributions with explicit evidence gaps.",
     state: "Current",
     icon: Activity,
   },
@@ -217,7 +224,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 09 / EVENTS AND TELEMETRY
+              PHASE 10 / EXPLAINABLE ACTION RISK
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -463,7 +470,7 @@ export function FoundationOverview() {
             <p className="text-xs leading-5 text-muted-foreground">
               <span className="font-medium text-foreground">An honest foundation.</span> This
               workspace reports actual mock-agent runs, role/task policy checks and stored gateway
-              decisions. Typed audit events and OpenTelemetry spans now share correlation IDs.
+              decisions. Action risk contributions now link to typed audit events and actual traces.
               Incidents and research metrics follow their phases.
             </p>
           </div>

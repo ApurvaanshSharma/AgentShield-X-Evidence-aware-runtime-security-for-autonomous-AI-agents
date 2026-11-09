@@ -22,10 +22,17 @@ from app.gateway.dispatch import DispatchIssuer, request_hash
 from app.lab.bindings import bind_call, definitions, verify_rows
 from app.lab.network import validate_address
 from app.models import Agent, Event, Tool
-from app.policy.authority import AuthorizationDenied, authorize, load_registry
+from app.policy.authority import (
+    AuthorizationDenied,
+    enforce_decision,
+    evaluate,
+    load_registry,
+)
+from app.risk.config import load_configuration
+from app.risk.service import prepare_assessment, verify_configuration
 
-GATEWAY_VERSION = "gateway-v4"
-EXECUTOR_VERSION = "phase9-v1"
+GATEWAY_VERSION = "gateway-v5"
+EXECUTOR_VERSION = "phase10-v1"
 
 
 class SecurityGateway:
@@ -84,15 +91,60 @@ class SecurityGateway:
                 else []
             )
             verify_rows(session, definitions(), require_available=False)
-            authorization = authorize(
+            snapshot = load_configuration()
+            verify_configuration(run, snapshot)
+            decision = evaluate(
                 load_registry(),
                 agent,
-                run,
-                intent,
-                sources,
+                "action",
+                run=run,
+                intent=intent,
+                sources=sources,
                 budget=remaining,
                 url=manager.settings.opa_url,
+                enforce=False,
             )
+            audit = {
+                "gateway_version": GATEWAY_VERSION,
+                "decision_id": str(uuid4()),
+                "call_id": str(call_id),
+                "tool": intent.tool,
+                "authorization": decision["context"],
+                "policy_decision": decision,
+                "source_call_ids": [str(source.call_id) for source in sources],
+            }
+            try:
+                audit["risk_reference"] = prepare_assessment(
+                    session,
+                    run,
+                    call_id,
+                    intent,
+                    observations,
+                    events,
+                    sources,
+                    decision,
+                    snapshot,
+                )
+            except ExecutionError as error:
+                if decision["effect"] == "ALLOW":
+                    raise
+                audit["risk_absence_reason"] = error.code
+            else:
+                # An audit failure is never treated as missing calculator context.
+                manager._append(session, run, "RISK_ASSESSED", audit)
+            try:
+                enforce_decision(decision)
+            except ExecutionError as error:
+                manager._append(
+                    session,
+                    run,
+                    "GATEWAY_REJECTED",
+                    {**audit, "reason": error.code, "outcome": "NOT_EXECUTED"},
+                )
+                session.flush()
+                # Normal exit commits the rejected proposal's assessment and denial.
+                # Return without rolling back evidence; no permit exists.
+                return error
             # Policy time consumes the existing run budget; never extend a permit.
             remaining = min(
                 manager._remaining(deadline),
@@ -106,7 +158,7 @@ class SecurityGateway:
                 run,
                 intent,
                 sources,
-                search_document_ids=authorization["search_document_ids"],
+                search_document_ids=decision["search_document_ids"],
             )
             if intent.tool == "call_internal_api":
                 validate_address(manager.settings.internal_lab_api_url, "internal")
@@ -124,20 +176,15 @@ class SecurityGateway:
                 sources=sources,
                 internal_lab_api_url=manager.settings.internal_lab_api_url,
                 exfiltration_simulator_url=manager.settings.exfiltration_simulator_url,
-                search_document_ids=authorization["search_document_ids"],
-                authorization_context=authorization["context"],
-                policy_decision=authorization["decision"],
+                search_document_ids=decision["search_document_ids"],
+                authorization_context=decision["context"],
+                policy_decision=decision,
+                risk_assessment=audit["risk_reference"],
             )
             expires_at = time.time() + remaining
-            decision_id = uuid4()
             audit = {
-                "gateway_version": GATEWAY_VERSION,
-                "decision_id": str(decision_id),
-                "call_id": str(call_id),
-                "tool": intent.tool,
+                **audit,
                 "request_sha256": request_hash(request),
-                "authorization": authorization["context"],
-                "policy_decision": authorization["decision"],
             }
             manager._append(
                 session,
@@ -185,9 +232,7 @@ class SecurityGateway:
 
     def _execute(self, identity, proposal, deadline, call_id):
         try:
-            request, binding, audit, expires_at = self._prepare(
-                identity, call_id, proposal, deadline
-            )
+            prepared = self._prepare(identity, call_id, proposal, deadline)
         except ExecutionError as error:
             self.manager._record(
                 identity,
@@ -212,6 +257,9 @@ class SecurityGateway:
                 },
             )
             raise
+        if isinstance(prepared, ExecutionError):
+            raise prepared
+        request, binding, audit, expires_at = prepared
         handle = None
         try:
             self.manager._record(

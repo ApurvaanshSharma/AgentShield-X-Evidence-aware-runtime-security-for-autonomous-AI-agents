@@ -51,8 +51,8 @@ def test_real_events_join_sdk_spans_and_original_source_handles(manager):
         range(1, len(result.events) + 1)
     )
     assert all(
-        e.schema_version == 2
-        and e.evidence_status == "verified_v2"
+        e.schema_version == 3
+        and e.evidence_status == "verified_v3"
         and e.trace_id == result.trace_id
         for e in result.events
     )
@@ -75,12 +75,14 @@ def test_real_events_join_sdk_spans_and_original_source_handles(manager):
     for call in {e.invocation_id for e in result.events if e.invocation_id}:
         chain = [e for e in result.events if e.invocation_id == call]
         assert [e.action_stage for e in chain] == [
+            "ASSESSMENT",
             "DECISION",
             "REQUEST",
             "START",
             "OUTCOME",
         ]
         assert [e.evidence.action.outcome for e in chain] == [
+            "ASSESSED",
             "ADMITTED",
             "REQUESTED",
             "DISPATCH_ATTEMPTED",
@@ -97,7 +99,7 @@ def test_real_events_join_sdk_spans_and_original_source_handles(manager):
         original.event_type == "TOOL_SUCCEEDED"
         and original.invocation_id == source.invocation_id
     )
-    assert report.evidence.risk is None
+    assert report.evidence.risk is not None
 
 
 def test_export_failure_does_not_erase_audit_or_change_authorized_execution(manager):
@@ -113,7 +115,7 @@ def test_export_failure_does_not_erase_audit_or_change_authorized_execution(mana
     assert manager.telemetry.health()["dropped"] > 0
     assert len([e for e in result.events if e.event_type == "TOOL_SUCCEEDED"]) == 3
     assert all(
-        e.evidence_status == "verified_v2" for e in manager.detail(result.id).events
+        e.evidence_status == "verified_v3" for e in manager.detail(result.id).events
     )
 
 
@@ -237,10 +239,9 @@ def test_audit_redaction_preserves_operational_report_and_trace_privacy(manager)
 def test_downgrade_refuses_existing_version2_evidence(manager, session, monkeypatch):
     create(manager)
     path = (
-        Path(__file__).resolve().parents[1]
-        / "migrations/versions/0003_correlated_events.py"
+        Path(__file__).resolve().parents[1] / "migrations/versions/0004_action_risk.py"
     )
-    spec = importlib.util.spec_from_file_location("phase9_migration_test", path)
+    spec = importlib.util.spec_from_file_location("phase10_migration_test", path)
     migration = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(migration)
     monkeypatch.setattr(migration.op, "get_bind", lambda: session.connection())
@@ -276,6 +277,6 @@ def test_maximum_action_budget_keeps_the_final_event_visible(manager):
     pending = create(manager, max_steps=20, timeout_seconds=60)
     result = manager.run(pending.id)
     assert result.stop_reason == "MAX_STEPS_EXCEEDED" and result.steps_used == 20
-    assert len(result.events) == 103
+    assert len(result.events) == 123
     assert result.events[-1].event_type == "SESSION_FAILED"
-    assert result.events[-1].sequence_number == 103
+    assert result.events[-1].sequence_number == 123

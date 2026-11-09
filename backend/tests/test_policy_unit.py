@@ -85,6 +85,13 @@ def protocol(monkeypatch, mutate=lambda value: value):
                 "search_document_ids": [],
                 "document_ids": ["quarterly-brief"],
                 "restrictions": [],
+                "risk_facts": {
+                    "context_valid": False,
+                    "grant_permitted": True,
+                    "task_permitted": True,
+                    "export_permitted": False,
+                    "target_keys": [],
+                },
             }
         }
         return mutate(value)
@@ -120,7 +127,7 @@ def test_explicit_allow_requires_loaded_artifact_checks(monkeypatch):
         ("effect", "UNKNOWN"),
         ("reason", "unexpected reason"),
         ("reason", "DENIED"),
-        ("policy_version", "opa-auth-v2"),
+        ("policy_version", "opa-auth-v3"),
         ("data_sha256", "0" * 64),
         ("request_id", "00000000-0000-4000-8000-000000000000"),
         ("input_sha256", "0" * 64),

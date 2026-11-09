@@ -11,7 +11,7 @@ export type AuthorizedAgent = {
   workflows: { id: Workflow; document_ids: string[] }[];
 };
 export type AuthorizationContext = {
-  version: "opa-auth-v1" | "static-auth-v1";
+  version: "opa-auth-v2" | "opa-auth-v1" | "static-auth-v1";
   role: LabRole;
   agent_id: string;
   session_id: string;
@@ -20,9 +20,9 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 9;
+  phase: 10;
   gateway: {
-    version: "gateway-v4";
+    version: "gateway-v5";
     mandatory: true;
     authorization_implemented: true;
     policy_implemented: true;
@@ -33,8 +33,8 @@ export type RuntimeInfo = {
   workflows: { id: Workflow; name: string; default_document: string; required_tools: string[] }[];
   lab_services: Record<string, { status: string }>;
   authorized_agents: AuthorizedAgent[];
-  authorization_version: "opa-auth-v1";
-  event_schema_version: 2;
+  authorization_version: "opa-auth-v2";
+  event_schema_version: 3;
 };
 
 export type LabInventory = {
@@ -52,6 +52,29 @@ export type LabInventory = {
   }[];
 };
 
+export type RiskAssessment = {
+  id: string;
+  record_sha256: string;
+  report: {
+    action_sequence: number;
+    model_version: "RISK-v0.1";
+    completeness: "SEQUENCE_PENDING" | "COMPLETE";
+    score: number | null;
+    provisional_score: number;
+    score_lower: number;
+    score_upper: number;
+    provisional_level: string;
+    upper_level: string;
+    facts: {
+      tool: string;
+      invocation_id: string;
+      source_event_ids: string[];
+      source_origins: string[];
+    };
+    contributions: Record<string, { display_points: string; reason: string; weight: string }>;
+  };
+};
+
 export type SessionDetail = {
   id: string;
   goal: string;
@@ -65,13 +88,14 @@ export type SessionDetail = {
   receipt_url?: string | null;
   authorization?: AuthorizationContext | null;
   trace_id?: string | null;
+  risk_assessments?: RiskAssessment[];
   events: {
     event_id: string;
     event_type: string;
     sequence_number: number;
     timestamp: string;
-    schema_version: 1 | 2;
-    evidence_status?: "legacy_untraced" | "verified_v2";
+    schema_version: 1 | 2 | 3;
+    evidence_status?: "legacy_untraced" | "verified_v2" | "verified_v3";
     trace_id?: string | null;
     span_id?: string | null;
     evidence?: { action: { outcome: string }; redacted_paths: string[] } | null;
@@ -126,7 +150,7 @@ function eventPayload(value: unknown): boolean {
     policy == null ||
     (record(policy) &&
       ["ALLOW", "DENY", "APPROVAL_REQUIRED", "RESTRICT"].includes(String(policy.effect)) &&
-      policy.policy_version === "opa-auth-v1" &&
+      ["opa-auth-v1", "opa-auth-v2"].includes(String(policy.policy_version)) &&
       typeof policy.reason === "string" &&
       typeof policy.request_id === "string" &&
       uuid.test(policy.request_id) &&
@@ -137,7 +161,7 @@ function eventPayload(value: unknown): boolean {
 function authorization(value: unknown): boolean {
   return (
     record(value) &&
-    ["opa-auth-v1", "static-auth-v1"].includes(String(value.version)) &&
+    ["opa-auth-v1", "opa-auth-v2", "static-auth-v1"].includes(String(value.version)) &&
     knownRole(value.role) &&
     knownWorkflow(value.workflow) &&
     typeof value.agent_id === "string" &&
@@ -152,9 +176,16 @@ function authorization(value: unknown): boolean {
 }
 function eventEvidence(value: Record<string, unknown>): boolean {
   if (value.schema_version === 1) return value.trace_id == null && value.evidence == null;
+  if (value.schema_version === 3) {
+    if (!record(value.evidence) || value.evidence.schema_version !== 3) return false;
+    const risk = value.evidence.risk;
+    if (risk != null && (!record(risk) || risk.assessment_id !== value.risk_assessment_id))
+      return false;
+    if (risk == null && value.risk_assessment_id != null) return false;
+  }
   if (
-    value.schema_version !== 2 ||
-    value.evidence_status !== "verified_v2" ||
+    ![2, 3].includes(Number(value.schema_version)) ||
+    value.evidence_status !== `verified_v${value.schema_version}` ||
     typeof value.trace_id !== "string" ||
     !traceID.test(value.trace_id) ||
     typeof value.span_id !== "string" ||
@@ -172,6 +203,7 @@ function eventEvidence(value: Record<string, unknown>): boolean {
     value.evidence.trace.span_id === value.span_id &&
     typeof value.evidence.action.outcome === "string" &&
     [
+      "ASSESSED",
       "NOT_APPLICABLE",
       "ADMITTED",
       "REQUESTED",
@@ -188,6 +220,125 @@ function eventEvidence(value: Record<string, unknown>): boolean {
     Array.isArray(value.evidence.redacted_paths) &&
     value.evidence.redacted_paths.every((path) => typeof path === "string")
   );
+}
+const features = [
+  "source",
+  "privilege",
+  "resource",
+  "action",
+  "behavior",
+  "sequence",
+  "exfiltration",
+];
+const hash = /^[0-9a-f]{64}$/;
+function score(value: unknown): value is number {
+  return Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 100;
+}
+function validAssessments(session: Record<string, unknown>): boolean {
+  if (session.risk_assessments == null)
+    return (
+      !Array.isArray(session.events) ||
+      session.events.every((event) => !record(event) || event.schema_version !== 3)
+    );
+  if (!Array.isArray(session.risk_assessments) || session.risk_assessments.length > 20)
+    return false;
+  if (
+    new Set(session.risk_assessments.map((row) => (record(row) ? row.id : null))).size !==
+    session.risk_assessments.length
+  )
+    return false;
+  if (
+    Array.isArray(session.events) &&
+    !session.events.every((event) => {
+      if (
+        !record(event) ||
+        event.schema_version !== 3 ||
+        !record(event.evidence) ||
+        event.evidence.risk == null
+      )
+        return true;
+      const ref = event.evidence.risk;
+      if (!record(ref) || !Array.isArray(session.risk_assessments)) return false;
+      const row = session.risk_assessments.find(
+        (item) => record(item) && item.id === ref.assessment_id,
+      );
+      if (!record(row) || !record(row.report)) return false;
+      const report = row.report;
+      return (
+        ref.record_sha256 === row.record_sha256 &&
+        record(report.facts) &&
+        report.facts.invocation_id === event.invocation_id &&
+        [
+          "model_version",
+          "completeness",
+          "score",
+          "provisional_score",
+          "score_lower",
+          "score_upper",
+          "provisional_level",
+          "upper_level",
+        ].every((key) => ref[key] === report[key])
+      );
+    })
+  )
+    return false;
+  return session.risk_assessments.every((row) => {
+    if (!record(row) || !record(row.report) || !record(row.report.facts)) return false;
+    const r = row.report;
+    if (!record(r.facts)) return false;
+    return (
+      typeof row.id === "string" &&
+      uuid.test(row.id) &&
+      r.id === row.id &&
+      row.session_id === session.id &&
+      r.facts.session_id === session.id &&
+      typeof row.record_sha256 === "string" &&
+      hash.test(row.record_sha256) &&
+      r.model_version === "RISK-v0.1" &&
+      r.control_effect === "ADVISORY_ONLY_PHASE_10" &&
+      score(r.score_lower) &&
+      score(r.score_upper) &&
+      r.score_upper >= r.score_lower &&
+      r.provisional_score === r.score_lower &&
+      ((r.completeness === "SEQUENCE_PENDING" && r.score === null) ||
+        (r.completeness === "COMPLETE" &&
+          r.score === r.score_lower &&
+          r.score_upper === r.score_lower)) &&
+      ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(String(r.provisional_level)) &&
+      ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(String(r.upper_level)) &&
+      typeof r.facts.tool === "string" &&
+      typeof r.facts.invocation_id === "string" &&
+      uuid.test(r.facts.invocation_id) &&
+      Number.isInteger(r.action_sequence) &&
+      Number(r.action_sequence) >= 1 &&
+      Number(r.action_sequence) <= 20 &&
+      Array.isArray(r.facts.source_event_ids) &&
+      r.facts.source_event_ids.every((id) => typeof id === "string" && uuid.test(id)) &&
+      Array.isArray(r.facts.source_origins) &&
+      r.facts.source_origins.every((origin) =>
+        ["SERVER_OWNED", "UNKNOWN", "UNTRUSTED_EXTERNAL"].includes(String(origin)),
+      ) &&
+      record(r.contributions) &&
+      Object.keys(r.contributions).length === 7 &&
+      features.every((name) => {
+        if (!record(r.contributions)) return false;
+        const c = r.contributions[name];
+        return (
+          record(c) &&
+          typeof c.reason === "string" &&
+          /^[A-Z][A-Z0-9_]+$/.test(c.reason) &&
+          typeof c.weight === "string" &&
+          /^\d+(\.\d+)?$/.test(c.weight) &&
+          (c.display_points === "NOT_EVALUATED"
+            ? name === "sequence" &&
+              r.completeness === "SEQUENCE_PENDING" &&
+              c.points === null &&
+              c.feature === null
+            : typeof c.display_points === "string" && /^\d+\.\d{3}$/.test(c.display_points))
+        );
+      })
+    );
+  });
 }
 function validPayload(value: unknown, path: string): boolean {
   if (!record(value)) return false;
@@ -214,14 +365,14 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 9 &&
+      value.phase === 10 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v4" &&
+      value.gateway.version === "gateway-v5" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === true &&
-      value.authorization_version === "opa-auth-v1" &&
-      value.event_schema_version === 2 &&
+      value.authorization_version === "opa-auth-v2" &&
+      value.event_schema_version === 3 &&
       Array.isArray(value.authorized_agents) &&
       value.authorized_agents.length <= 3 &&
       value.authorized_agents.every(
@@ -301,6 +452,7 @@ function validPayload(value: unknown, path: string): boolean {
     (value.receipt_url == null ||
       (typeof value.receipt_url === "string" &&
         /^\/api\/lab\/receipts\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(value.receipt_url))) &&
+    validAssessments(value) &&
     Array.isArray(value.events) &&
     value.events.length <= 150 &&
     value.events.every(

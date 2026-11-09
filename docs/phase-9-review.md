@@ -1,6 +1,6 @@
 # Phase 9 review and validation record
 
-Prepared 9 November 2026 after explicit Phase 8 acceptance. Engineering validation **PASSED**; student acceptance **PENDING**. Phase 10 has not started.
+Prepared 9 November 2026 after explicit Phase 8 acceptance. Engineering validation **PASSED**; student acceptance **ACCEPTED** on 9 November 2026: “Phase 9 complete”. This is a historical validation record; [Phase 10](phase-10-guide.md) documents current behavior.
 
 ## Delivered scope
 
@@ -49,4 +49,4 @@ Final repository checks validated 56 Markdown files, 1,177 local links, 499 head
 - [ ] Review actual exporter outage: audit/session complete, explicit lost diagnostics, exact file restoration and new-run recovery.
 - [ ] Read the [guide](phase-9-guide.md), [complete source](phase-9-source-walkthrough.md), redaction/observation behavior and limits, then explicitly accept Phase 9.
 
-Six development services remain running. **Phase 9 awaits student acceptance. Phase 10 has not started.**
+Six development services remain running. **Phase 9 was accepted on 9 November 2026.** Phase 10 began after explicit confirmation.

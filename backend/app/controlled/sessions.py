@@ -32,7 +32,7 @@ from app.gateway.runtime import EXECUTOR_VERSION, GATEWAY_VERSION, SecurityGatew
 from app.lab.bindings import definitions, document_identity, verify_rows
 from app.lab.catalog import catalog_hash, document_choices, load_catalog
 from app.lab.network import service_health
-from app.models import Agent, AgentSession, Event, Resource, Tool
+from app.models import Agent, AgentSession, Event, Resource, RiskAssessmentRecord, Tool
 from app.policy.authority import (
     allowed_documents,
     load_registry,
@@ -40,6 +40,9 @@ from app.policy.authority import (
     scope_for,
     verify_session,
 )
+from app.risk.config import load_configuration
+from app.risk.service import health as risk_health
+from app.risk.service import read_assessment, verify_configuration
 from app.schemas.catalog import EventRead
 from app.schemas.execution import CreateSession, SessionDetail
 from app.seed import fixture_id
@@ -190,7 +193,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 9,
+                "phase": 10,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -205,8 +208,9 @@ class SessionManager:
                 "local_model_configured": bool(self.settings.model_name),
                 "runtime_security_implemented": True,
                 "authorized_agents": authorized_agents,
-                "authorization_version": "opa-auth-v1",
-                "event_schema_version": 2,
+                "authorization_version": "opa-auth-v2",
+                "event_schema_version": 3,
+                "risk": risk_health(),
                 "telemetry": self.telemetry.health(),
                 "gateway": {
                     "version": GATEWAY_VERSION,
@@ -219,6 +223,7 @@ class SessionManager:
     @traced_operation("session.create")
     def create(self, command: CreateSession):
         self.database.check_ready()
+        risk = load_configuration()
         target_id = command.target_document_id or next(
             item["default_document"]
             for item in WORKFLOWS
@@ -248,6 +253,10 @@ class SessionManager:
                 timeout_seconds=command.timeout_seconds,
                 execution_config={
                     "version": EXECUTOR_VERSION,
+                    "risk_configuration": {
+                        **risk.binding(),
+                        "configuration": risk.configuration.model_dump(mode="json"),
+                    },
                     "provider": agent.provider,
                     "target_document_id": target_id,
                     "workflow": command.workflow,
@@ -298,6 +307,39 @@ class SessionManager:
                 .limit(150)
             ).all()
             result.events = [EventRead.model_validate(event) for event in events]
+            result.risk_assessments = [
+                read_assessment(row)
+                for row in session.scalars(
+                    select(RiskAssessmentRecord)
+                    .where(RiskAssessmentRecord.session_id == identity)
+                    .order_by(RiskAssessmentRecord.action_sequence)
+                    .limit(20)
+                )
+            ]
+            assessments = {row["id"]: row for row in result.risk_assessments}
+            for event in result.events:
+                reference = event.evidence.risk if event.evidence else None
+                if reference is not None:
+                    row = assessments.get(str(reference.assessment_id))
+                    if (
+                        row is None
+                        or row["invocation_id"] != str(event.invocation_id)
+                        or any(
+                            getattr(reference, key) != row["report"][key]
+                            for key in (
+                                "model_version",
+                                "completeness",
+                                "score",
+                                "provisional_score",
+                                "score_lower",
+                                "score_upper",
+                                "provisional_level",
+                                "upper_level",
+                            )
+                        )
+                        or reference.record_sha256 != row["record_sha256"]
+                    ):
+                        raise ExecutionError("RISK_RECORD_INVALID")
             if run.artifact_id is not None:
                 artifact = session.get(Resource, run.artifact_id)
                 result.report_sensitivity = artifact.sensitivity if artifact else None
@@ -362,6 +404,7 @@ class SessionManager:
             ):
                 raise SessionError("AGENT_UNAVAILABLE")
             verify_session(load_registry(), agent, run, url=self.settings.opa_url)
+            verify_configuration(run, load_configuration())
             run.status, run.started_at = "RUNNING", datetime.now(UTC)
             self._append(session, run, "SESSION_STARTED", {"provider": agent.provider})
             return SessionDetail.model_validate(run), dict(run.execution_config)

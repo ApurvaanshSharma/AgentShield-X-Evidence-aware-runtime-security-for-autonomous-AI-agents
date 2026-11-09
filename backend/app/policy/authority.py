@@ -39,6 +39,7 @@ def evaluate(
     sources=(),
     budget=3.0,
     url=None,
+    enforce=True,
 ):
     assets = load_assets()
     if digest(registry.model_dump(mode="json")) != digest(
@@ -90,6 +91,12 @@ def evaluate(
         decision = PolicyClient(url).decide(assets, facts, budget=budget)
         if span is not None:
             span.set_attribute("policy_request_id", decision["request_id"])
+    if enforce:
+        enforce_decision(decision)
+    return decision
+
+
+def enforce_decision(decision):
     if decision["effect"] == "DENY":
         error = AuthorizationDenied(decision["reason"], decision["context"])
         error.policy_decision = decision
@@ -102,7 +109,6 @@ def evaluate(
         )
         error.policy_decision = decision
         raise error
-    return decision
 
 
 def allowed_documents(registry, agent, workflow, *, url=None):

@@ -67,6 +67,7 @@ def engine():
             ).one() == ("agentshieldx_test", "agentshieldx_test")
             allowed = {
                 "alembic_version",
+                "risk_assessments",
                 "agents",
                 "agent_sessions",
                 "events",
@@ -79,7 +80,8 @@ def engine():
             command.upgrade(config, "head")
             command.check(config)
             # Exact test DB/role/table guards above authorize disposable test reset.
-            connection.execute(text("DELETE FROM events WHERE schema_version = 2"))
+            connection.execute(text("DELETE FROM events WHERE schema_version IN (2,3)"))
+            connection.execute(text("DELETE FROM risk_assessments"))
             connection.commit()
             command.downgrade(config, "base")
             assert set(inspect(connection).get_table_names()) == {"alembic_version"}

@@ -9,11 +9,12 @@ from sqlalchemy import func, select
 
 from app.authorization.static import OPERATIONS, digest
 from app.controlled.contracts import ExecutionError
-from app.events.schema import EvidenceV2
+from app.events.schema import EvidenceV3
 from app.models import Event, Tool
 from app.telemetry.runtime import CURRENT, current_trace
 
 STAGES = {
+    "RISK_ASSESSED": ("ASSESSMENT", "ASSESSED"),
     "GATEWAY_ALLOWED": ("DECISION", "ADMITTED"),
     "GATEWAY_REJECTED": ("DECISION", "NOT_EXECUTED"),
     "TOOL_REQUESTED": ("REQUEST", "REQUESTED"),
@@ -105,7 +106,12 @@ def append_event(
             or payload.get("resource_binding", {}).get("target_resource_id")
             or payload.get("result", {}).get("target_resource_id")
         )
-        decision, absence = None, {"risk": "NOT_IMPLEMENTED_PHASE_10"}
+        risk = payload.get("risk_reference")
+        decision, absence = None, {}
+        if risk is None:
+            absence["risk"] = payload.get(
+                "risk_absence_reason", "NO_ASSESSABLE_ACTION_CONTEXT"
+            )
         if policy := payload.get("policy_decision"):
             decision = {
                 "gateway_decision_id": payload["decision_id"],
@@ -130,7 +136,9 @@ def append_event(
         if call is None:
             absence["invocation"] = "SESSION_LIFECYCLE_OR_PROVIDER_PLAN"
         component = (
-            "gateway"
+            "risk"
+            if event_type == "RISK_ASSESSED"
+            else "gateway"
             if event_type.startswith("GATEWAY_")
             else (
                 "tool"
@@ -156,7 +164,7 @@ def append_event(
                 if actor_kind == "LOCAL_OPERATOR"
                 else "SYSTEM_COMPONENT"
             )
-        evidence = EvidenceV2(
+        evidence = EvidenceV3(
             event_id=identity,
             session_id=run.id,
             agent_id=run.agent_id,
@@ -178,6 +186,7 @@ def append_event(
             sources=sources,
             caused_by_event_ids=[prior[-1].id] if prior else [],
             decision=decision,
+            risk=risk,
             absence_reasons=absence,
             payload_sha256=digest(safe_payload),
             redacted_paths=redacted,
@@ -189,7 +198,8 @@ def append_event(
             sequence_number=sequence,
             event_type=event_type,
             timestamp=timestamp,
-            schema_version=2,
+            schema_version=3,
+            risk_assessment_id=UUID(risk["assessment_id"]) if risk else None,
             tool_id=tool_id,
             resource_id=resource_id,
             trace_id=trace["trace_id"],
@@ -210,7 +220,7 @@ def append_event(
                 "event_id": str(identity),
                 "event_type": event_type,
                 "sequence_number": sequence,
-                "schema_version": 2,
+                "schema_version": 3,
             },
         )
         return identity

@@ -213,20 +213,28 @@ class Event(Base):
             "session_id", "sequence_number", name="uq_events_session_sequence"
         ),
         CheckConstraint("sequence_number > 0", name="positive_sequence"),
-        CheckConstraint("schema_version IN (1,2)", name="schema_version"),
+        CheckConstraint("schema_version IN (1,2,3)", name="schema_version"),
         CheckConstraint("length(trim(event_type)) > 0", name="nonblank_type"),
         CheckConstraint("jsonb_typeof(payload) = 'object'", name="object_payload"),
         CheckConstraint(
             "COALESCE(((schema_version = 1 AND evidence IS NULL AND "
             "trace_id IS NULL AND "
             "span_id IS NULL AND invocation_id IS NULL AND action_stage IS NULL AND "
-            "record_sha256 IS NULL) OR (schema_version = 2 AND "
+            "record_sha256 IS NULL AND risk_assessment_id IS NULL) OR "
+            "(schema_version IN (2,3) AND "
             "evidence IS NOT NULL AND jsonb_typeof(evidence) = 'object' AND "
             "trace_id IS NOT NULL AND trace_id ~ '^[0-9a-f]{32}$' AND "
             "trace_id <> repeat('0',32) AND span_id IS NOT NULL AND "
             "span_id ~ '^[0-9a-f]{16}$' AND span_id <> repeat('0',16) AND "
             "action_stage IS NOT NULL AND action_stage IN "
-            "('LIFECYCLE','PLAN','DECISION','REQUEST','START','OUTCOME') AND "
+            "('LIFECYCLE','PLAN','ASSESSMENT','DECISION','REQUEST','START','OUTCOME')"
+            " AND "
+            "(schema_version = 3 OR (risk_assessment_id IS NULL AND "
+            "action_stage <> 'ASSESSMENT')) AND "
+            "evidence->>'schema_version' = schema_version::text AND "
+            "(risk_assessment_id IS NULL OR "
+            "evidence->'risk'->>'assessment_id' = "
+            "risk_assessment_id::text) AND "
             "record_sha256 IS NOT NULL AND record_sha256 ~ '^[0-9a-f]{64}$' AND "
             "evidence->>'event_id' IS NOT NULL AND "
             "evidence->>'event_id' = id::text AND "
@@ -238,13 +246,25 @@ class Event(Base):
             name="versioned_evidence",
         ),
         Index("ix_events_trace_id", "trace_id"),
+        ForeignKeyConstraint(
+            ["risk_assessment_id", "session_id", "agent_id"],
+            [
+                "risk_assessments.id",
+                "risk_assessments.session_id",
+                "risk_assessments.agent_id",
+            ],
+            ondelete="RESTRICT",
+            name="fk_events_risk_identity",
+        ),
         Index(
             "uq_events_invocation_stage",
             "session_id",
             "invocation_id",
             "action_stage",
             unique=True,
-            postgresql_where=text("schema_version = 2 AND invocation_id IS NOT NULL"),
+            postgresql_where=text(
+                "schema_version IN (2,3) AND invocation_id IS NOT NULL"
+            ),
         ),
     )
     session_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
@@ -272,3 +292,4 @@ class Event(Base):
     action_stage: Mapped[str | None] = mapped_column(String(16))
     evidence: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     record_sha256: Mapped[str | None] = mapped_column(String(64))
+    risk_assessment_id: Mapped[UUID | None] = mapped_column(Uuid)

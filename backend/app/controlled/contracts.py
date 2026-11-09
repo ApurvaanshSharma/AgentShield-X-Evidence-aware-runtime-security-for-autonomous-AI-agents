@@ -96,6 +96,7 @@ class WorkerRequest(StrictModel):
     search_document_ids: list[str] = Field(default_factory=list, max_length=20)
     authorization_context: dict[str, JsonValue] = Field(default_factory=dict)
     policy_decision: dict[str, JsonValue] = Field(default_factory=dict)
+    risk_assessment: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class WorkerResponse(StrictModel):

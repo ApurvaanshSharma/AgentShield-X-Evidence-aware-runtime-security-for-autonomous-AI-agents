@@ -164,3 +164,7 @@ These are intended dependencies, not installations performed in Phase 0. Exact c
 ## Architecture quality gates
 
 For each feature ask: Is its authority established? Can failure grant access? Does it have a measurable outcome? Can a beginner follow the data flow? Is its reason reconstructable? Is its performance measured before optimization? See [definition of done](definition-of-done.md) for required evidence.
+
+## Phase 10 implementation boundary
+
+RISK-v0.1 now uses exact rational contributions and validated public configuration. Its live sequence feature is unknown until Phase 11, so complete score is null and lower/upper coverage bounds are stored alongside the provisional known-contribution score. All seven calculators exist; MATCHED/NO_MATCH arithmetic is tested with explicitly synthetic versioned input. No actual sequence detector, session window/peak, dynamic restriction or risk response is implemented here. Separate reviewed source origins describe available provider inputs and never prove semantic influence. Static OPA authority still precedes dispatch; advisory scores cannot override denial. Read [the current risk guide](phase-10-guide.md) for exact mappings and unspecified export cases.

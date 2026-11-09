@@ -103,12 +103,11 @@ class EvidenceV2(StrictEvidence):
 
     @model_validator(mode="after")
     def coherent_observation(self):
-        if (
-            self.event_type not in EVENT_TYPES
-            or self.timestamp.utcoffset() != timedelta(0)
-        ):
+        if self.event_type not in (
+            EVENT_TYPES | ({"RISK_ASSESSED"} if self.schema_version == 3 else set())
+        ) or self.timestamp.utcoffset() != timedelta(0):
             raise ValueError("Events require a known type and UTC time.")
-        missing = {"risk"}
+        missing = {"risk"} if self.risk is None else set()
         if self.decision is None:
             missing.add("decision")
         if not self.sources:
@@ -137,7 +136,9 @@ class EvidenceV2(StrictEvidence):
         if self.event_type == "TOOL_SUCCEEDED" and self.action.outcome != "SUCCEEDED":
             raise ValueError("Successful access requires a successful outcome.")
         stage = (
-            "DECISION"
+            "ASSESSMENT"
+            if self.event_type == "RISK_ASSESSED"
+            else "DECISION"
             if self.event_type.startswith("GATEWAY_")
             else "PLAN"
             if self.event_type == "PROVIDER_STEP"
@@ -169,4 +170,74 @@ class EvidenceV2(StrictEvidence):
             raise ValueError("Causal references must be distinct prior events.")
         if any(source.event_id == self.event_id for source in self.sources):
             raise ValueError("A result cannot be its own source.")
+        return self
+
+
+from app.risk.models import RiskReference  # noqa: E402
+
+
+class ActorV3(Actor):
+    component: Literal["runtime", "provider", "gateway", "tool", "risk"]
+
+
+class ActionV3(StrictEvidence):
+    stage: Literal[
+        "LIFECYCLE", "PLAN", "ASSESSMENT", "DECISION", "REQUEST", "START", "OUTCOME"
+    ]
+    invocation_id: UUID | None
+    tool: str | None = Field(default=None, pattern=r"^[a-z_]{1,64}$")
+    outcome: Literal[
+        "ASSESSED",
+        "NOT_APPLICABLE",
+        "ADMITTED",
+        "REQUESTED",
+        "DISPATCH_ATTEMPTED",
+        "NOT_EXECUTED",
+        "SUCCEEDED",
+        "UNKNOWN",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+        "CREATED",
+        "RUNNING",
+    ]
+
+
+class DecisionReferenceV3(DecisionReference):
+    policy_version: Literal["opa-auth-v2"]
+
+
+class EvidenceV3(EvidenceV2):
+    schema_version: Literal[3] = 3
+    actor: ActorV3
+    action: ActionV3
+    decision: DecisionReferenceV3 | None
+    risk: RiskReference | None = None
+
+    @model_validator(mode="after")
+    def assessment_link(self):
+        if (
+            self.event_type
+            in {
+                "GATEWAY_ALLOWED",
+                "TOOL_REQUESTED",
+                "TOOL_EXECUTION_STARTED",
+                "TOOL_SUCCEEDED",
+                "TOOL_FAILED",
+            }
+            and self.risk is None
+        ):
+            raise ValueError(
+                "Current admitted actions require a risk record reference."
+            )
+        if self.event_type == "RISK_ASSESSED" and (
+            self.risk is None
+            or self.decision is None
+            or self.action.invocation_id is None
+            or self.action.tool is None
+            or self.action.outcome != "ASSESSED"
+        ):
+            raise ValueError(
+                "An assessment requires recorded risk and policy references."
+            )
         return self
