@@ -1,6 +1,26 @@
 name: agentshieldx-dev
 
 services:
+  neo4j:
+    image: neo4j:5.26.32-community@sha256:42ef3ebfd671ebd01fdebb6dcbe80cf7b45eef2aa3d346ef4132f7ef31e67d2f
+    user: "7474:7474"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    cpus: 1.0
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Run the graph environment initializer first}
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 128m
+      NEO4J_dbms_usage__report_enabled: "false"
+    ports:
+      - "127.0.0.1:7475:7474"
+      - "127.0.0.1:7688:7687"
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    restart: unless-stopped
   opa:
     image: openpolicyagent/opa:1.22.2@sha256:951ed07a3a41f5b02f68bf6f94ba1c952642daa597c89420986fd597eb09e661
     user: "65532:65532"
@@ -47,4 +67,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  neo4j-data:
+  neo4j-logs:
   postgres-data:

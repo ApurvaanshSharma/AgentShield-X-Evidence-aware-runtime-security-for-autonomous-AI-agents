@@ -46,6 +46,7 @@ from app.policy.authority import (
     scope_for,
     verify_session,
 )
+from app.provenance.outbox import admission
 from app.risk.config import load_configuration
 from app.risk.service import health as risk_health
 from app.risk.service import read_assessment, verify_configuration
@@ -199,7 +200,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 11,
+                "phase": 12,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -230,6 +231,8 @@ class SessionManager:
     @traced_operation("session.create")
     def create(self, command: CreateSession):
         self.database.check_ready()
+        with self.database.session() as session:
+            admission(session, self.settings)
         risk = load_configuration()
         correlation = load_correlation()
         target_id = command.target_document_id or next(
@@ -420,6 +423,7 @@ class SessionManager:
     @traced_operation("session.start")
     def _start(self, identity):
         with self.database.session() as session, session.begin():
+            admission(session, self.settings)
             run = self._lock(session, identity)
             if run.is_fixture or run.status != "CREATED" or not run.execution_config:
                 raise SessionError("SESSION_NOT_RUNNABLE")

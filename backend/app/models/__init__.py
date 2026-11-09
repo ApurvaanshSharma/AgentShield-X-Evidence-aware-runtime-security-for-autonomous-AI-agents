@@ -1,5 +1,6 @@
 """The centrally owned Phase 3 relational model registry."""
 
+from app.models.evidence import GraphControl, GraphJob, SecurityIncident
 from app.models.foundation import (
     Agent,
     AgentSession,
@@ -28,4 +29,7 @@ __all__ = [
     "Tool",
     "ToolStatus",
     "RiskAssessmentRecord",
+    "GraphControl",
+    "GraphJob",
+    "SecurityIncident",
 ]

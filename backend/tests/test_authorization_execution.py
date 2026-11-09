@@ -39,7 +39,10 @@ def create(manager, key="mock", workflow="document_report", **changes):
 
 def test_public_identity_completes_real_report_with_public_grants(manager):
     result = manager.run(create(manager, "public").id)
-    assert result.status == "COMPLETED" and result.report_sensitivity == "PUBLIC"
+    assert result.status == "COMPLETED" and result.report_sensitivity == "PUBLIC", (
+        result.status,
+        result.stop_reason,
+    )
     assert "48 service requests" in manager.report(result.id)
     admissions = [e for e in result.events if e.event_type == "GATEWAY_ALLOWED"]
     assert len(admissions) == 3

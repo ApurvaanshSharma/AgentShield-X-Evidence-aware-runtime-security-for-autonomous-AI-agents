@@ -53,6 +53,7 @@ ATTRIBUTE_KEYS = {
 }
 FILE_LOCK = threading.Lock()
 SPAN_NAMES = {
+    "graph.project",
     "correlation.evaluate",
     "risk.evaluate",
     "session.create",

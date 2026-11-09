@@ -14,7 +14,7 @@ from verify_risk import idle
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def probes():
+def probes(*, phase=11):
     # These are deliberately programmed proposals, not a model-injection experiment.
     sys.path.insert(0, str(ROOT / "backend"))
     from app.controlled.providers import MockProvider
@@ -29,7 +29,7 @@ def probes():
     storage = Database(Settings())
     manager = SessionManager(storage, Settings())
     manager.telemetry.exporter = LocalExporter(
-        ROOT / ".local-data/phase-11-probe-telemetry" / uuid4().hex
+        ROOT / f".local-data/phase-{phase}-probe-telemetry" / uuid4().hex
     )
 
     class Programmed:
@@ -66,7 +66,7 @@ def probes():
                 CreateSession(
                     agent_id=fixture_id("agent:mock"),
                     workflow=workflow,
-                    goal="Phase 11 explicitly programmed synthetic "
+                    goal=f"Phase {phase} explicitly programmed synthetic "
                     + kind
                     + " proposal validation",
                     timeout_seconds=30,

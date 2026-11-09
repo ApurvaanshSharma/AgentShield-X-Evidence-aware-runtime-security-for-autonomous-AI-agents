@@ -38,10 +38,10 @@ def append_event(
             )
             or 0
         ) + 1
-        if (
-            event_type == "TOOL_SUCCEEDED"
-            and run.execution_config.get("version") == "phase11-v1"
-        ):
+        if event_type == "TOOL_SUCCEEDED" and run.execution_config.get("version") in {
+            "phase11-v1",
+            "phase12-v1",
+        }:
             from app.correlation.memory import attach_memory
 
             payload = attach_memory(session, run, identity, sequence, payload)
@@ -218,6 +218,9 @@ def append_event(
             record_sha256=digest({"evidence": evidence, "payload": safe_payload}),
         )
         session.add(row)
+        from app.provenance.outbox import enqueue
+
+        enqueue(session, row)
         CURRENT.get().set_attribute("session_id", str(run.id))
         CURRENT.get().set_attribute("agent_id", str(run.agent_id))
         # Diagnostic only: prepared is not a claim that the transaction committed.

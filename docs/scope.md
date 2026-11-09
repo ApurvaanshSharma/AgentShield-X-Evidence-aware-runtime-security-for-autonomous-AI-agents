@@ -53,3 +53,7 @@ Before accepting an extension, identify its purpose, affected requirement IDs, i
 ## Current boundaries and unknowns
 
 Phase 1 verified host hardware, free disk space, installed tools, and Docker/WSL readiness; see the [environment baseline](environment-setup.md#observed-machine-and-tool-baseline). Combined-stack capacity, local LLM feasibility, institutional submission format, and the academic deadline remain unverified. Select a local model only after checking its actual hardware requirements; the mock provider remains mandatory regardless.
+
+## Phase 12 delivery boundary
+
+Current delivery includes actual-match indexes, verified Neo4j source/action/decision paths, read-only graph exploration, PostgreSQL reconstruction and observable recoverable projection. It does not include Phase13 approvals/restrictions, Phase14 scenarios, Phase15 professional dashboard, remote authentication or research results. Graph metadata does not establish semantic influence or intent. See [the Phase12 review](phase-12-review.md).

@@ -3,8 +3,9 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -41,6 +42,18 @@ class Settings(BaseSettings):
     opa_url: str = "http://127.0.0.1:8182"
     internal_lab_api_url: str = "http://127.0.0.1:9001"
     exfiltration_simulator_url: str = "http://127.0.0.1:9000/exfiltration-simulator"
+    neo4j_uri: Literal["bolt://127.0.0.1:7688"] = "bolt://127.0.0.1:7688"
+    neo4j_username: Literal["neo4j"] = "neo4j"
+    neo4j_password: SecretStr | None = None
+    graph_owner_id: UUID | None = None
+    graph_test_owner_id: UUID | None = None
+    graph_backlog_limit: int = Field(default=5000, ge=32, le=100000)
+    graph_worker_enabled: bool = True
+
+    @field_validator("graph_owner_id", "graph_test_owner_id", mode="before")
+    @classmethod
+    def blank_graph_owner(cls, value):
+        return None if value == "" else value
 
     @property
     def cors_origins(self) -> list[str]:

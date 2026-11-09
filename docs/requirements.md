@@ -2,6 +2,8 @@
 
 Version: 0.1 · Status: Requirements baseline accepted with Phase 0 on 4 November 2026. Phases 2–4 supply the API/UI/database and controlled execution foundation. Phase 5 validates all seven tool categories, six synthetic resource groups, explicit classifications, normal workflows and real loopback integrations. Live local-model inference remains unverified; full runtime-security/deployment acceptance criteria stay in their designated phases. Partial work does not mark a complete requirement satisfied.
 
+Phase12 implementation evidence: PR-01/PR-02 have actual PostgreSQL/Neo4j projection, stable retry identities, explicit connection bases, bounded path queries, outage catch-up and retained-generation recovery. IN-01 has its Phase12 trigger/policy/contributor/outcome reconstruction portion; later scenario/dashboard portions remain gated. See [the evidence review](phase-12-review.md).
+
 ## How to read a requirement
 
 Current implementation: Phases 7–8 supply real principal/role/task authorization through OPA. Phase 9 adds typed durable v2 events, invocation-stage replay constraints, source/policy references and genuine bounded OpenTelemetry spans; EV-01/EV-02 have actual execution, preservation and failure evidence. PostgreSQL remains authoritative when diagnostic export fails. The boundary assumes trusted local operator/host/code and does not authenticate remote HTTP users. GW-03 dynamic revocation/approval races and later security/research phases remain incomplete. See [the Phase 9 review](phase-9-review.md).

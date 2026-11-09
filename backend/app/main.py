@@ -15,6 +15,7 @@ from app.api.correlation import router as correlation_router
 from app.api.execution import router as execution_router
 from app.api.health import router
 from app.api.lab import router as lab_router
+from app.api.provenance import router as provenance_router
 from app.api.risk import router as risk_router
 from app.api.telemetry import router as telemetry_router
 from app.authorization.static import AuthorizationDenied
@@ -23,6 +24,7 @@ from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
 from app.core.local_writes import LocalWriteBoundary
+from app.provenance.service import Provenance
 
 logger = logging.getLogger(__name__)
 
@@ -35,9 +37,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_application: FastAPI):
+        _application.state.provenance.start()
         try:
             yield
         finally:
+            _application.state.provenance.shutdown()
             _application.state.sessions.telemetry.shutdown()
             storage.dispose()
 
@@ -45,7 +49,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 11 deterministic behavior correlation and durable session risk. "
+            "Phase 12 recoverable evidence graph and recorded-finding reconstruction. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
@@ -53,6 +57,7 @@ def create_app(
     application.state.settings = config
     application.state.database = storage
     application.state.sessions = SessionManager(storage, config)
+    application.state.provenance = Provenance(application.state.sessions)
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
         CORSMiddleware,
@@ -68,6 +73,7 @@ def create_app(
     application.include_router(telemetry_router)
     application.include_router(risk_router)
     application.include_router(correlation_router)
+    application.include_router(provenance_router)
 
     @application.exception_handler(ExecutionError)
     async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
@@ -84,6 +90,7 @@ def create_app(
                         "RISK_",
                         "CORRELATION_",
                         "MEMORY_",
+                        "GRAPH_",
                     )
                 )
                 and error.code

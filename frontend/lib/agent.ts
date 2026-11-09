@@ -20,9 +20,9 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 11;
+  phase: 12;
   gateway: {
-    version: "gateway-v6";
+    version: "gateway-v7";
     mandatory: true;
     authorization_implemented: true;
     policy_implemented: true;
@@ -521,9 +521,9 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 11 &&
+      value.phase === 12 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v6" &&
+      value.gateway.version === "gateway-v7" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === true &&

@@ -9,9 +9,19 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
-from app.models import Agent, AgentSession, Event, Resource, RiskAssessmentRecord, Tool
+from app.models import (
+    Agent,
+    AgentSession,
+    Event,
+    GraphControl,
+    GraphJob,
+    Resource,
+    RiskAssessmentRecord,
+    SecurityIncident,
+    Tool,
+)
 
-SCHEMA_REVISION = "0004_action_risk"
+SCHEMA_REVISION = "0005_evidence_projection"
 logger = logging.getLogger(__name__)
 
 
@@ -79,6 +89,9 @@ class Database:
                 Tool,
                 Resource,
                 RiskAssessmentRecord,
+                GraphControl,
+                GraphJob,
+                SecurityIncident,
             ):
                 session.execute(select(model.id).limit(0))
         return SCHEMA_REVISION

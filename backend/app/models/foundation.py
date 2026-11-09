@@ -203,6 +203,7 @@ class Event(Base):
 
     __tablename__ = "events"
     __table_args__ = (
+        UniqueConstraint("id", "session_id", "agent_id", name="uq_events_identity"),
         ForeignKeyConstraint(
             ["session_id", "agent_id"],
             ["agent_sessions.id", "agent_sessions.agent_id"],

@@ -13,7 +13,14 @@ from app.core.config import Settings
 from app.core.database import Database, DatabaseUnavailable
 from app.lab.bootstrap import bootstrap
 from app.main import create_app
-from app.models import AgentSession, Event, Resource, RiskAssessmentRecord
+from app.models import (
+    AgentSession,
+    Event,
+    GraphJob,
+    Resource,
+    RiskAssessmentRecord,
+    SecurityIncident,
+)
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
 
@@ -108,6 +115,12 @@ def test_an_independent_connection_sees_audit_before_actual_dispatch(engine):
                     )
                 )
             )
+            session.execute(
+                delete(SecurityIncident).where(
+                    SecurityIncident.session_id == created.id
+                )
+            )
+            session.execute(delete(GraphJob).where(GraphJob.session_id == created.id))
             session.execute(delete(Event).where(Event.session_id == created.id))
             session.execute(
                 delete(RiskAssessmentRecord).where(
@@ -256,5 +269,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 11 and runtime["gateway"]["mandatory"] is True
+        assert runtime["phase"] == 12 and runtime["gateway"]["mandatory"] is True
         assert runtime["gateway"]["authorization_implemented"] is True

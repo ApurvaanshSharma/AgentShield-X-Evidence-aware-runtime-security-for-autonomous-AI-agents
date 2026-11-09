@@ -11,6 +11,12 @@ from app.core.config import Settings
 
 def pytest_addoption(parser):
     parser.addoption(
+        "--neo4j",
+        action="store_true",
+        default=False,
+        help="Use only the explicitly owned disposable graph test namespace on 7688.",
+    )
+    parser.addoption(
         "--opa",
         action="store_true",
         default=False,
@@ -31,6 +37,12 @@ def pytest_addoption(parser):
 
 
 def pytest_collection_modifyitems(config, items):
+    if not config.getoption("--neo4j"):
+        for item in items:
+            if "neo4j" in item.keywords:
+                item.add_marker(
+                    pytest.mark.skip(reason="Use --neo4j with the owned graph service.")
+                )
     if not config.getoption("--opa"):
         for item in items:
             if "opa" in item.keywords:
@@ -66,6 +78,9 @@ def engine():
                 text("SELECT current_database(), current_user")
             ).one() == ("agentshieldx_test", "agentshieldx_test")
             allowed = {
+                "graph_control",
+                "graph_jobs",
+                "security_incidents",
                 "alembic_version",
                 "risk_assessments",
                 "agents",
@@ -80,6 +95,8 @@ def engine():
             command.upgrade(config, "head")
             command.check(config)
             # Exact test DB/role/table guards above authorize disposable test reset.
+            connection.execute(text("DELETE FROM security_incidents"))
+            connection.execute(text("DELETE FROM graph_jobs"))
             connection.execute(text("DELETE FROM events WHERE schema_version IN (2,3)"))
             connection.execute(text("DELETE FROM risk_assessments"))
             connection.commit()

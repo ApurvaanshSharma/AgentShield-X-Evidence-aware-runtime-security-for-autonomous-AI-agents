@@ -2,8 +2,8 @@
 
 import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
 import { BehaviorState } from "@/components/behavior-state";
+import { EvidencePanel } from "@/components/evidence-panel";
 import { RiskContributions } from "@/components/risk-contributions";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
@@ -498,6 +498,11 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
           )}
         </div>
       </div>
+      <EvidencePanel
+        key={session ? `${session.id}:${session.status}` : "history"}
+        apiOrigin={apiOrigin}
+        sessionId={session?.id ?? null}
+      />
     </section>
   );
 }

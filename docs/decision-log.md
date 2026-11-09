@@ -233,3 +233,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 11. Bind each successful result's me
 ## ADR-043 — Identify controlled validation drivers and limits
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 11. Audit prepared proposal basis as registered provider worker or internal custom driver. Local optional programmed probes retain explicit goals/manifests and use actual OPA/tool boundaries; separate genuine local diagnostic export avoids shared exporter writes. They verify rule witnesses/denial outcomes, not model injection resistance or research efficacy. Versioned attack scenarios, provenance graphs and response workflows remain gated later phases.
+
+## Phase 11 acceptance record
+
+The student explicitly stated “Phase 11 complete” on 9 November 2026 and later “go” to continue the authorized Phase12 work. Earlier phase snapshots remain historical; original evidence and brief bytes are preserved.
+
+## ADR-044 — Project evidence through a required transactional outbox
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE12. PostgreSQL0005 adds one durable job per event, a singleton owner/generation record and immutable finding indexes. Queue writes commit with audit before dispatch; Neo4j outages retain pending work below a bounded admission high-water mark. Final/outcome audit is never dropped to satisfy a storage cap. The worker validates authoritative history, commits stable parameterized MERGEs, then acknowledges PostgreSQL. Retry after a commit/ack crash is idempotent. Diagnostic spans remain optional.
+
+## ADR-045 — Preserve graph generations and verify every read
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE12. Rebuild serializes generation assignment with writes/projection, requeues all actual events and retains old Neo4j generations. Active reads are bounded, namespace/owner-scoped and compared against validated PostgreSQL manifests and endpoints. Degraded means empty projected evidence, not a fabricated fallback; mismatches fail explicitly. The dedicated Community service uses loopback7475/7688, pinned image/dependencies, authentication, disabled usage reporting and a separate guarded disposable test namespace. Native administration is a trusted-host limitation, not fine-grained RBAC.
+
+## ADR-046 — Index only actual matches and preserve uncertainty
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE12. New MATCHED assessments create immutable recorded findings in their audit transaction. Explicit setup marks indexes of already recorded historical matches as retrospective; it never re-scores pending history. Reconstruction joins original witness timeline, redacted canonical proposal where captured, OPA reason/version, risk contributions and actual invocation outcome. Graph edges name their observation basis; prepared context is not proven influence, and rejected access is not successful access. The UI focuses lineage and retains an all-stage view. Responses/approvals remain Phase13.

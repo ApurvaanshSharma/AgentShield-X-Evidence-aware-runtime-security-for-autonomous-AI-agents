@@ -32,8 +32,8 @@ from app.policy.authority import (
 from app.risk.config import load_configuration
 from app.risk.service import prepare_assessment, verify_configuration
 
-GATEWAY_VERSION = "gateway-v6"
-EXECUTOR_VERSION = "phase11-v1"
+GATEWAY_VERSION = "gateway-v7"
+EXECUTOR_VERSION = "phase12-v1"
 
 
 class SecurityGateway:
@@ -106,6 +106,7 @@ class SecurityGateway:
                 enforce=False,
             )
             audit = {
+                "canonical_proposal": intent.model_dump(mode="json"),
                 "gateway_version": GATEWAY_VERSION,
                 "decision_id": str(uuid4()),
                 "call_id": str(call_id),
@@ -228,8 +229,11 @@ class SecurityGateway:
         return request, binding, audit, expires_at
 
     def execute(self, identity, proposal, deadline):
+        from app.provenance.outbox import admission
         from app.telemetry.runtime import diagnostic_span
 
+        with self.manager.database.session() as session:
+            admission(session, self.manager.settings)
         call_id = uuid4()
         with diagnostic_span(
             "tool.request",

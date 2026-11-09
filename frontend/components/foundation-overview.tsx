@@ -100,8 +100,15 @@ const milestones = [
     phase: "11",
     name: "Behavior correlation",
     description: "Ordered rules, durable memory labels and session risk.",
-    state: "Current",
+    state: "Accepted",
     icon: Activity,
+  },
+  {
+    phase: "12",
+    name: "Provenance and evidence",
+    description: "Recoverable graph and recorded finding reconstruction.",
+    state: "Current",
+    icon: Database,
   },
 ];
 
@@ -231,7 +238,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 11 / BEHAVIOR CORRELATION
+              PHASE 12 / PROVENANCE + EVIDENCE
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>
@@ -478,7 +485,8 @@ export function FoundationOverview() {
               <span className="font-medium text-foreground">An honest foundation.</span> This
               workspace reports actual mock-agent runs, role/task policy checks and stored gateway
               decisions. Action risk contributions now link to typed audit events and actual traces.
-              Incidents and research metrics follow their phases.
+              Recorded findings now reconstruct their actual evidence. Research metrics follow their
+              phases.
             </p>
           </div>
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[10px] text-muted-foreground">
