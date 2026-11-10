@@ -309,3 +309,7 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE15. Next16 async server route params 
 ## ADR-058 — Make dashboard measurement limits visible
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE15. Execution mode labels distinguish programmed scenarios, actual-model pilots, workflows and historical records without inferring ground truth. Operational counts are not efficacy. Latest1000assessment sample/90event buckets declare bounds; incomplete high-risk total and uninstrumented end-to-end latency remain null. Exact current-page JSON export is not a research dataset. Incidents show recorded findings without an invented open/resolved lifecycle. Experiments truthfully show unimplemented Phase16/17 comparisons. Student acceptance of15 is pending;16has not started.
+
+## Phase 15 acceptance record
+
+The student explicitly stated **“Phase 15 complete.”** and requested continued work after reviewing the dashboard. Phase 16 is authorized; Phase 17 remains gated. Preserve earlier evidence, private credentials and the original source brief. Baseline execution belongs to a separate authenticated native experiment runner; ordinary agent/API inputs must not weaken full-mode enforcement.

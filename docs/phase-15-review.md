@@ -69,3 +69,7 @@ Broad legacy reads and native administration still assume a trusted local host. 
 - [ ] Accept Phase 15 explicitly or request a correction. Phase 16 starts only after your acceptance.
 
 No acceptance box is completed on the student's behalf. The next authorized phase after acceptance will be the experiment engine; it is not implemented or started by this delivery.
+
+## Student acceptance record
+
+The student explicitly stated **“Phase 15 complete.”** and requested continued work after using the dashboard. Phase 15 is accepted. This authorizes Phase 16 under the original phase gate; Phase 17 remains gated. The checklist above records the delivered review criteria rather than impersonating individual student checks. Original evidence and source snapshots remain preserved.
