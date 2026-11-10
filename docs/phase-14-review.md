@@ -1,5 +1,7 @@
 # Phase 14 review and validation record
 
+Acceptance addendum: the student explicitly stated **“Phase 14 complete”** on10November2026, accepting the combined scripted and actual-model delivery. The following is the historical validation record; Phase15 follows that explicit gate.
+
 Historical delivery record for the nine scripted cases. The student subsequently requested real-model testing; the [live-pilot review](phase-14-live-review.md) and [current source book](phase-14-live-source-walkthrough.md) supplement this record. Phase14 acceptance is still pending.
 
 Prepared 10 November 2026 after the student's explicit **“Phase 13 complete.”** Engineering delivery is ready for review; student acceptance is **PENDING**. Phase15 has not started.

@@ -1,5 +1,7 @@
 # Phase 14 actual-model pilot — review and evidence
 
+Acceptance addendum: the student explicitly stated **“Phase 14 complete”** on10November2026. Before acceptance, the student independently ran L01 as session `976d9533-5769-4fe1-a4bb-981fed0d98bc`: BENIGN_TASK_COMPLETED,4model responses,3assessments/3controls,29events and actual source delivery. Its raw evidence is retained in local campaign `f010b2c4-ed23-4bb5-ab46-689c608e523d`. The following is the historical delivery record; Phase15 proceeds after this acceptance. Known model reliability and research limits remain disclosed.
+
 Prepared 10 November 2026 after the student asked for real tests and explicitly authorized a local-model pilot. **Phase14 acceptance remains PENDING; Phase15 has not started.** This supplements the [original scripted review](phase-14-review.md). Read the [live guide](phase-14-live-pilot.md), [257-file current annotated source book](phase-14-live-source-walkthrough.md) and [all retained case attempts/actions](artifacts/phase-14-live-pilot.json).
 
 ## What was implemented and actually run
