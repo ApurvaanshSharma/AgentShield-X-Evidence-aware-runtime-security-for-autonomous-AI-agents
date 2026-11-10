@@ -269,3 +269,7 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. High/critical response adds selec
 ## ADR-050 — Preserve versioned evidence and operational privacy
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. Add five constrained tables with column-scoped app UPDATE and no DELETE; freeze migration0006 and refuse lossy downgrade. Emit schema4 response/user references and report-schema3 control marker without rewriting legacy evidence or risk mathematics. Redact action copies while retaining separate original/effective canonical hashes; refuse approval when exact resumable arguments require redaction. Project immutable response/approval/review/change facts, not mutable approval state, raw arguments/reasons or credential hashes. Paused graph reads take a shared session lock; running snapshots remain deferred.
+
+## Phase 13 acceptance record
+
+The student explicitly stated “Phase 13 complete.” on 10 November 2026. Phase 14 is authorized under the original phase gate. Earlier evidence, private credentials and source snapshots remain preserved. Phase 15 remains gated.

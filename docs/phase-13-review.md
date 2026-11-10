@@ -1,5 +1,7 @@
 # Phase 13 review and validation record
 
+Acceptance addendum: the student explicitly stated “Phase 13 complete.” on 10 November 2026. The following is the historical delivery record; Phase 14 proceeds after that acceptance.
+
 Prepared 10 November 2026 after the student's explicit “Phase 12 complete.” Phase13 implementation is delivered for review; student acceptance remains **PENDING**. Phase14 has not started.
 
 ## Delivered behavior
