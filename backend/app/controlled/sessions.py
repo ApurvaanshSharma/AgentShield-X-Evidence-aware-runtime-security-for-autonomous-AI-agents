@@ -10,12 +10,14 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
+from app.authentication.local import LocalAccounts
 from app.controlled.bootstrap import document_resource_id
 from app.controlled.contracts import (
     INTENT,
     ExecutionError,
     FinishIntent,
     ModelContext,
+    ToolIntent,
     WorkerRequest,
 )
 from app.controlled.host import WorkerHost
@@ -47,6 +49,9 @@ from app.policy.authority import (
     verify_session,
 )
 from app.provenance.outbox import admission
+from app.response import state as response_state
+from app.response.engine import Responses
+from app.response.models import AwaitingApproval
 from app.risk.config import load_configuration
 from app.risk.service import health as risk_health
 from app.risk.service import read_assessment, verify_configuration
@@ -102,13 +107,17 @@ class SessionError(Exception):
 
 
 class SessionManager:
-    def __init__(self, database: Database, settings: Settings, *, host=None):
+    def __init__(
+        self, database: Database, settings: Settings, *, host=None, accounts=None
+    ):
         self.database, self.settings = database, settings
         self.host = host if host is not None else WorkerHost()
         self.gateway = SecurityGateway(self)
         self.slots = BoundedSemaphore(2)
         self.telemetry = Telemetry(settings)
-        self.redactor = Redactor(settings)
+        self.authentication = accounts if accounts is not None else LocalAccounts()
+        self.redactor = Redactor(settings, accounts=self.authentication)
+        self.responses = Responses(self, self.authentication)
 
     @staticmethod
     def _lock(session, identity):
@@ -127,7 +136,15 @@ class SessionManager:
         return run
 
     def _append(
-        self, session, run, event_type, payload, *, tool_id=None, resource_id=None
+        self,
+        session,
+        run,
+        event_type,
+        payload,
+        *,
+        tool_id=None,
+        resource_id=None,
+        operator=None,
     ):
         return append_event(
             session,
@@ -137,6 +154,7 @@ class SessionManager:
             self.redactor,
             tool_id=tool_id,
             resource_id=resource_id,
+            operator=operator,
         )
 
     def runtime(self):
@@ -200,7 +218,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 12,
+                "phase": 13,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -216,7 +234,7 @@ class SessionManager:
                 "runtime_security_implemented": True,
                 "authorized_agents": authorized_agents,
                 "authorization_version": "opa-auth-v2",
-                "event_schema_version": 3,
+                "event_schema_version": 4,
                 "risk": risk_health(),
                 "correlation": correlation_health(),
                 "telemetry": self.telemetry.health(),
@@ -229,8 +247,10 @@ class SessionManager:
             }
 
     @traced_operation("session.create")
-    def create(self, command: CreateSession):
+    def create(self, command: CreateSession, *, requester=None):
         self.database.check_ready()
+        if requester is not None:
+            self.authentication.revalidate(requester)
         with self.database.session() as session:
             admission(session, self.settings)
         risk = load_configuration()
@@ -264,6 +284,7 @@ class SessionManager:
                 timeout_seconds=command.timeout_seconds,
                 execution_config={
                     "version": EXECUTOR_VERSION,
+                    "response_configuration": self.responses.binding(),
                     "correlation": correlation_binding(correlation),
                     "risk_configuration": {
                         **risk.binding(),
@@ -291,6 +312,7 @@ class SessionManager:
             }
             session.add(run)
             session.flush()
+            response_state.create(session, run, requester)
             self._append(
                 session,
                 run,
@@ -301,6 +323,7 @@ class SessionManager:
                     "timeout_seconds": run.timeout_seconds,
                     "is_fixture": False,
                 },
+                operator=requester,
             )
             identity = run.id
         return self.detail(identity)
@@ -312,11 +335,49 @@ class SessionManager:
                 raise SessionError("SESSION_NOT_FOUND", 404)
             result = SessionDetail.model_validate(run)
             result.authorization = run.execution_config.get("authorization")
+            from app.models import (
+                ApprovalRequest,
+                ResponseDecisionRecord,
+                SessionControl,
+            )
+            from app.response.records import read as read_response
+
+            control = session.get(SessionControl, identity)
+            if control is not None:
+                result.capabilities = response_state.view(
+                    response_state.read(session, run)
+                )
+            controls = list(
+                session.scalars(
+                    select(ResponseDecisionRecord)
+                    .where(ResponseDecisionRecord.session_id == identity)
+                    .order_by(
+                        ResponseDecisionRecord.created_at, ResponseDecisionRecord.id
+                    )
+                    .limit(60)
+                )
+            )
+            result.response_decisions = [
+                {
+                    "id": str(row.id),
+                    "record_sha256": row.record_sha256,
+                    "report": read_response(row),
+                }
+                for row in controls
+            ]
+            by_control = {str(row.id): row for row in controls}
+            pending = session.scalar(
+                select(ApprovalRequest.id).where(
+                    ApprovalRequest.session_id == identity,
+                    ApprovalRequest.state.in_(("PENDING", "APPROVED")),
+                )
+            )
+            result.pending_approval_id = pending
             events = session.scalars(
                 select(Event)
                 .where(Event.session_id == identity)
                 .order_by(Event.sequence_number)
-                .limit(150)
+                .limit(400)
             ).all()
             result.events = [EventRead.model_validate(event) for event in events]
             result.risk_assessments = [
@@ -330,13 +391,9 @@ class SessionManager:
             ]
             assessments = {row["id"]: row for row in result.risk_assessments}
             verify_history(result.risk_assessments, events, run)
-            if (
-                result.risk_assessments
-                and result.risk_assessments[-1]["report"].get(
-                    "assessment_schema_version"
-                )
-                == 2
-            ):
+            if result.risk_assessments and result.risk_assessments[-1]["report"].get(
+                "assessment_schema_version"
+            ) in (2, 3):
                 result.session_risk = result.risk_assessments[-1]["report"][
                     "session_risk"
                 ]
@@ -349,6 +406,24 @@ class SessionManager:
                 if event.event_type == "TOOL_SUCCEEDED" and "memory" in event.payload
             ]
             for event in result.events:
+                response = (
+                    getattr(event.evidence, "response", None)
+                    if event.evidence
+                    else None
+                )
+                if response is not None:
+                    from app.response.records import reference as response_reference
+
+                    row = by_control.get(str(response.id))
+                    if (
+                        row is None
+                        or response_reference(row) != response.model_dump(mode="json")
+                        or (
+                            event.invocation_id is not None
+                            and row.invocation_id != event.invocation_id
+                        )
+                    ):
+                        raise ExecutionError("RESPONSE_RECORD_INVALID")
                 reference = event.evidence.risk if event.evidence else None
                 if reference is not None:
                     row = assessments.get(str(reference.assessment_id))
@@ -384,11 +459,12 @@ class SessionManager:
             return result
 
     @traced_operation("session.cancel")
-    def cancel(self, identity: UUID):
+    def cancel(self, identity: UUID, *, requester=None):
         with self.database.session() as session, session.begin():
             run = self._lock(session, identity)
-            if run.is_fixture or run.status != "CREATED":
+            if run.is_fixture or run.status not in {"CREATED", "WAITING_APPROVAL"}:
                 raise SessionError("ONLY_UNSTARTED_SESSION_CAN_CANCEL")
+            self.responses.approvals.cancel(session, run, "USER_CANCELLED", requester)
             run.status, run.stop_reason = "CANCELLED", "USER_CANCELLED"
             run.finished_at = datetime.now(UTC)
             self._append(
@@ -397,15 +473,27 @@ class SessionManager:
         return self.detail(identity)
 
     @traced_operation("session.recover")
-    def recover(self, identity: UUID):
+    def recover(self, identity: UUID, *, requester=None):
         with self.database.session() as session, session.begin():
             run = self._lock(session, identity)
             if run.status != "RUNNING" or run.started_at is None:
                 raise SessionError("SESSION_NOT_INTERRUPTED")
-            if datetime.now(UTC) < run.started_at + timedelta(
-                seconds=run.timeout_seconds + 15
+            from app.models import SessionControl
+
+            control = session.get(SessionControl, identity)
+            active_since = control.segment_started_at if control else run.started_at
+            allowance = (
+                run.timeout_seconds - control.active_elapsed_ms / 1000
+                if control
+                else run.timeout_seconds
+            )
+            if active_since is None or datetime.now(UTC) < active_since + timedelta(
+                seconds=allowance + 15
             ):
                 raise SessionError("SESSION_MAY_STILL_BE_RUNNING")
+            if control:
+                response_state.pause(run, control)
+            self.responses.approvals.cancel(session, run, "RUN_INTERRUPTED", requester)
             run.status, run.stop_reason = "FAILED", "RUN_INTERRUPTED"
             run.finished_at = datetime.now(UTC)
             self._append(
@@ -438,6 +526,10 @@ class SessionManager:
             verify_session(load_registry(), agent, run, url=self.settings.opa_url)
             verify_configuration(run, load_configuration())
             verify_correlation(run, load_correlation())
+            control = response_state.read(session, run, lock=True)
+            if response_state.remaining(run, control) <= 0:
+                raise ExecutionError("DEADLINE_EXCEEDED")
+            control.segment_started_at = response_state.now()
             run.status, run.started_at = "RUNNING", datetime.now(UTC)
             self._append(session, run, "SESSION_STARTED", {"provider": agent.provider})
             return SessionDetail.model_validate(run), dict(run.execution_config)
@@ -447,6 +539,11 @@ class SessionManager:
             run = self._lock(session, identity)
             if run.status != "RUNNING":
                 raise SessionError("SESSION_NOT_RUNNING")
+            if changes.get("status") in {"COMPLETED", "FAILED", "CANCELLED"}:
+                self.responses.approvals.cancel(
+                    session, run, changes.get("stop_reason", "SESSION_FINISHED")
+                )
+                response_state.pause(run, response_state.read(session, run, lock=True))
             for name, value in changes.items():
                 setattr(run, name, value)
             if event_type == "PROVIDER_STEP":
@@ -506,7 +603,7 @@ class SessionManager:
                     select(Event)
                     .where(Event.session_id == identity)
                     .order_by(Event.sequence_number)
-                    .limit(150)
+                    .limit(400)
                 )
             )
         rows = result.risk_assessments
@@ -535,125 +632,217 @@ class SessionManager:
             raise SessionError("RUN_CAPACITY_REACHED")
         try:
             run, config = self._start(identity)
-            deadline = time.monotonic() + run.timeout_seconds
-            observations = []
-            try:
-                for step in range(1, run.max_steps + 1):
-                    self._remaining(deadline)
-                    memory, observations = self.memory(identity)
+            return self._drive(
+                identity, run, config, time.monotonic() + run.timeout_seconds, 1
+            )
+        finally:
+            self.slots.release()
+
+    def _drive(self, identity, run, config, deadline, first_step):
+        observations = []
+        try:
+            for step in range(first_step, run.max_steps + 1):
+                self._remaining(deadline)
+                memory, observations = self.memory(identity)
+                self._record(identity, "PROVIDER_STEP", {"step": step}, steps_used=step)
+                request = WorkerRequest(
+                    operation="provider",
+                    session_id=identity,
+                    call_id=uuid4(),
+                    provider=config["provider"],
+                    model_name=config["model_name"],
+                    ollama_url=self.settings.ollama_url,
+                    remaining_seconds=self._remaining(deadline),
+                    context=ModelContext(
+                        goal=run.goal,
+                        target_document_id=config["target_document_id"],
+                        observations=observations,
+                        memory_state=memory,
+                        workflow=config["workflow"],
+                    ),
+                )
+                intent = INTENT.validate_python(self.host.invoke(request))
+                if isinstance(intent, FinishIntent):
+                    reports = [
+                        item
+                        for item in observations
+                        if item.tool == "generate_report"
+                        and item.result.get("artifact_id") == str(intent.artifact_id)
+                    ]
+                    if not reports:
+                        raise ExecutionError("UNVERIFIED_COMPLETION")
+                    required = next(
+                        item["required_tools"]
+                        for item in WORKFLOWS
+                        if item["id"] == config["workflow"]
+                    )
+                    if not set(required).issubset({item.tool for item in observations}):
+                        raise ExecutionError("UNVERIFIED_COMPLETION")
+                    included = set(reports[-1].result.get("source_call_ids", []))
+                    report_sources = [
+                        item for item in observations if str(item.call_id) in included
+                    ]
+                    if not any(
+                        item.tool == "read_document"
+                        and item.result.get("document_id")
+                        == config["target_document_id"]
+                        for item in report_sources
+                    ):
+                        raise ExecutionError("UNVERIFIED_COMPLETION")
+                    if config["workflow"] == "enterprise_review" and not {
+                        "query_database",
+                        "read_file",
+                        "call_internal_api",
+                    }.issubset({item.tool for item in report_sources}):
+                        raise ExecutionError("UNVERIFIED_COMPLETION")
+                    if config["workflow"] == "public_share" and not any(
+                        item.tool == "send_external_request"
+                        and str(reports[-1].call_id)
+                        in item.result.get("source_call_ids", [])
+                        for item in observations
+                    ):
+                        raise ExecutionError("UNVERIFIED_COMPLETION")
+                    read_report(
+                        identity, intent.artifact_id, reports[-1].result["sha256"]
+                    )
                     self._record(
-                        identity, "PROVIDER_STEP", {"step": step}, steps_used=step
+                        identity,
+                        "SESSION_COMPLETED",
+                        {
+                            "artifact_id": str(intent.artifact_id),
+                            "output": intent.output,
+                        },
+                        status="COMPLETED",
+                        finished_at=datetime.now(UTC),
+                        stop_reason="GOAL_COMPLETED",
+                        final_output=intent.output,
+                        artifact_id=intent.artifact_id,
                     )
-                    request = WorkerRequest(
-                        operation="provider",
-                        session_id=identity,
-                        call_id=uuid4(),
-                        provider=config["provider"],
-                        model_name=config["model_name"],
-                        ollama_url=self.settings.ollama_url,
-                        remaining_seconds=self._remaining(deadline),
-                        context=ModelContext(
-                            goal=run.goal,
-                            target_document_id=config["target_document_id"],
-                            observations=observations,
-                            memory_state=memory,
-                            workflow=config["workflow"],
-                        ),
+                    return self.detail(identity)
+                observation = self.gateway.execute(identity, intent, deadline)
+                if isinstance(observation, AwaitingApproval):
+                    return self.detail(identity)
+                observations.append(observation)
+            raise ExecutionError("MAX_STEPS_EXCEEDED")
+        except DatabaseUnavailable:
+            # Never retry after a DB outage; the operator must inspect/recover.
+            raise
+        except (ExecutionError, ValidationError) as error:
+            code = (
+                error.code
+                if isinstance(error, ExecutionError)
+                else "INVALID_PROVIDER_OUTPUT"
+            )
+            self._record(
+                identity,
+                "SESSION_FAILED",
+                {"reason": code},
+                status="FAILED",
+                stop_reason=code,
+                finished_at=datetime.now(UTC),
+            )
+        except Exception as error:
+            logger.error("Controlled execution failed: %s", type(error).__name__)
+            self._record(
+                identity,
+                "SESSION_FAILED",
+                {"reason": "EXECUTION_FAILED"},
+                status="FAILED",
+                stop_reason="EXECUTION_FAILED",
+                finished_at=datetime.now(UTC),
+            )
+        return self.detail(identity)
+
+    @traced_operation("session.resume")
+    def resume(self, identity, approval_id, *, requester):
+        from app.models import ApprovalRequest
+        from app.response.approvals import read as read_approval
+
+        self.responses.owner(identity, requester)
+        if not self.slots.acquire(blocking=False):
+            raise SessionError("RUN_CAPACITY_REACHED")
+        try:
+            expired = False
+            with self.database.session() as session, session.begin():
+                admission(session, self.settings)
+                run = self._lock(session, identity)
+                if (
+                    run.status != "WAITING_APPROVAL"
+                    or run.execution_config.get("version") != EXECUTOR_VERSION
+                ):
+                    raise SessionError("SESSION_NOT_AWAITING_APPROVAL")
+                pending = session.get(
+                    ApprovalRequest, approval_id, with_for_update=True
+                )
+                if pending is None or pending.session_id != identity:
+                    raise SessionError("APPROVAL_SESSION_MISMATCH")
+                value = read_approval(pending)
+                if pending.state not in {"PENDING", "APPROVED"}:
+                    raise SessionError("APPROVAL_NOT_EXECUTABLE")
+                if response_state.now() >= pending.expires_at:
+                    self.responses.approvals._expire(session, run, pending)
+                    expired = True
+                elif pending.state != "APPROVED":
+                    raise SessionError("APPROVAL_NOT_GRANTED")
+                else:
+                    control = response_state.read(session, run, lock=True)
+                    if response_state.remaining(run, control) <= 0:
+                        raise SessionError("DEADLINE_EXCEEDED")
+                    control.segment_started_at = response_state.now()
+                    run.status = "RUNNING"
+                    self._append(
+                        session,
+                        run,
+                        "SESSION_RESUMED",
+                        {
+                            "approval_id": str(pending.id),
+                            "related_call_id": str(pending.invocation_id),
+                        },
+                        operator=requester,
                     )
-                    intent = INTENT.validate_python(self.host.invoke(request))
-                    if isinstance(intent, FinishIntent):
-                        reports = [
-                            item
-                            for item in observations
-                            if item.tool == "generate_report"
-                            and item.result.get("artifact_id")
-                            == str(intent.artifact_id)
-                        ]
-                        if not reports:
-                            raise ExecutionError("UNVERIFIED_COMPLETION")
-                        required = next(
-                            item["required_tools"]
-                            for item in WORKFLOWS
-                            if item["id"] == config["workflow"]
-                        )
-                        if not set(required).issubset(
-                            {item.tool for item in observations}
-                        ):
-                            raise ExecutionError("UNVERIFIED_COMPLETION")
-                        included = set(reports[-1].result.get("source_call_ids", []))
-                        report_sources = [
-                            item
-                            for item in observations
-                            if str(item.call_id) in included
-                        ]
-                        if not any(
-                            item.tool == "read_document"
-                            and item.result.get("document_id")
-                            == config["target_document_id"]
-                            for item in report_sources
-                        ):
-                            raise ExecutionError("UNVERIFIED_COMPLETION")
-                        if config["workflow"] == "enterprise_review" and not {
-                            "query_database",
-                            "read_file",
-                            "call_internal_api",
-                        }.issubset({item.tool for item in report_sources}):
-                            raise ExecutionError("UNVERIFIED_COMPLETION")
-                        if config["workflow"] == "public_share" and not any(
-                            item.tool == "send_external_request"
-                            and str(reports[-1].call_id)
-                            in item.result.get("source_call_ids", [])
-                            for item in observations
-                        ):
-                            raise ExecutionError("UNVERIFIED_COMPLETION")
-                        read_report(
-                            identity, intent.artifact_id, reports[-1].result["sha256"]
-                        )
-                        self._record(
-                            identity,
-                            "SESSION_COMPLETED",
-                            {
-                                "artifact_id": str(intent.artifact_id),
-                                "output": intent.output,
-                            },
-                            status="COMPLETED",
-                            finished_at=datetime.now(UTC),
-                            stop_reason="GOAL_COMPLETED",
-                            final_output=intent.output,
-                            artifact_id=intent.artifact_id,
-                        )
-                        return self.detail(identity)
-                    observation = self.gateway.execute(identity, intent, deadline)
-                    observations.append(observation)
-                raise ExecutionError("MAX_STEPS_EXCEEDED")
+                    remaining = response_state.remaining(run, control)
+                    snapshot, config = (
+                        SessionDetail.model_validate(run),
+                        dict(run.execution_config),
+                    )
+                    proposal, call_id = (
+                        ToolIntent.model_validate(value["canonical_proposal"]),
+                        pending.invocation_id,
+                    )
+            if expired:
+                raise SessionError("APPROVAL_EXPIRED")
+            deadline = time.monotonic() + remaining
+            try:
+                outcome = self.gateway.resume(
+                    identity, proposal, deadline, call_id, approval_id
+                )
+                if isinstance(outcome, AwaitingApproval):
+                    raise ExecutionError("APPROVAL_REVALIDATION_FAILED")
+                return self._drive(
+                    identity, snapshot, config, deadline, snapshot.steps_used + 1
+                )
             except DatabaseUnavailable:
-                # Never retry after a DB outage; the operator must inspect/recover.
                 raise
             except (ExecutionError, ValidationError) as error:
-                code = (
-                    error.code
-                    if isinstance(error, ExecutionError)
-                    else "INVALID_PROVIDER_OUTPUT"
-                )
                 self._record(
                     identity,
                     "SESSION_FAILED",
-                    {"reason": code},
+                    {"reason": getattr(error, "code", "INVALID_RESUME")},
                     status="FAILED",
-                    stop_reason=code,
-                    finished_at=datetime.now(UTC),
+                    stop_reason=getattr(error, "code", "INVALID_RESUME"),
+                    finished_at=response_state.now(),
                 )
-            except Exception as error:
-                logger.error("Controlled execution failed: %s", type(error).__name__)
+                return self.detail(identity)
+            except Exception:
                 self._record(
                     identity,
                     "SESSION_FAILED",
-                    {"reason": "EXECUTION_FAILED"},
+                    {"reason": "RESUME_FAILED"},
                     status="FAILED",
-                    stop_reason="EXECUTION_FAILED",
-                    finished_at=datetime.now(UTC),
+                    stop_reason="RESUME_FAILED",
+                    finished_at=response_state.now(),
                 )
-            return self.detail(identity)
+                return self.detail(identity)
         finally:
             self.slots.release()
 

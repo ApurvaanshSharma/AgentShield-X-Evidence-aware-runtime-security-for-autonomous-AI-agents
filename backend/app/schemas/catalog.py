@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from app.authorization.static import digest
-from app.events.schema import EvidenceV2, EvidenceV3
+from app.events.schema import EvidenceV2, EvidenceV3, EvidenceV4
 from app.models import (
     AgentStatus,
     ResourceStatus,
@@ -71,7 +71,7 @@ class EventRead(BaseModel):
     span_id: str | None = None
     invocation_id: UUID | None = None
     action_stage: str | None = None
-    evidence: EvidenceV2 | EvidenceV3 | None = None
+    evidence: EvidenceV2 | EvidenceV3 | EvidenceV4 | None = None
     risk_assessment_id: UUID | None = None
     record_sha256: str | None = None
     evidence_status: str = "legacy_untraced"
@@ -96,7 +96,7 @@ class EventRead(BaseModel):
                 )
             return self
         if (
-            self.schema_version not in (2, 3)
+            self.schema_version not in (2, 3, 4)
             or self.evidence is None
             or self.evidence.schema_version != self.schema_version
         ):

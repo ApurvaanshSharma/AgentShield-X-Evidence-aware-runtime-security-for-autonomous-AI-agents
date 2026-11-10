@@ -10,14 +10,17 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
+from app.api.authentication import router as authentication_router
 from app.api.catalog import router as catalog_router
 from app.api.correlation import router as correlation_router
 from app.api.execution import router as execution_router
 from app.api.health import router
 from app.api.lab import router as lab_router
 from app.api.provenance import router as provenance_router
+from app.api.response import router as response_router
 from app.api.risk import router as risk_router
 from app.api.telemetry import router as telemetry_router
+from app.authentication.local import AuthenticationError, LocalAccounts
 from app.authorization.static import AuthorizationDenied
 from app.controlled.contracts import ExecutionError
 from app.controlled.sessions import SessionError, SessionManager
@@ -30,7 +33,10 @@ logger = logging.getLogger(__name__)
 
 
 def create_app(
-    settings: Settings | None = None, *, database: Database | None = None
+    settings: Settings | None = None,
+    *,
+    database: Database | None = None,
+    authentication=None,
 ) -> FastAPI:
     config = settings if settings is not None else get_settings()
     storage = database if database is not None else Database(config)
@@ -49,14 +55,20 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 12 recoverable evidence graph and recorded-finding reconstruction. "
+            "Phase 13 policy response, independent human approval "
+            "and session restrictions. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
     )
     application.state.settings = config
     application.state.database = storage
-    application.state.sessions = SessionManager(storage, config)
+    application.state.authentication = (
+        authentication if authentication is not None else LocalAccounts()
+    )
+    application.state.sessions = SessionManager(
+        storage, config, accounts=application.state.authentication
+    )
     application.state.provenance = Provenance(application.state.sessions)
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
@@ -64,7 +76,7 @@ def create_app(
         allow_origins=config.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST"],
-        allow_headers=["Accept", "Content-Type"],
+        allow_headers=["Accept", "Content-Type", "Authorization"],
     )
     application.include_router(router)
     application.include_router(catalog_router)
@@ -74,6 +86,20 @@ def create_app(
     application.include_router(risk_router)
     application.include_router(correlation_router)
     application.include_router(provenance_router)
+    application.include_router(authentication_router)
+    application.include_router(response_router)
+
+    @application.exception_handler(AuthenticationError)
+    async def authentication_error(_request: Request, error: AuthenticationError):
+        return JSONResponse(
+            status_code=error.status,
+            content={
+                "error": {
+                    "code": error.code,
+                    "message": "Sign in with an authorized local account.",
+                }
+            },
+        )
 
     @application.exception_handler(ExecutionError)
     async def lab_error(_request: Request, error: ExecutionError) -> JSONResponse:
@@ -91,6 +117,7 @@ def create_app(
                         "CORRELATION_",
                         "MEMORY_",
                         "GRAPH_",
+                        "RESPONSE_",
                     )
                 )
                 and error.code

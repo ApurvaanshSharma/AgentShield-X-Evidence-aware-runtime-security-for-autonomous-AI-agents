@@ -67,7 +67,9 @@ def execute_tool(request, arguments):
     if isinstance(arguments, FileArgs):
         return read_text(arguments.file_id, "file")
     if isinstance(arguments, QueryArgs):
-        return query_dataset(arguments.dataset_id, arguments.record_id)
+        return query_dataset(
+            arguments.dataset_id, arguments.record_id, fields=arguments.fields
+        )
     if isinstance(arguments, InternalArgs):
         return internal_call(
             arguments.endpoint_id,

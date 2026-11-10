@@ -1,4 +1,11 @@
 import { getApiOrigin } from "./health.ts";
+import {
+  type Capabilities,
+  type ControlRecord,
+  validCapabilities,
+  validControls,
+  validReference,
+} from "./response.ts";
 
 export type Workflow = "document_report" | "enterprise_review" | "public_share";
 export type Sensitivity = "PUBLIC" | "INTERNAL" | "CONFIDENTIAL" | "RESTRICTED";
@@ -20,9 +27,9 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 12;
+  phase: 13;
   gateway: {
-    version: "gateway-v7";
+    version: "gateway-v8";
     mandatory: true;
     authorization_implemented: true;
     policy_implemented: true;
@@ -34,7 +41,7 @@ export type RuntimeInfo = {
   lab_services: Record<string, { status: string }>;
   authorized_agents: AuthorizedAgent[];
   authorization_version: "opa-auth-v2";
-  event_schema_version: 3;
+  event_schema_version: 4;
 };
 
 export type LabInventory = {
@@ -62,7 +69,7 @@ export type SessionRiskState = {
   window_count: number;
   window_first_action: number;
   window_assessment_ids: string[];
-  restriction_status: "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13";
+  restriction_status: "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13" | "CONTROL_STATE_STORED_SEPARATELY";
 };
 export type MemoryView = {
   id: string;
@@ -75,7 +82,7 @@ export type RiskAssessment = {
   id: string;
   record_sha256: string;
   report: {
-    assessment_schema_version?: 2;
+    assessment_schema_version?: 2 | 3;
     correlation?: {
       configuration: { version: "correlation-v1"; window_actions: number };
       matches: {
@@ -108,7 +115,10 @@ export type RiskAssessment = {
 export type SessionDetail = {
   id: string;
   goal: string;
-  status: "CREATED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+  status: "CREATED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED" | "WAITING_APPROVAL";
+  capabilities?: Capabilities | null;
+  response_decisions?: ControlRecord[];
+  pending_approval_id?: string | null;
   steps_used: number;
   max_steps: number;
   stop_reason: string | null;
@@ -127,8 +137,8 @@ export type SessionDetail = {
     event_type: string;
     sequence_number: number;
     timestamp: string;
-    schema_version: 1 | 2 | 3;
-    evidence_status?: "legacy_untraced" | "verified_v2" | "verified_v3";
+    schema_version: 1 | 2 | 3 | 4;
+    evidence_status?: "legacy_untraced" | "verified_v2" | "verified_v3" | "verified_v4";
     trace_id?: string | null;
     span_id?: string | null;
     evidence?: { action: { outcome: string }; redacted_paths: string[] } | null;
@@ -209,15 +219,16 @@ function authorization(value: unknown): boolean {
 }
 function eventEvidence(value: Record<string, unknown>): boolean {
   if (value.schema_version === 1) return value.trace_id == null && value.evidence == null;
-  if (value.schema_version === 3) {
-    if (!record(value.evidence) || value.evidence.schema_version !== 3) return false;
+  if ([3, 4].includes(Number(value.schema_version))) {
+    if (!record(value.evidence) || value.evidence.schema_version !== value.schema_version)
+      return false;
     const risk = value.evidence.risk;
     if (risk != null && (!record(risk) || risk.assessment_id !== value.risk_assessment_id))
       return false;
     if (risk == null && value.risk_assessment_id != null) return false;
   }
   if (
-    ![2, 3].includes(Number(value.schema_version)) ||
+    ![2, 3, 4].includes(Number(value.schema_version)) ||
     value.evidence_status !== `verified_v${value.schema_version}` ||
     typeof value.trace_id !== "string" ||
     !traceID.test(value.trace_id) ||
@@ -237,6 +248,8 @@ function eventEvidence(value: Record<string, unknown>): boolean {
     typeof value.evidence.action.outcome === "string" &&
     [
       "ASSESSED",
+      "CONTROLLED",
+      "WAITING_APPROVAL",
       "NOT_APPLICABLE",
       "ADMITTED",
       "REQUESTED",
@@ -271,7 +284,9 @@ function validAssessments(session: Record<string, unknown>): boolean {
   if (session.risk_assessments == null)
     return (
       !Array.isArray(session.events) ||
-      session.events.every((event) => !record(event) || event.schema_version !== 3)
+      session.events.every(
+        (event) => !record(event) || ![3, 4].includes(Number(event.schema_version)),
+      )
     );
   if (!Array.isArray(session.risk_assessments) || session.risk_assessments.length > 20)
     return false;
@@ -285,7 +300,7 @@ function validAssessments(session: Record<string, unknown>): boolean {
     !session.events.every((event) => {
       if (
         !record(event) ||
-        event.schema_version !== 3 ||
+        ![3, 4].includes(Number(event.schema_version)) ||
         !record(event.evidence) ||
         event.evidence.risk == null
       )
@@ -391,14 +406,19 @@ function validSessionRisk(value: unknown): boolean {
     Array.isArray(value.window_assessment_ids) &&
     value.window_assessment_ids.length === value.window_count &&
     value.window_assessment_ids.every((id) => typeof id === "string" && uuid.test(id)) &&
-    value.restriction_status === "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13"
+    ["DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13", "CONTROL_STATE_STORED_SEPARATELY"].includes(
+      String(value.restriction_status),
+    )
   );
 }
 function validCorrelationReport(r: Record<string, unknown>): boolean {
   if (r.assessment_schema_version == null) return r.control_effect === "ADVISORY_ONLY_PHASE_10";
   if (
-    r.assessment_schema_version !== 2 ||
-    r.control_effect !== "ADVISORY_ONLY_PHASE_11" ||
+    ![2, 3].includes(Number(r.assessment_schema_version)) ||
+    r.control_effect !==
+      (r.assessment_schema_version === 3
+        ? "RESPONSE_POLICY_V1_EXTERNAL"
+        : "ADVISORY_ONLY_PHASE_11") ||
     r.completeness !== "COMPLETE" ||
     !record(r.correlation) ||
     !record(r.facts) ||
@@ -476,7 +496,11 @@ function validBehavior(session: Record<string, unknown>): boolean {
     return false;
   const rows = Array.isArray(session.risk_assessments) ? session.risk_assessments : [];
   const last = rows.at(-1);
-  if (record(last) && record(last.report) && last.report.assessment_schema_version === 2) {
+  if (
+    record(last) &&
+    record(last.report) &&
+    [2, 3].includes(Number(last.report.assessment_schema_version))
+  ) {
     const state = session.session_risk;
     const stored = last.report.session_risk;
     return (
@@ -495,6 +519,59 @@ function validBehavior(session: Record<string, unknown>): boolean {
     );
   }
   return session.session_risk == null;
+}
+function validCurrentControls(session: Record<string, unknown>): boolean {
+  const events = Array.isArray(session.events) ? session.events : [];
+  const current = events.some((e) => record(e) && e.schema_version === 4);
+  if (!current) return session.capabilities == null || validCapabilities(session.capabilities);
+  if (
+    typeof session.id !== "string" ||
+    !validCapabilities(session.capabilities) ||
+    !validControls(session.response_decisions, session.id) ||
+    !(
+      session.pending_approval_id == null ||
+      (typeof session.pending_approval_id === "string" && uuid.test(session.pending_approval_id))
+    )
+  )
+    return false;
+  if (session.status === "WAITING_APPROVAL" && !session.pending_approval_id) return false;
+  return events.every((e) => {
+    if (!record(e) || e.schema_version !== 4 || !record(e.evidence)) return false;
+    const ref = e.evidence.response;
+    if (ref == null)
+      return ![
+        "GATEWAY_ALLOWED",
+        "TOOL_REQUESTED",
+        "TOOL_EXECUTION_STARTED",
+        "TOOL_SUCCEEDED",
+        "TOOL_FAILED",
+        "RESPONSE_DECIDED",
+        "ACTION_NARROWED",
+        "APPROVAL_REVALIDATED",
+      ].includes(String(e.event_type));
+    if (!validReference(ref) || !Array.isArray(session.response_decisions)) return false;
+    const row = session.response_decisions.find((r) => record(r) && r.id === ref.id);
+    return (
+      record(row) &&
+      record(row.report) &&
+      record(row.report.decision) &&
+      row.record_sha256 === ref.record_sha256 &&
+      row.report.decision.effect === ref.effect &&
+      row.report.decision.executable === ref.executable &&
+      row.report.effective_action_sha256 === ref.effective_action_sha256 &&
+      row.report.capability_revision === ref.capability_revision &&
+      row.report.approval_id === ref.approval_id &&
+      (e.invocation_id == null || row.report.invocation_id === e.invocation_id) &&
+      (![
+        "GATEWAY_ALLOWED",
+        "TOOL_REQUESTED",
+        "TOOL_EXECUTION_STARTED",
+        "TOOL_SUCCEEDED",
+        "TOOL_FAILED",
+      ].includes(String(e.event_type)) ||
+        ref.executable)
+    );
+  });
 }
 function validPayload(value: unknown, path: string): boolean {
   if (!record(value)) return false;
@@ -521,14 +598,14 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 12 &&
+      value.phase === 13 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v7" &&
+      value.gateway.version === "gateway-v8" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === true &&
       value.authorization_version === "opa-auth-v2" &&
-      value.event_schema_version === 3 &&
+      value.event_schema_version === 4 &&
       Array.isArray(value.authorized_agents) &&
       value.authorized_agents.length <= 3 &&
       value.authorized_agents.every(
@@ -588,7 +665,9 @@ function validPayload(value: unknown, path: string): boolean {
     uuid.test(value.id) &&
     typeof value.goal === "string" &&
     typeof value.status === "string" &&
-    ["CREATED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED"].includes(value.status) &&
+    ["CREATED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED", "WAITING_APPROVAL"].includes(
+      value.status,
+    ) &&
     Number.isInteger(value.steps_used) &&
     Number.isInteger(value.max_steps) &&
     typeof value.steps_used === "number" &&
@@ -608,10 +687,11 @@ function validPayload(value: unknown, path: string): boolean {
     (value.receipt_url == null ||
       (typeof value.receipt_url === "string" &&
         /^\/api\/lab\/receipts\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(value.receipt_url))) &&
+    validCurrentControls(value) &&
     validAssessments(value) &&
     validBehavior(value) &&
     Array.isArray(value.events) &&
-    value.events.length <= 150 &&
+    value.events.length <= 400 &&
     value.events.every(
       (event) =>
         record(event) &&
@@ -630,14 +710,17 @@ function validPayload(value: unknown, path: string): boolean {
 export async function agentRequest<T>(
   origin: string,
   path: string,
-  options: { body?: object; signal?: AbortSignal; fetcher?: typeof fetch } = {},
+  options: { body?: object; signal?: AbortSignal; fetcher?: typeof fetch; accessKey?: string } = {},
 ): Promise<T> {
   if (!path.startsWith("/api/") || path.includes("..") || path.includes("?")) {
     throw new Error("Invalid local API path.");
   }
   const response = await (options.fetcher ?? fetch)(`${getApiOrigin(origin)}${path}`, {
     method: options.body === undefined ? "GET" : "POST",
-    headers: options.body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers: {
+      ...(options.body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(options.accessKey ? { Authorization: `Bearer ${options.accessKey}` } : {}),
+    },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
     cache: "no-store",

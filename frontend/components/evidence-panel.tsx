@@ -23,6 +23,10 @@ const columns: Record<string, number> = {
   INCIDENT: 6,
   LOCAL_DELIVERY: 6,
   RESOURCE_REFERENCE: 6,
+  RESPONSE_DECISION: 5,
+  APPROVAL: 6,
+  HUMAN_REVIEW: 7,
+  CAPABILITY_CHANGE: 6,
 };
 
 export function EvidencePanel({
@@ -121,7 +125,13 @@ export function EvidencePanel({
         for (const e of graph.edges) {
           if (
             focus.has(e.source) &&
-            ["HAS_POLICY_DECISION", "HAS_ASSESSMENT", "REQUESTED_RESOURCE"].includes(e.relationship)
+            [
+              "HAS_POLICY_DECISION",
+              "HAS_ASSESSMENT",
+              "REQUESTED_RESOURCE",
+              "HAS_RESPONSE_CONTROL",
+              "BOUND_TO_APPROVAL",
+            ].includes(e.relationship)
           )
             focus.add(e.target);
           if (
@@ -131,6 +141,7 @@ export function EvidencePanel({
               "PREPARED_INPUT",
               "RETAINED_AS_MEMORY",
               "RETURNED_RESOURCE",
+              "REVIEWED_EXACT_APPROVAL",
             ].includes(e.relationship)
           )
             focus.add(e.source);
@@ -191,7 +202,9 @@ export function EvidencePanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] tracking-[0.18em] text-primary">PROVENANCE / PHASE 12</p>
+          <p className="text-[10px] tracking-[0.18em] text-primary">
+            PROVENANCE / RECORDED CONTROLS
+          </p>
           <h3 className="mt-2 text-lg font-semibold">Follow the recorded evidence</h3>
           <p className="mt-2 max-w-3xl text-xs leading-5 text-muted-foreground">
             Explore source handles, prepared memory, policy decisions and actual outcomes. A

@@ -58,15 +58,19 @@ def test_every_actual_tool_has_committed_gateway_and_request_records(manager):
         ]
         assert [e.event_type for e in same_call] == [
             "RISK_ASSESSED",
+            "RESPONSE_DECIDED",
             "GATEWAY_ALLOWED",
             "TOOL_REQUESTED",
             "TOOL_EXECUTION_STARTED",
             "TOOL_SUCCEEDED",
         ]
-        assert len({e.payload["decision_id"] for e in same_call}) == 1
-        assert len({e.payload["request_sha256"] for e in same_call[1:]}) == 1
+        authorization_chain = [
+            e for e in same_call if e.event_type != "RESPONSE_DECIDED"
+        ]
+        assert len({e.payload["decision_id"] for e in authorization_chain}) == 1
+        assert len({e.payload["request_sha256"] for e in same_call[2:]}) == 1
         assert same_call[0].agent_id == result.agent_id
-        assert same_call[1].payload["authorization_implemented"] is True
+        assert same_call[2].payload["authorization_implemented"] is True
         assert "gateway_proof" not in str([e.payload for e in same_call])
 
 
@@ -92,6 +96,7 @@ def test_an_independent_connection_sees_audit_before_actual_dispatch(engine):
                 ]
                 assert [event.event_type for event in chain] == [
                     "RISK_ASSESSED",
+                    "RESPONSE_DECIDED",
                     "GATEWAY_ALLOWED",
                     "TOOL_REQUESTED",
                     "TOOL_EXECUTION_STARTED",
@@ -106,6 +111,24 @@ def test_an_independent_connection_sees_audit_before_actual_dispatch(engine):
         assert result.status == "COMPLETED" and len(seen) == 3
     finally:
         with Session(engine) as session, session.begin():
+            from app.models import (
+                ApprovalRequest,
+                ApprovalReview,
+                CapabilityChange,
+                ResponseDecisionRecord,
+                SessionControl,
+            )
+
+            for model in (
+                ApprovalReview,
+                ApprovalRequest,
+                CapabilityChange,
+                ResponseDecisionRecord,
+            ):
+                session.execute(delete(model).where(model.session_id == created.id))
+            session.execute(
+                delete(SessionControl).where(SessionControl.id == created.id)
+            )
             reports = list(
                 session.scalars(
                     select(Event.resource_id).where(
@@ -269,5 +292,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 12 and runtime["gateway"]["mandatory"] is True
+        assert runtime["phase"] == 13 and runtime["gateway"]["mandatory"] is True
         assert runtime["gateway"]["authorization_implemented"] is True

@@ -21,6 +21,22 @@ EVENT_TYPES = {
     "TOOL_FAILED",
 }
 
+CONTROL_EVENT_TYPES = {
+    "RESPONSE_DECIDED",
+    "APPROVAL_REVALIDATED",
+    "ACTION_NARROWED",
+    "APPROVAL_REQUESTED",
+    "APPROVAL_DECIDED",
+    "APPROVAL_EXPIRED",
+    "APPROVAL_CONSUMED",
+    "APPROVAL_CANCELLED",
+    "SESSION_PAUSED",
+    "SESSION_RESUMED",
+    "CAPABILITIES_RESTRICTED",
+    "CAPABILITIES_RESET",
+    "MONITORING_COMPLETED",
+}
+
 
 class StrictEvidence(BaseModel):
     model_config = ConfigDict(extra="forbid", regex_engine="python-re")
@@ -104,10 +120,14 @@ class EvidenceV2(StrictEvidence):
     @model_validator(mode="after")
     def coherent_observation(self):
         if self.event_type not in (
-            EVENT_TYPES | ({"RISK_ASSESSED"} if self.schema_version == 3 else set())
+            EVENT_TYPES
+            | ({"RISK_ASSESSED"} if self.schema_version >= 3 else set())
+            | (CONTROL_EVENT_TYPES if self.schema_version == 4 else set())
         ) or self.timestamp.utcoffset() != timedelta(0):
             raise ValueError("Events require a known type and UTC time.")
         missing = {"risk"} if self.risk is None else set()
+        if self.schema_version == 4 and getattr(self, "response", None) is None:
+            missing.add("response")
         if self.decision is None:
             missing.add("decision")
         if not self.sources:
@@ -136,7 +156,13 @@ class EvidenceV2(StrictEvidence):
         if self.event_type == "TOOL_SUCCEEDED" and self.action.outcome != "SUCCEEDED":
             raise ValueError("Successful access requires a successful outcome.")
         stage = (
-            "ASSESSMENT"
+            "CONTROL"
+            if self.event_type == "RESPONSE_DECIDED"
+            else "REVIEW"
+            if self.event_type == "APPROVAL_REVALIDATED"
+            else "NARROW"
+            if self.event_type == "ACTION_NARROWED"
+            else "ASSESSMENT"
             if self.event_type == "RISK_ASSESSED"
             else "DECISION"
             if self.event_type.startswith("GATEWAY_")
@@ -162,7 +188,10 @@ class EvidenceV2(StrictEvidence):
             raise ValueError(
                 "An admitted lifecycle needs its recorded ALLOW reference."
             )
-        if self.actor.kind != "AGENT" and self.actor.id is not None:
+        if (
+            self.actor.kind not in {"AGENT", "APPLICATION_USER"}
+            and self.actor.id is not None
+        ):
             raise ValueError("Local/system actors have no authenticated person UUID.")
         if self.event_id in self.caused_by_event_ids or len(
             set(self.caused_by_event_ids)
@@ -240,4 +269,88 @@ class EvidenceV3(EvidenceV2):
             raise ValueError(
                 "An assessment requires recorded risk and policy references."
             )
+        return self
+
+
+from app.response.models import ResponseReference  # noqa: E402
+
+
+class ActorV4(ActorV3):
+    kind: Literal["AGENT", "SYSTEM", "LOCAL_OPERATOR", "APPLICATION_USER"]
+    component: Literal["runtime", "provider", "gateway", "tool", "risk", "review"]
+    role: Literal["ADMIN", "ANALYST", "VIEWER"] | None = None
+
+    @model_validator(mode="after")
+    def authenticated_user(self):
+        if self.kind == "APPLICATION_USER":
+            if self.id is None or self.role is None:
+                raise ValueError(
+                    "Application actors require authenticated identity and role."
+                )
+        elif self.role is not None:
+            raise ValueError("Agent/system actors cannot invent an application role.")
+        return self
+
+
+class ActionV4(StrictEvidence):
+    stage: Literal[
+        "LIFECYCLE",
+        "PLAN",
+        "ASSESSMENT",
+        "DECISION",
+        "REQUEST",
+        "START",
+        "OUTCOME",
+        "CONTROL",
+        "REVIEW",
+        "NARROW",
+    ]
+    invocation_id: UUID | None
+    tool: str | None = Field(default=None, pattern=r"^[a-z_]{1,64}$")
+    outcome: Literal[
+        "ASSESSED",
+        "CONTROLLED",
+        "NOT_APPLICABLE",
+        "ADMITTED",
+        "REQUESTED",
+        "DISPATCH_ATTEMPTED",
+        "NOT_EXECUTED",
+        "SUCCEEDED",
+        "UNKNOWN",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+        "CREATED",
+        "RUNNING",
+        "WAITING_APPROVAL",
+    ]
+
+
+class EvidenceV4(EvidenceV3):
+    schema_version: Literal[4] = 4
+    actor: ActorV4
+    action: ActionV4
+    response: ResponseReference | None = None
+
+    @model_validator(mode="after")
+    def executable_reference(self):
+        if (
+            self.action.stage in {"CONTROL", "REVIEW", "NARROW"}
+            and self.response is None
+        ):
+            raise ValueError(
+                "A control event requires its immutable response reference."
+            )
+        if self.event_type in {
+            "GATEWAY_ALLOWED",
+            "TOOL_REQUESTED",
+            "TOOL_EXECUTION_STARTED",
+            "TOOL_SUCCEEDED",
+            "TOOL_FAILED",
+        } and (
+            self.response is None
+            or not self.response.executable
+            or self.response.effect not in {"ALLOW", "MONITOR", "RESTRICT"}
+        ):
+            raise ValueError("Executable events require an executable current control.")
         return self

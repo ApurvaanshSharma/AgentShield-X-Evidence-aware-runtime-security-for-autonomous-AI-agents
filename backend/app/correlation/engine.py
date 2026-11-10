@@ -104,6 +104,9 @@ def session_state(report, context, configuration):
     current = max(scores)
     peak = max(context.previous_peak, current)
     return SessionRisk(
+        restriction_status="CONTROL_STATE_STORED_SEPARATELY"
+        if getattr(report, "assessment_schema_version", 2) == 3
+        else "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13",
         action_sequence=report.action_sequence,
         window_actions=configuration.window_actions,
         window_first_action=report.action_sequence - len(scores) + 1,

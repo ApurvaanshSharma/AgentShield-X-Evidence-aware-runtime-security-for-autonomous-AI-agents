@@ -64,3 +64,7 @@ Additionally verify:
 ## Review ownership
 
 The engineering assistant supplies evidence and diagnoses failures. The student reviews demonstrations and accepts gates. An automated check cannot provide the student's acceptance, and a successful demo cannot substitute for missing experiment data.
+
+## Phase 13 review boundary
+
+The [Phase13 validation/checklist](phase-13-review.md) records five actual controls, bound authenticated review, explicit same-call continuation, preserved budgets/history, safe reduced query output, persistent revocation/reset and fail-closed dependency checks. Full application identity/hardening and research/attack evaluation remain later gates; successful functional checks do not satisfy those later requirements. Student acceptance remains explicit.

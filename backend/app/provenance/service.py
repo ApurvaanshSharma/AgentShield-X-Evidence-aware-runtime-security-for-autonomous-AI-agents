@@ -190,6 +190,15 @@ class Provenance:
                 from app.controlled.sessions import SessionError
 
                 raise SessionError("SESSION_NOT_FOUND", 404)
+            if run.status == "WAITING_APPROVAL":
+                # A reviewer/resumer needs the same session lock. Hold a read lock
+                # only while paused, so a graph read cannot race its transition.
+                run = session.scalar(
+                    select(AgentSession)
+                    .where(AgentSession.id == identity)
+                    .with_for_update(read=True)
+                    .execution_options(populate_existing=True)
+                )
             if run.status in {"CREATED", "RUNNING"}:
                 try:
                     control = self.control(session)

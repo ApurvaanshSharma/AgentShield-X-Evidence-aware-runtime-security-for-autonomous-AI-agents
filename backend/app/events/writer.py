@@ -9,11 +9,14 @@ from sqlalchemy import func, select
 
 from app.authorization.static import OPERATIONS, digest
 from app.controlled.contracts import ExecutionError
-from app.events.schema import EvidenceV3
+from app.events.schema import EvidenceV4
 from app.models import Event, Tool
 from app.telemetry.runtime import CURRENT, current_trace
 
 STAGES = {
+    "RESPONSE_DECIDED": ("CONTROL", "CONTROLLED"),
+    "APPROVAL_REVALIDATED": ("REVIEW", "CONTROLLED"),
+    "ACTION_NARROWED": ("NARROW", "CONTROLLED"),
     "RISK_ASSESSED": ("ASSESSMENT", "ASSESSED"),
     "GATEWAY_ALLOWED": ("DECISION", "ADMITTED"),
     "GATEWAY_REJECTED": ("DECISION", "NOT_EXECUTED"),
@@ -26,7 +29,15 @@ STAGES = {
 
 
 def append_event(
-    session, run, event_type, payload, redactor, *, tool_id=None, resource_id=None
+    session,
+    run,
+    event_type,
+    payload,
+    redactor,
+    *,
+    tool_id=None,
+    resource_id=None,
+    operator=None,
 ):
     try:
         identity, timestamp = uuid4(), datetime.now(UTC)
@@ -41,6 +52,7 @@ def append_event(
         if event_type == "TOOL_SUCCEEDED" and run.execution_config.get("version") in {
             "phase11-v1",
             "phase12-v1",
+            "phase13-v1",
         }:
             from app.correlation.memory import attach_memory
 
@@ -115,6 +127,10 @@ def append_event(
         )
         risk = payload.get("risk_reference")
         decision, absence = None, {}
+        if payload.get("response_reference") is None:
+            absence["response"] = payload.get(
+                "response_absence_reason", "NO_PER_ACTION_RESPONSE_AT_THIS_STAGE"
+            )
         if risk is None:
             absence["risk"] = payload.get(
                 "risk_absence_reason", "NO_ASSESSABLE_ACTION_CONTEXT"
@@ -165,13 +181,13 @@ def append_event(
             )
         )
         actor_id = run.agent_id if actor_kind == "AGENT" else None
-        if actor_id is None:
+        if actor_id is None and operator is None:
             absence["actor"] = (
                 "LOCAL_OPERATOR_NOT_AUTHENTICATED"
                 if actor_kind == "LOCAL_OPERATOR"
                 else "SYSTEM_COMPONENT"
             )
-        evidence = EvidenceV3(
+        evidence = EvidenceV4(
             event_id=identity,
             session_id=run.id,
             agent_id=run.agent_id,
@@ -182,7 +198,14 @@ def append_event(
             session_trace_binding="CREATION"
             if run.trace_id
             else "LEGACY_OPERATION_ONLY",
-            actor={"kind": actor_kind, "id": actor_id, "component": component},
+            actor={
+                "kind": "APPLICATION_USER",
+                "id": operator.id,
+                "role": operator.role,
+                "component": "review",
+            }
+            if operator is not None
+            else {"kind": actor_kind, "id": actor_id, "component": component},
             action={
                 "stage": stage,
                 "invocation_id": call,
@@ -194,6 +217,7 @@ def append_event(
             caused_by_event_ids=[prior[-1].id] if prior else [],
             decision=decision,
             risk=risk,
+            response=payload.get("response_reference"),
             absence_reasons=absence,
             payload_sha256=digest(safe_payload),
             redacted_paths=redacted,
@@ -205,7 +229,7 @@ def append_event(
             sequence_number=sequence,
             event_type=event_type,
             timestamp=timestamp,
-            schema_version=3,
+            schema_version=4,
             risk_assessment_id=UUID(risk["assessment_id"]) if risk else None,
             tool_id=tool_id,
             resource_id=resource_id,
@@ -230,7 +254,7 @@ def append_event(
                 "event_id": str(identity),
                 "event_type": event_type,
                 "sequence_number": sequence,
-                "schema_version": 3,
+                "schema_version": 4,
             },
         )
         return identity

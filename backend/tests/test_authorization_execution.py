@@ -335,7 +335,7 @@ def test_policy_fault_after_start_records_no_execution(
             return {"result": []}
         if failure == "stale_data" and path == "/v1/data/authorization":
             return {"result": {}}
-        if method == "POST":
+        if method == "POST" and path == "/v1/data/agentshield/authz/decision":
             if failure == "undefined":
                 return {}
             if failure == "malformed":

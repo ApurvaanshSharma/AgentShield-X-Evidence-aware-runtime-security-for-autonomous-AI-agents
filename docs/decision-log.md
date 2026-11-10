@@ -253,3 +253,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE12. New MATCHED assessments create im
 ## Phase 12 acceptance record
 
 The student explicitly stated “Phase 12 complete” on 10 November 2026. Phase13 response/human approval is authorized by that phase-gate acceptance. Earlier source snapshots and actual evidence remain preserved.
+
+## ADR-047 — Separate response policy from hard authorization
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. Preserve opa-auth-v2 business grants; bundlev3 adds separately hashed response-v1. Real OPA chooses ALLOW/MONITOR/APPROVAL_REQUIRED/RESTRICT/BLOCK using hard authority, retained window risk and persistent revocations. Monitoring checks actual returned metadata/hashes. Only one reviewed customer-field transform exists and receives fresh hard/response checks; label remains CONFIDENTIAL. Unsupported narrowing blocks. No attack label, keyword or provider-generated verdict controls enforcement.
+
+## ADR-048 — Bind independent review to one paused invocation
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. Add a minimal private hash-registry identity prerequisite for review/session mutations, with ADMIN/ANALYST/VIEWER server roles and ownership. Different authenticated account, reason, exact binding hash and finite expiry are required. Resume revalidates the reviewer's current credential/role and all action/source/config/catalog/risk/capability bindings. Retain the same invocation/assessment; consume with admission audit and use existing one-shot transport. Waiting pauses active time and releases capacity; explicit continuation retains remaining step/time budget. No automatic replay after ambiguity. This does not complete later production authentication/broad read hardening.
+
+## ADR-049 — Persist restrictions and linearize at dispatch start
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. High/critical response adds selected revocations to durable session state and append-only revision history. Later low risk does not clear it. Before committed START, validate the immutable executable decision, effective canonical hash and current capability revision under the session lock. A revocation before START prevents transport; after START it affects future actions and cannot recall a dispatched tool. Reset requires ADMIN, expected revision, meaningful reason, nonRUNNING state and real OPA, preserving status/risk/history.
+
+## ADR-050 — Preserve versioned evidence and operational privacy
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. Add five constrained tables with column-scoped app UPDATE and no DELETE; freeze migration0006 and refuse lossy downgrade. Emit schema4 response/user references and report-schema3 control marker without rewriting legacy evidence or risk mathematics. Redact action copies while retaining separate original/effective canonical hashes; refuse approval when exact resumable arguments require redaction. Project immutable response/approval/review/change facts, not mutable approval state, raw arguments/reasons or credential hashes. Paused graph reads take a shared session lock; running snapshots remain deferred.

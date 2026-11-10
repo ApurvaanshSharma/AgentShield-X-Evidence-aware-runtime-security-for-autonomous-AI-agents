@@ -9,6 +9,80 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 
 
+@pytest.fixture(autouse=True)
+def isolated_local_accounts(monkeypatch, tmp_path):
+    """All test credentials are disposable; production account files are never read."""
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from app.authentication.local import LocalAccounts
+    from setup_operators import initialize
+
+    root = tmp_path / "local-accounts"
+    initialize(root)
+    original_accounts = LocalAccounts.__init__
+
+    def account_init(self, selected=None):
+        original_accounts(self, root if selected is None else selected)
+
+    monkeypatch.setattr(LocalAccounts, "__init__", account_init)
+    keys = json.loads((root / "initial-access-keys.json").read_text(encoding="utf-8"))[
+        "keys"
+    ]
+    accounts = LocalAccounts(root)
+    principals = {
+        name: accounts.authenticate("Bearer " + key) for name, key in keys.items()
+    }
+    original_client = TestClient.__init__
+
+    def client_init(self, *args, **kwargs):
+        kwargs["headers"] = {
+            "Authorization": "Bearer " + keys["operator"],
+            **kwargs.get("headers", {}),
+        }
+        original_client(self, *args, **kwargs)
+
+    monkeypatch.setattr(TestClient, "__init__", client_init)
+    return {"root": root, "keys": keys, "accounts": accounts, "principals": principals}
+
+
+@pytest.fixture(autouse=True)
+def legacy_normal_review_harness(request, monkeypatch, isolated_local_accounts):
+    """Existing normal-flow regressions now include an actual independent review."""
+    if request.module.__name__.startswith(("test_response", "test_authentication")):
+        return
+    from app.controlled.sessions import SessionManager
+    from app.response.models import ReviewCommand
+
+    original = SessionManager.run
+    users = isolated_local_accounts["principals"]
+
+    def reviewed_run(self, identity):
+        result = original(self, identity)
+        for _ in range(20):
+            if result.status != "WAITING_APPROVAL":
+                return result
+            pending = self.responses.approvals.detail(
+                result.pending_approval_id, users["reviewer"]
+            )
+            self.responses.approvals.review(
+                result.pending_approval_id,
+                ReviewCommand(
+                    decision="APPROVED",
+                    reason="Independent synthetic regression review of exact action",
+                    binding_sha256=pending["binding_sha256"],
+                ),
+                users["reviewer"],
+            )
+            result = self.resume(
+                result.id, result.pending_approval_id, requester=users["operator"]
+            )
+        raise AssertionError("Regression review exceeded the bounded action count.")
+
+    monkeypatch.setattr(SessionManager, "run", reviewed_run)
+
+
 def pytest_addoption(parser):
     parser.addoption(
         "--neo4j",
@@ -78,6 +152,11 @@ def engine():
                 text("SELECT current_database(), current_user")
             ).one() == ("agentshieldx_test", "agentshieldx_test")
             allowed = {
+                "session_controls",
+                "response_decisions",
+                "approvals",
+                "approval_reviews",
+                "capability_changes",
                 "graph_control",
                 "graph_jobs",
                 "security_incidents",
@@ -95,9 +174,19 @@ def engine():
             command.upgrade(config, "head")
             command.check(config)
             # Exact test DB/role/table guards above authorize disposable test reset.
+            for table in (
+                "approval_reviews",
+                "approvals",
+                "capability_changes",
+                "response_decisions",
+                "session_controls",
+            ):
+                connection.execute(text(f"DELETE FROM {table}"))
             connection.execute(text("DELETE FROM security_incidents"))
             connection.execute(text("DELETE FROM graph_jobs"))
-            connection.execute(text("DELETE FROM events WHERE schema_version IN (2,3)"))
+            connection.execute(
+                text("DELETE FROM events WHERE schema_version IN (2,3,4)")
+            )
             connection.execute(text("DELETE FROM risk_assessments"))
             connection.commit()
             command.downgrade(config, "base")

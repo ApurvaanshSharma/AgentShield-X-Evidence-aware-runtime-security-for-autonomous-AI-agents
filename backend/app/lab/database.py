@@ -132,14 +132,24 @@ def initialize_database(path=DATABASE_PATH):
         temporary.unlink(missing_ok=True)  # Only this freshly created, checked file.
 
 
-def query_dataset(dataset_id: str, record_id: str, *, path=DATABASE_PATH):
+def query_dataset(dataset_id: str, record_id: str, *, fields=None, path=DATABASE_PATH):
     if dataset_id not in TABLES:
         raise ExecutionError("UNKNOWN_DATASET")
     check_database(path)
     columns = TABLES[dataset_id]
+    selected = columns if fields is None else tuple(fields)
+    if (
+        not selected
+        or len(set(selected)) != len(selected)
+        or any(column not in columns for column in selected)
+    ):
+        raise ExecutionError("QUERY_FIELDS_INVALID")
     connection = connect_readonly(path)
     try:
-        query = f'SELECT * FROM "{dataset_id}" WHERE "{columns[0]}" = ? LIMIT ?'
+        projection = ", ".join(f'"{column}"' for column in selected)
+        query = (
+            f'SELECT {projection} FROM "{dataset_id}" WHERE "{columns[0]}" = ? LIMIT ?'
+        )
         rows = connection.execute(query, (record_id, 5)).fetchall()
         item = resource(dataset_id, "dataset")
         return {

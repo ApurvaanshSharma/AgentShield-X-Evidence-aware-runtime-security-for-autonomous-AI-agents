@@ -12,16 +12,21 @@ from app.core.config import Settings
 from app.models import (
     Agent,
     AgentSession,
+    ApprovalRequest,
+    ApprovalReview,
+    CapabilityChange,
     Event,
     GraphControl,
     GraphJob,
     Resource,
+    ResponseDecisionRecord,
     RiskAssessmentRecord,
     SecurityIncident,
+    SessionControl,
     Tool,
 )
 
-SCHEMA_REVISION = "0005_evidence_projection"
+SCHEMA_REVISION = "0006_response_controls"
 logger = logging.getLogger(__name__)
 
 
@@ -92,6 +97,11 @@ class Database:
                 GraphControl,
                 GraphJob,
                 SecurityIncident,
+                SessionControl,
+                ResponseDecisionRecord,
+                ApprovalRequest,
+                ApprovalReview,
+                CapabilityChange,
             ):
                 session.execute(select(model.id).limit(0))
         return SCHEMA_REVISION

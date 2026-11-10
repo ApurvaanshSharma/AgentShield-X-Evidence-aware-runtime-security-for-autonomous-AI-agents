@@ -51,8 +51,8 @@ def test_real_events_join_sdk_spans_and_original_source_handles(manager):
         range(1, len(result.events) + 1)
     )
     assert all(
-        e.schema_version == 3
-        and e.evidence_status == "verified_v3"
+        e.schema_version == 4
+        and e.evidence_status == "verified_v4"
         and e.trace_id == result.trace_id
         for e in result.events
     )
@@ -76,6 +76,7 @@ def test_real_events_join_sdk_spans_and_original_source_handles(manager):
         chain = [e for e in result.events if e.invocation_id == call]
         assert [e.action_stage for e in chain] == [
             "ASSESSMENT",
+            "CONTROL",
             "DECISION",
             "REQUEST",
             "START",
@@ -83,6 +84,7 @@ def test_real_events_join_sdk_spans_and_original_source_handles(manager):
         ]
         assert [e.evidence.action.outcome for e in chain] == [
             "ASSESSED",
+            "CONTROLLED",
             "ADMITTED",
             "REQUESTED",
             "DISPATCH_ATTEMPTED",
@@ -115,7 +117,7 @@ def test_export_failure_does_not_erase_audit_or_change_authorized_execution(mana
     assert manager.telemetry.health()["dropped"] > 0
     assert len([e for e in result.events if e.event_type == "TOOL_SUCCEEDED"]) == 3
     assert all(
-        e.evidence_status == "verified_v3" for e in manager.detail(result.id).events
+        e.evidence_status == "verified_v4" for e in manager.detail(result.id).events
     )
 
 
@@ -228,6 +230,7 @@ def test_audit_redaction_preserves_operational_report_and_trace_privacy(manager)
     assert "GOAL-CANARY" in manager.report(result.id)
     rows = [e.model_dump(mode="json") for e in result.events]
     assert "GOAL-CANARY" not in json.dumps(rows)
+    assert "GOAL-CANARY" not in json.dumps(result.response_decisions)
     assert any(e.evidence.redacted_paths for e in result.events)
     assert manager.telemetry.processor.force_flush()
     assert (
@@ -237,7 +240,7 @@ def test_audit_redaction_preserves_operational_report_and_trace_privacy(manager)
 
 
 def test_downgrade_refuses_existing_version2_evidence(manager, session, monkeypatch):
-    create(manager)
+    manager.run(create(manager).id)
     path = (
         Path(__file__).resolve().parents[1] / "migrations/versions/0004_action_risk.py"
     )
@@ -258,6 +261,9 @@ def test_legacy_recovery_does_not_invent_a_historical_session_trace(manager, ses
     row.trace_id = row.root_span_id = None
     row.status = "RUNNING"
     row.started_at = datetime.now(UTC) - timedelta(seconds=120)
+    from app.models import SessionControl
+
+    session.get(SessionControl, row.id).segment_started_at = row.started_at
     session.commit()
     result = manager.recover(row.id)
     assert result.trace_id is None
@@ -277,6 +283,6 @@ def test_maximum_action_budget_keeps_the_final_event_visible(manager):
     pending = create(manager, max_steps=20, timeout_seconds=60)
     result = manager.run(pending.id)
     assert result.stop_reason == "MAX_STEPS_EXCEEDED" and result.steps_used == 20
-    assert len(result.events) == 123
+    assert len(result.events) == 143
     assert result.events[-1].event_type == "SESSION_FAILED"
-    assert result.events[-1].sequence_number == 123
+    assert result.events[-1].sequence_number == 143

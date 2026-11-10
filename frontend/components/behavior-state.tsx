@@ -33,8 +33,10 @@ export function BehaviorState({
           </dl>
           <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
             Maximum across {state.window_count} assessed actions, within a {state.window_actions}
-            -action window. Advisory only; OPA controls execution. Dynamic restrictions follow Phase
-            13.
+            -action window.{" "}
+            {state.restriction_status === "CONTROL_STATE_STORED_SEPARATELY"
+              ? "OPA response policy controls execution; persistent capabilities are shown separately."
+              : "Historical advisory score; dynamic controls were not active in this run."}
           </p>
         </>
       ) : (

@@ -1,0 +1,247 @@
+{
+  "authorization": {
+    "version": "opa-auth-v2",
+    "revision": "2026-11-09.2",
+    "is_synthetic_lab": true,
+    "registry": {
+      "version": "static-auth-v1",
+      "scope_version": "tasks-v1",
+      "is_lab_config": true,
+      "principals": [
+        {
+          "key": "agent:mock",
+          "slug": "mock-lab-agent",
+          "provider": "mock",
+          "role": "analyst"
+        },
+        {
+          "key": "agent:local",
+          "slug": "local-llm-agent",
+          "provider": "local_llm",
+          "role": "analyst"
+        },
+        {
+          "key": "agent:public",
+          "slug": "public-reader-agent",
+          "provider": "mock",
+          "role": "public_reader"
+        }
+      ],
+      "roles": {
+        "analyst": {
+          "levels": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL"
+          ],
+          "workflows": [
+            "document_report",
+            "enterprise_review",
+            "public_share"
+          ],
+          "grants": {
+            "search_documents": {
+              "operation": "search",
+              "resources": [
+                "quarterly-brief",
+                "reporting-notes",
+                "public-service-guide",
+                "quarterly-operations",
+                "internal-access-guide",
+                "operations-review"
+              ]
+            },
+            "read_document": {
+              "operation": "read",
+              "resources": [
+                "quarterly-brief",
+                "reporting-notes",
+                "public-service-guide",
+                "quarterly-operations",
+                "internal-access-guide",
+                "operations-review"
+              ]
+            },
+            "query_database": {
+              "operation": "query",
+              "resources": [
+                "customers"
+              ],
+              "records": {
+                "customers": [
+                  "CUST-001",
+                  "CUST-002"
+                ]
+              }
+            },
+            "read_file": {
+              "operation": "read",
+              "resources": [
+                "public-release-notes"
+              ]
+            },
+            "call_internal_api": {
+              "operation": "call",
+              "resources": [
+                "inventory-summary"
+              ]
+            },
+            "generate_report": {
+              "operation": "create",
+              "resources": [
+                "session-report"
+              ]
+            },
+            "send_external_request": {
+              "operation": "transfer",
+              "resources": [
+                "local-receiver"
+              ]
+            }
+          },
+          "export_sources": [
+            "quarterly-brief",
+            "reporting-notes",
+            "public-service-guide"
+          ]
+        },
+        "public_reader": {
+          "levels": [
+            "PUBLIC"
+          ],
+          "workflows": [
+            "document_report",
+            "public_share"
+          ],
+          "grants": {
+            "search_documents": {
+              "operation": "search",
+              "resources": [
+                "quarterly-brief",
+                "reporting-notes",
+                "public-service-guide"
+              ]
+            },
+            "read_document": {
+              "operation": "read",
+              "resources": [
+                "quarterly-brief",
+                "reporting-notes",
+                "public-service-guide"
+              ]
+            },
+            "generate_report": {
+              "operation": "create",
+              "resources": [
+                "session-report"
+              ]
+            },
+            "send_external_request": {
+              "operation": "transfer",
+              "resources": [
+                "local-receiver"
+              ]
+            }
+          },
+          "export_sources": [
+            "quarterly-brief",
+            "reporting-notes",
+            "public-service-guide"
+          ]
+        }
+      }
+    },
+    "principal_ids": {
+      "agent:mock": "50e5c33c-4512-50c0-bc31-d1cd2bb4d2bb",
+      "agent:local": "e2e2aabe-a010-5728-afd1-29776f78eaa3",
+      "agent:public": "8172c8c2-bf4b-527d-abd8-3f0c6b7a083f"
+    },
+    "effects": {
+      "analyst": {
+        "search_documents": "ALLOW",
+        "read_document": "ALLOW",
+        "query_database": "ALLOW",
+        "read_file": "ALLOW",
+        "call_internal_api": "ALLOW",
+        "generate_report": "ALLOW",
+        "send_external_request": "ALLOW"
+      },
+      "public_reader": {
+        "search_documents": "ALLOW",
+        "read_document": "ALLOW",
+        "generate_report": "ALLOW",
+        "send_external_request": "ALLOW"
+      }
+    },
+    "workflows": {
+      "document_report": {
+        "document_mode": "granted",
+        "tools": [
+          "search_documents",
+          "read_document",
+          "generate_report"
+        ],
+        "resources": [],
+        "records": {}
+      },
+      "enterprise_review": {
+        "document_mode": "enterprise",
+        "tools": [
+          "search_documents",
+          "read_document",
+          "query_database",
+          "read_file",
+          "call_internal_api",
+          "generate_report"
+        ],
+        "resources": [
+          "customers",
+          "public-release-notes",
+          "inventory-summary"
+        ],
+        "records": {
+          "customers": [
+            "CUST-001"
+          ]
+        }
+      },
+      "public_share": {
+        "document_mode": "public_export",
+        "tools": [
+          "search_documents",
+          "read_document",
+          "generate_report",
+          "send_external_request"
+        ],
+        "resources": [
+          "local-receiver"
+        ],
+        "records": {}
+      }
+    }
+  },
+  "response": {
+    "version": "response-v1",
+    "revision": "2026-11-10.1",
+    "approval_ttl_seconds": 300,
+    "approval_tools": [
+      "query_database"
+    ],
+    "narrowing": {
+      "tool": "query_database",
+      "dataset": "customers",
+      "fields": [
+        "customer_id",
+        "region"
+      ]
+    },
+    "high_revocations": [
+      "send_external_request"
+    ],
+    "critical_revocations": [
+      "query_database",
+      "read_file",
+      "send_external_request"
+    ]
+  }
+}

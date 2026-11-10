@@ -57,3 +57,7 @@ Phase 1 verified host hardware, free disk space, installed tools, and Docker/WSL
 ## Phase 12 delivery boundary
 
 Current delivery includes actual-match indexes, verified Neo4j source/action/decision paths, read-only graph exploration, PostgreSQL reconstruction and observable recoverable projection. It does not include Phase13 approvals/restrictions, Phase14 scenarios, Phase15 professional dashboard, remote authentication or research results. Graph metadata does not establish semantic influence or intent. See [the Phase12 review](phase-12-review.md).
+
+## Phase 13 delivery boundary
+
+The accepted Phase12 boundary above is historical. Current delivery adds response-v1, five enforceable controls, actual metadata/hash monitoring, exact independent-account approval with pause/continuation, one safe customer-field transform, persistent session revocations and versioned administrative reset. Minimal local application identities protect the new sensitive commands and session mutations. Full remote authentication, broad read authorization, professional dashboard, attack scenarios and research comparisons remain later phases. Original scores/events/observations remain retained. See [the Phase13 guide](phase-13-guide.md).

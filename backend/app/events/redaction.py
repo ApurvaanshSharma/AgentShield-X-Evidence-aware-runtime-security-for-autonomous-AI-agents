@@ -1,5 +1,6 @@
 """Redact known private settings and credential-shaped text before audit persistence."""
 
+import hashlib
 import re
 
 from app.core.config import Settings
@@ -22,7 +23,8 @@ PRIVATE_KEYS = {
 
 
 class Redactor:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, *, accounts=None):
+        self.accounts = accounts
         self.private = tuple(
             value.get_secret_value()
             for name in type(settings).model_fields
@@ -36,6 +38,12 @@ class Redactor:
 
     def clean(self, value):
         paths = []
+        credential_hashes = set()
+        if self.accounts is not None:
+            try:
+                credential_hashes = {a.token_sha256 for a in self.accounts.accounts()}
+            except Exception:
+                credential_hashes = set()
 
         def visit(item, path="$"):
             if isinstance(item, dict):
@@ -60,6 +68,17 @@ class Redactor:
                     lambda match: match.group(1) + "=[REDACTED]", result
                 )
                 result = BEARER.sub("Bearer [REDACTED]", result)
+                if credential_hashes:
+                    result = re.sub(
+                        r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])",
+                        lambda match: (
+                            "[REDACTED]"
+                            if hashlib.sha256(match.group().encode()).hexdigest()
+                            in credential_hashes
+                            else match.group()
+                        ),
+                        result,
+                    )
                 if result != item:
                     paths.append(path)
                 return result

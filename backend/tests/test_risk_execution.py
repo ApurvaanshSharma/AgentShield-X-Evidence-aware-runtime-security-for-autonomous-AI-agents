@@ -54,7 +54,7 @@ def test_real_assessments_reproduce_once_per_action_and_join_events(manager):
             for event in result.events
             if str(event.invocation_id) == row["invocation_id"]
         ]
-        assert len(chain) == 5
+        assert len(chain) == 6
         assert {str(event.risk_assessment_id) for event in chain} == {row["id"]}
         assert {event.evidence.risk.record_sha256 for event in chain} == {
             row["record_sha256"]
@@ -81,6 +81,7 @@ def test_low_provisional_score_does_not_override_real_opa_deny(manager):
     assert report["facts"]["within_task_scope"] is False
     assert [event.event_type for event in result.events if event.invocation_id] == [
         "RISK_ASSESSED",
+        "RESPONSE_DECIDED",
         "GATEWAY_REJECTED",
     ]
     transport.assert_not_called()

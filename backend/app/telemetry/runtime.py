@@ -53,6 +53,11 @@ ATTRIBUTE_KEYS = {
 }
 FILE_LOCK = threading.Lock()
 SPAN_NAMES = {
+    "approval.review",
+    "capability.reset",
+    "response.evaluate",
+    "session.resume",
+    "action.monitor",
     "graph.project",
     "correlation.evaluate",
     "risk.evaluate",
@@ -334,7 +339,17 @@ def traced_operation(name):
                 from app.models import AgentSession
 
                 with self.database.session() as session:
-                    run = session.get(AgentSession, args[0])
+                    if name == "approval.review":
+                        from app.models import ApprovalRequest
+
+                        approval = session.get(ApprovalRequest, args[0])
+                        run = (
+                            session.get(AgentSession, approval.session_id)
+                            if approval
+                            else None
+                        )
+                    else:
+                        run = session.get(AgentSession, args[0])
                     if run is not None and run.trace_id:
                         parent = (run.trace_id, run.root_span_id)
             with self.telemetry.span(name, parent=parent):

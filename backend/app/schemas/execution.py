@@ -28,6 +28,9 @@ class EmptyCommand(StrictModel):
 
 
 class SessionDetail(SessionRead):
+    capabilities: dict | None = None
+    response_decisions: list[dict] = Field(default_factory=list, max_length=60)
+    pending_approval_id: UUID | None = None
     session_risk: dict | None = None
     memory_state: list[dict] = Field(default_factory=list, max_length=20)
     behavior_status: str = "LEGACY_NOT_EVALUATED"

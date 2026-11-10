@@ -64,12 +64,14 @@ class PolicyClient:
             raw = None if payload is None else json.dumps(payload).encode()
             connection.request(method, path, raw, {"Content-Type": "application/json"})
             response = connection.getresponse()
-            body = response.read(131_073)
+            # The three-module inventory includes OPA's AST as well as source.
+            limit = 524_288 if method == "GET" and path == "/v1/policies" else 131_072
+            body = response.read(limit + 1)
             if time.monotonic() > deadline:
                 raise PolicyFault("POLICY_TIMEOUT")
             if response.status != 200:
                 raise PolicyFault("POLICY_HTTP_ERROR")
-            if len(body) > 131_072:
+            if len(body) > limit:
                 raise PolicyFault("POLICY_RESPONSE_TOO_LARGE")
             return json.loads(body, object_pairs_hook=unique_pairs)
         except TimeoutError:

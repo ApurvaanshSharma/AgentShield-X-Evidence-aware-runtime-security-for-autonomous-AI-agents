@@ -77,6 +77,60 @@ def build(detail, incidents):
         link(root, ev, "RECORDED_EVENT", "POSTGRESQL_AUDIT")
         link(agent, root, "REGISTERED_SESSION_AGENT", "POSTGRESQL_FOREIGN_KEY")
         evidence, payload = event["evidence"], event["payload"]
+        response = evidence.get("response") if evidence else None
+        if response:
+            control = node(
+                "RESPONSE_DECISION",
+                response["id"],
+                response["effect"],
+                record_sha256=response["record_sha256"],
+                executable=response["executable"],
+                effective_action_sha256=response["effective_action_sha256"],
+                capability_revision=response["capability_revision"],
+            )
+            link(ev, control, "RECORDS_CONTROL", "HASH_BOUND_RESPONSE_RECORD")
+        approval_id = payload.get("approval_id")
+        if approval_id:
+            approval = node("APPROVAL", approval_id, "Bound human review")
+            link(
+                ev,
+                approval,
+                "RECORDS_APPROVAL_TRANSITION",
+                "IMMUTABLE_APPROVAL_EVENT",
+                transition=event["event_type"],
+                binding_sha256=payload.get("binding_sha256"),
+            )
+            if response:
+                link(
+                    control,
+                    approval,
+                    "BOUND_TO_APPROVAL",
+                    "RECORDED_RESPONSE_REFERENCE",
+                )
+            if payload.get("review_id"):
+                review = node(
+                    "HUMAN_REVIEW",
+                    payload["review_id"],
+                    payload["decision"],
+                    reviewer_id=evidence["actor"]["id"],
+                    reviewer_role=evidence["actor"]["role"],
+                )
+                link(
+                    review,
+                    approval,
+                    "REVIEWED_EXACT_APPROVAL",
+                    "AUTHENTICATED_REVIEW_EVENT",
+                )
+        if payload.get("capability_change_id"):
+            change = node(
+                "CAPABILITY_CHANGE",
+                payload["capability_change_id"],
+                payload["kind"],
+                record_sha256=payload["record_sha256"],
+                revision=payload["revision"],
+                revoked_tools=payload["current"],
+            )
+            link(ev, change, "RECORDED_CAPABILITY_CHANGE", "IMMUTABLE_CAPABILITY_EVENT")
         if evidence:
             for previous in evidence["caused_by_event_ids"]:
                 if (
@@ -102,6 +156,10 @@ def build(detail, incidents):
         )
         if call:
             link(ev, call, "RECORDS_INVOCATION", "RECORDED_INVOCATION_ID")
+            if response:
+                link(
+                    call, control, "HAS_RESPONSE_CONTROL", "HASH_BOUND_RESPONSE_RECORD"
+                )
             for resource_id in evidence["target_resource_ids"]:
                 resource = node("RESOURCE", resource_id)
                 link(call, resource, "REQUESTED_RESOURCE", "RECORDED_TARGET_RESOURCE")

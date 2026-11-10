@@ -12,9 +12,9 @@ from app.controlled.contracts import ExecutionError
 from app.controlled.storage import PROJECT_ROOT, reject_links
 from app.seed import fixture_id
 
-POLICY_ROOT = PROJECT_ROOT / "policies" / "opa" / "v2"
+POLICY_ROOT = PROJECT_ROOT / "policies" / "opa" / "v3"
 VERSION = "opa-auth-v2"
-MODULES = ("authorization.rego", "api.rego")
+MODULES = ("authorization.rego", "api.rego", "response.rego")
 
 
 class PolicyFault(ExecutionError):
@@ -36,6 +36,7 @@ class Assets:
     modules: dict[str, str]
     data_sha256: str
     source_sha256: str
+    response: dict
 
 
 def load_assets():
@@ -53,7 +54,7 @@ def load_assets():
         data = envelope["authorization"]
         registry = Registry.model_validate(data["registry"])
         if (
-            set(envelope) != {"authorization"}
+            set(envelope) != {"authorization", "response"}
             or set(data)
             != {
                 "version",
@@ -81,6 +82,8 @@ def load_assets():
         }:
             raise ValueError("Invalid principal metadata.")
         modules = {name: hashlib.sha256(content[name]).hexdigest() for name in MODULES}
-        return Assets(data, registry, modules, digest(data), digest(modules))
+        return Assets(
+            data, registry, modules, digest(data), digest(modules), envelope["response"]
+        )
     except OSError, ValueError, KeyError, TypeError, ExecutionError:
         raise PolicyFault("POLICY_ASSETS_INVALID") from None

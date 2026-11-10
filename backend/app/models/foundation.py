@@ -38,6 +38,7 @@ class SessionStatus(StrEnum):
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
+    WAITING_APPROVAL = "WAITING_APPROVAL"
 
 
 class ToolStatus(StrEnum):
@@ -150,7 +151,8 @@ class AgentSession(CreatedAt, Base):
         UniqueConstraint("id", "agent_id", name="uq_agent_sessions_identity"),
         CheckConstraint("length(trim(goal)) > 0", name="nonblank_goal"),
         CheckConstraint(
-            "status IN ('CREATED', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED')",
+            "status IN ('CREATED', 'RUNNING', 'COMPLETED', 'FAILED', "
+            "'CANCELLED', 'WAITING_APPROVAL')",
             name="status",
         ),
         CheckConstraint("max_steps BETWEEN 1 AND 20", name="max_steps"),
@@ -214,7 +216,7 @@ class Event(Base):
             "session_id", "sequence_number", name="uq_events_session_sequence"
         ),
         CheckConstraint("sequence_number > 0", name="positive_sequence"),
-        CheckConstraint("schema_version IN (1,2,3)", name="schema_version"),
+        CheckConstraint("schema_version IN (1,2,3,4)", name="schema_version"),
         CheckConstraint("length(trim(event_type)) > 0", name="nonblank_type"),
         CheckConstraint("jsonb_typeof(payload) = 'object'", name="object_payload"),
         CheckConstraint(
@@ -222,15 +224,17 @@ class Event(Base):
             "trace_id IS NULL AND "
             "span_id IS NULL AND invocation_id IS NULL AND action_stage IS NULL AND "
             "record_sha256 IS NULL AND risk_assessment_id IS NULL) OR "
-            "(schema_version IN (2,3) AND "
+            "(schema_version IN (2,3,4) AND "
             "evidence IS NOT NULL AND jsonb_typeof(evidence) = 'object' AND "
             "trace_id IS NOT NULL AND trace_id ~ '^[0-9a-f]{32}$' AND "
             "trace_id <> repeat('0',32) AND span_id IS NOT NULL AND "
             "span_id ~ '^[0-9a-f]{16}$' AND span_id <> repeat('0',16) AND "
             "action_stage IS NOT NULL AND action_stage IN "
-            "('LIFECYCLE','PLAN','ASSESSMENT','DECISION','REQUEST','START','OUTCOME')"
+            "('LIFECYCLE','PLAN','ASSESSMENT','DECISION','REQ"
+            "UEST','START','OUTCOME','CONTROL','REVIEW','NARR"
+            "OW')"
             " AND "
-            "(schema_version = 3 OR (risk_assessment_id IS NULL AND "
+            "(schema_version IN (3,4) OR (risk_assessment_id IS NULL AND "
             "action_stage <> 'ASSESSMENT')) AND "
             "evidence->>'schema_version' = schema_version::text AND "
             "(risk_assessment_id IS NULL OR "
@@ -264,7 +268,7 @@ class Event(Base):
             "action_stage",
             unique=True,
             postgresql_where=text(
-                "schema_version IN (2,3) AND invocation_id IS NOT NULL"
+                "schema_version IN (2,3,4) AND invocation_id IS NOT NULL"
             ),
         ),
     )

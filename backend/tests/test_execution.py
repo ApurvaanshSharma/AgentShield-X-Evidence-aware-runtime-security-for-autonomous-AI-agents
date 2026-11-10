@@ -177,6 +177,9 @@ def test_cancel_only_unstarted_sessions_and_recover_only_expired_runs(manager, s
         manager.recover(interrupted.id)
     run = session.get(AgentSession, interrupted.id)
     run.started_at = datetime.now(UTC) - timedelta(seconds=100)
+    from app.models import SessionControl
+
+    session.get(SessionControl, run.id).segment_started_at = run.started_at
     session.commit()
     assert manager.recover(interrupted.id).stop_reason == "RUN_INTERRUPTED"
 
@@ -221,6 +224,24 @@ def test_two_concurrent_run_requests_cannot_execute_one_session_twice(engine):
         assert len([e for e in detail.events if e.event_type == "TOOL_REQUESTED"]) == 3
     finally:
         with Session(engine) as session, session.begin():
+            from app.models import (
+                ApprovalRequest,
+                ApprovalReview,
+                CapabilityChange,
+                ResponseDecisionRecord,
+                SessionControl,
+            )
+
+            for model in (
+                ApprovalReview,
+                ApprovalRequest,
+                CapabilityChange,
+                ResponseDecisionRecord,
+            ):
+                session.execute(delete(model).where(model.session_id == created.id))
+            session.execute(
+                delete(SessionControl).where(SessionControl.id == created.id)
+            )
             session.execute(
                 delete(SecurityIncident).where(
                     SecurityIncident.session_id == created.id

@@ -68,7 +68,8 @@ def protocol(monkeypatch, mutate=lambda value: value):
         if path == "/v1/policies":
             return {
                 "result": [
-                    {"raw": (assets_path(name)).read_text()} for name in assets.modules
+                    {"raw": assets_path(name).read_bytes().decode("utf-8")}
+                    for name in assets.modules
                 ]
             }
         if path == "/v1/data/authorization":
@@ -176,7 +177,7 @@ def test_stale_loaded_policy_or_data_fails_before_query(monkeypatch, path):
         (500, b"{}", "POLICY_HTTP_ERROR"),
         (200, b"not-json", "POLICY_RESPONSE_INVALID"),
         (200, b'{"a":1,"a":2}', "POLICY_RESPONSE_INVALID"),
-        (200, b"x" * 131_073, "POLICY_RESPONSE_TOO_LARGE"),
+        (200, b"x" * 524_289, "POLICY_RESPONSE_TOO_LARGE"),
     ],
 )
 def test_transport_rejects_redirect_error_invalid_or_oversized_body(

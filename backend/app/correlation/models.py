@@ -64,7 +64,7 @@ class RecentAction(Frozen):
     plan_event_id: UUID
     tool: ToolName
     score: int = Field(ge=0, le=100, strict=True)
-    effect: Literal["ALLOW", "DENY", "APPROVAL_REQUIRED", "RESTRICT"]
+    effect: Literal["ALLOW", "DENY", "APPROVAL_REQUIRED", "RESTRICT", "UNKNOWN"]
     outcome: Literal["SUCCEEDED", "NOT_EXECUTED", "UNKNOWN"]
     prepared_memory_ids: tuple[UUID, ...] = Field(max_length=20)
 
@@ -116,9 +116,9 @@ class SessionRisk(Frozen):
     lifetime_peak: int = Field(ge=0, le=100, strict=True)
     current_level: Level
     peak_level: Level
-    restriction_status: Literal["DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13"] = (
-        "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13"
-    )
+    restriction_status: Literal[
+        "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13", "CONTROL_STATE_STORED_SEPARATELY"
+    ] = "DYNAMIC_RESTRICTIONS_DEFERRED_PHASE_13"
 
 
 class CorrelatedAssessment(Assessment):
@@ -163,3 +163,10 @@ class CorrelatedAssessment(Assessment):
         ):
             raise ValueError("Correlation/session risk cannot be reproduced.")
         return self
+
+
+class ControlledAssessment(CorrelatedAssessment):
+    assessment_schema_version: Literal[3] = 3
+    control_effect: Literal["RESPONSE_POLICY_V1_EXTERNAL"] = (
+        "RESPONSE_POLICY_V1_EXTERNAL"
+    )

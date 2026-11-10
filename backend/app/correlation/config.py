@@ -91,5 +91,5 @@ def health():
         **binding(load_configuration()),
         "sequence_detection": "IMPLEMENTED",
         "session_algorithm": "window-max-v1",
-        "control_effect": "ADVISORY_ONLY_PHASE_11",
+        "control_effect": "RESPONSE_POLICY_V1_EXTERNAL",
     }

@@ -24,6 +24,25 @@ def request_hash(request):
     ).hexdigest()
 
 
+def validate_response(request):
+    from app.response.models import ResponseReference
+
+    try:
+        reference = ResponseReference.model_validate(request.response_decision)
+        canonical = request.intent.model_dump(mode="json")
+        fingerprint = hashlib.sha256(
+            json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        if (
+            not reference.executable
+            or reference.effect not in {"ALLOW", "MONITOR", "RESTRICT"}
+            or reference.effective_action_sha256 != fingerprint
+        ):
+            raise ValueError("Non-executable response.")
+    except ValueError, TypeError, AttributeError:
+        raise ExecutionError("RESPONSE_DISPATCH_INVALID") from None
+
+
 def signature(request, proof, key):
     message = f"{request_hash(request)}:{proof.nonce}:{proof.expires_at!r}"
     return hmac.digest(bytes.fromhex(key), message.encode(), "sha256").hex()
@@ -50,6 +69,7 @@ class DispatchIssuer:
             raise ExecutionError("GATEWAY_REQUIRED")
         if request.agent_id is None or not 0 < expires_at - time.time() <= 60:
             raise ExecutionError("GATEWAY_PERMIT_EXPIRED")
+        validate_response(request)
         key = secrets.token_hex(32)
         proof = DispatchProof(nonce=uuid4(), expires_at=expires_at, signature="0" * 64)
         proof.signature = signature(request, proof, key)
@@ -99,6 +119,7 @@ def verify(request, key):
         valid = False
     if not valid:
         raise ExecutionError("GATEWAY_PERMIT_INVALID")
+    validate_response(request)
 
 
 @contextmanager

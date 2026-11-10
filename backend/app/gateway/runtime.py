@@ -1,7 +1,6 @@
 """All model-proposed tool actions enter this gateway before any dispatch."""
 
 import time
-from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from pydantic import ValidationError
@@ -29,11 +28,14 @@ from app.policy.authority import (
     evaluate,
     load_registry,
 )
+from app.response import state as response_state
+from app.response.approvals import read as read_approval
+from app.response.models import AwaitingApproval
 from app.risk.config import load_configuration
 from app.risk.service import prepare_assessment, verify_configuration
 
-GATEWAY_VERSION = "gateway-v7"
-EXECUTOR_VERSION = "phase12-v1"
+GATEWAY_VERSION = "gateway-v8"
+EXECUTOR_VERSION = "phase13-v1"
 
 
 class SecurityGateway:
@@ -42,7 +44,7 @@ class SecurityGateway:
         self.host = WorkerHost()
         self._issuer = DispatchIssuer()
 
-    def _prepare(self, identity, call_id, proposal, deadline):
+    def _prepare(self, identity, call_id, proposal, deadline, approval_id=None):
         try:
             arguments = validate_intent(proposal)
         except ValidationError:
@@ -50,7 +52,7 @@ class SecurityGateway:
         intent = ToolIntent(
             kind="tool_call",
             tool=proposal.tool,
-            arguments=arguments.model_dump(mode="json"),
+            arguments=arguments.model_dump(mode="json", exclude_none=True),
         )
         manager = self.manager
         with manager.database.session() as session, session.begin():
@@ -71,10 +73,8 @@ class SecurityGateway:
                 raise ExecutionError("TOOL_UNAVAILABLE")
             if run.started_at is None or not 1 <= run.steps_used <= run.max_steps:
                 raise ExecutionError("GATEWAY_INVALID_RUN_STATE")
-            wall_remaining = (
-                run.timeout_seconds
-                - (datetime.now(UTC) - run.started_at).total_seconds()
-            )
+            control = response_state.read(session, run, lock=True)
+            wall_remaining = response_state.remaining(run, control)
             remaining = min(manager._remaining(deadline), wall_remaining)
             if remaining <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")
@@ -115,8 +115,22 @@ class SecurityGateway:
                 "policy_decision": decision,
                 "source_call_ids": [str(source.call_id) for source in sources],
             }
-            try:
-                audit["risk_reference"] = prepare_assessment(
+            if approval_id is not None:
+                from app.models import ApprovalRequest
+
+                pending = session.get(
+                    ApprovalRequest, approval_id, with_for_update=True
+                )
+                if (
+                    pending is None
+                    or pending.session_id != identity
+                    or pending.invocation_id != call_id
+                ):
+                    raise ExecutionError("APPROVAL_BINDING_CHANGED")
+                retained = read_approval(pending)
+                audit["risk_reference"] = retained["risk_reference"]
+            else:
+                self._assess(
                     session,
                     run,
                     call_id,
@@ -126,16 +140,37 @@ class SecurityGateway:
                     sources,
                     decision,
                     snapshot,
+                    audit,
                 )
-            except ExecutionError as error:
-                if decision["effect"] == "ALLOW":
-                    raise
-                audit["risk_absence_reason"] = error.code
-            else:
-                # An audit failure is never treated as missing calculator context.
-                manager._append(session, run, "RISK_ASSESSED", audit)
+            if audit.get("risk_reference"):
+                intent, decision, audit["response_reference"], waiting = (
+                    manager.responses.apply(
+                        session,
+                        run,
+                        call_id,
+                        intent,
+                        sources,
+                        events,
+                        decision,
+                        audit["risk_reference"],
+                        budget=remaining,
+                        approval_id=approval_id,
+                    )
+                )
+                audit["policy_decision"] = decision
+                audit["effective_proposal"] = intent.model_dump(mode="json")
+                if waiting is not None:
+                    session.flush()
+                    return waiting
             try:
                 enforce_decision(decision)
+                if not audit.get("response_reference", {}).get("executable"):
+                    from app.models import ResponseDecisionRecord
+
+                    record = session.get(
+                        ResponseDecisionRecord, UUID(audit["response_reference"]["id"])
+                    )
+                    raise ExecutionError(record.report["decision"]["reason"])
             except ExecutionError as error:
                 manager._append(
                     session,
@@ -144,14 +179,10 @@ class SecurityGateway:
                     {**audit, "reason": error.code, "outcome": "NOT_EXECUTED"},
                 )
                 session.flush()
-                # Normal exit commits the rejected proposal's assessment and denial.
-                # Return without rolling back evidence; no permit exists.
                 return error
-            # Policy time consumes the existing run budget; never extend a permit.
+            # Every response/policy check consumes the original active-time budget.
             remaining = min(
-                manager._remaining(deadline),
-                run.timeout_seconds
-                - (datetime.now(UTC) - run.started_at).total_seconds(),
+                manager._remaining(deadline), response_state.remaining(run, control)
             )
             if remaining <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")
@@ -182,6 +213,7 @@ class SecurityGateway:
                 authorization_context=decision["context"],
                 policy_decision=decision,
                 risk_assessment=audit["risk_reference"],
+                response_decision=audit["response_reference"],
                 memory_metadata={
                     item["uuid"]: {
                         "id": item["uuid"],
@@ -192,10 +224,7 @@ class SecurityGateway:
                 },
             )
             expires_at = time.time() + remaining
-            audit = {
-                **audit,
-                "request_sha256": request_hash(request),
-            }
+            audit["request_sha256"] = request_hash(request)
             manager._append(
                 session,
                 run,
@@ -205,7 +234,6 @@ class SecurityGateway:
                     "reason": "AUTHORIZED_OPA_POLICY",
                     "agent_id": str(run.agent_id),
                     "resource_binding": binding,
-                    "source_call_ids": [str(source.call_id) for source in sources],
                     "authorization_implemented": True,
                     "policy_implemented": True,
                 },
@@ -214,19 +242,48 @@ class SecurityGateway:
                 session,
                 run,
                 "TOOL_REQUESTED",
-                {
-                    **audit,
-                    "arguments": intent.arguments,
-                    "resource_binding": binding,
-                },
+                {**audit, "arguments": intent.arguments, "resource_binding": binding},
                 tool_id=tool.id,
                 resource_id=UUID(binding["target_resource_id"])
                 if binding["target_resource_id"]
                 else None,
             )
             session.flush()
-        # No dispatch handle exists until BOTH audit records commit successfully.
         return request, binding, audit, expires_at
+
+    def _assess(
+        self,
+        session,
+        run,
+        call_id,
+        intent,
+        observations,
+        events,
+        sources,
+        decision,
+        snapshot,
+        audit,
+    ):
+        manager = self.manager
+        try:
+            audit["risk_reference"] = prepare_assessment(
+                session,
+                run,
+                call_id,
+                intent,
+                observations,
+                events,
+                sources,
+                decision,
+                snapshot,
+            )
+        except ExecutionError as error:
+            if decision["effect"] == "ALLOW":
+                raise
+            audit["risk_absence_reason"] = error.code
+        else:
+            # An audit failure is never treated as missing calculator context.
+            manager._append(session, run, "RISK_ASSESSED", audit)
 
     def execute(self, identity, proposal, deadline):
         from app.provenance.outbox import admission
@@ -243,9 +300,15 @@ class SecurityGateway:
         ):
             return self._execute(identity, proposal, deadline, call_id)
 
-    def _execute(self, identity, proposal, deadline, call_id):
+    def _execute(self, identity, proposal, deadline, call_id, approval_id=None):
         try:
-            prepared = self._prepare(identity, call_id, proposal, deadline)
+            prepared = (
+                self._prepare(identity, call_id, proposal, deadline)
+                if approval_id is None
+                else self._prepare(
+                    identity, call_id, proposal, deadline, approval_id=approval_id
+                )
+            )
         except ExecutionError as error:
             self.manager._record(
                 identity,
@@ -270,16 +333,14 @@ class SecurityGateway:
                 },
             )
             raise
+        if isinstance(prepared, AwaitingApproval):
+            return prepared
         if isinstance(prepared, ExecutionError):
             raise prepared
         request, binding, audit, expires_at = prepared
         handle = None
         try:
-            self.manager._record(
-                identity,
-                "TOOL_EXECUTION_STARTED",
-                {**audit, "resource_binding": binding, "outcome": "DISPATCH_ATTEMPTED"},
-            )
+            self._start_dispatch(identity, request, binding, audit)
             handle = self._issuer.issue(request, expires_at)
             value = self.host.invoke_admitted(handle)
         except ExecutionError as error:
@@ -318,4 +379,53 @@ class SecurityGateway:
                 ],
             },
         )
+        if request.response_decision["effect"] == "MONITOR":
+            from app.telemetry.runtime import diagnostic_span
+
+            with diagnostic_span(
+                "action.monitor",
+                session_id=str(identity),
+                call_id=str(call_id),
+                tool=proposal.tool,
+            ):
+                self.manager._record(
+                    identity,
+                    "MONITORING_COMPLETED",
+                    {
+                        "related_call_id": str(call_id),
+                        "source_call_ids": [str(call_id)],
+                        "response_reference": request.response_decision,
+                        "observation_sha256": reference["sha256"],
+                        "checks": [
+                            "VALIDATED_RESULT_SCHEMA",
+                            "HASH_BOUND_ORIGINAL_OBSERVATION",
+                            "SESSION_BOUND_SUCCESSFUL_RESULT",
+                        ],
+                        "check_outcome": "CHECKS_PASSED",
+                    },
+                )
         return observation
+
+    def resume(self, identity, proposal, deadline, call_id, approval_id):
+        from app.telemetry.runtime import diagnostic_span
+
+        with diagnostic_span(
+            "tool.request",
+            session_id=str(identity),
+            call_id=str(call_id),
+            tool=proposal.tool,
+        ):
+            return self._execute(identity, proposal, deadline, call_id, approval_id)
+
+    def _start_dispatch(self, identity, request, binding, audit):
+        with self.manager.database.session() as session, session.begin():
+            run = self.manager._lock(session, identity)
+            if run.status != "RUNNING":
+                raise ExecutionError("GATEWAY_SESSION_NOT_RUNNING")
+            self.manager.responses.check_dispatch(session, run, request)
+            self.manager._append(
+                session,
+                run,
+                "TOOL_EXECUTION_STARTED",
+                {**audit, "resource_binding": binding, "outcome": "DISPATCH_ATTEMPTED"},
+            )

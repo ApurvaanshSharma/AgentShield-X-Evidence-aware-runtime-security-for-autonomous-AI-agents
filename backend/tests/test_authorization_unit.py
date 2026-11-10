@@ -158,6 +158,9 @@ def test_scoped_search_reads_only_the_granted_selected_document(monkeypatch):
         return original(identity)
 
     monkeypatch.setattr(executors, "read_text", observe)
+    from response_fixture import executable_reference
+
+    request.response_decision = executable_reference(intent)
     handle = DispatchIssuer().issue(request, time.time() + 5)
     sealed, key = consume_dispatch(handle)
     monkeypatch.setenv(KEY_ENV, key)

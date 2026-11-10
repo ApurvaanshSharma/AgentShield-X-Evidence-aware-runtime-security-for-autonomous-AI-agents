@@ -95,11 +95,11 @@ test("rejects invented complete scores and malformed contribution coverage", asy
 });
 
 const gatewayRuntime = {
-  phase: 12,
+  phase: 13,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
-    version: "gateway-v7",
+    version: "gateway-v8",
     mandatory: true,
     authorization_implemented: true,
     policy_implemented: true,
@@ -115,7 +115,7 @@ const gatewayRuntime = {
   })),
   lab_services: { internal: { status: "ready" }, simulator: { status: "ready" } },
   authorization_version: "opa-auth-v2",
-  event_schema_version: 3,
+  event_schema_version: 4,
   authorized_agents: [
     {
       id: created.id,
@@ -252,7 +252,7 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 12);
+  assert.equal(result.phase, 13);
 });
 
 test("refuses runtime that disables gateway authorization or OPA", async () => {

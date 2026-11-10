@@ -99,7 +99,11 @@ def prepare_assessment(
                 model_source_sha256=snapshot.model_source_sha256,
                 provenance_sha256=snapshot.provenance_sha256,
             )
-            report = enrich(report, correlation)
+            report = enrich(
+                report,
+                correlation,
+                implemented=run.execution_config.get("version") == "phase13-v1",
+            )
             if span is not None:
                 span.set_attribute("assessment_id", str(report.id))
         data = report.model_dump(mode="json")
@@ -141,9 +145,13 @@ def reference_for(report, record_hash):
 
 
 def read_assessment(row):
+    from app.correlation.models import ControlledAssessment
+
     try:
         report_type = (
-            CorrelatedAssessment
+            ControlledAssessment
+            if row.report.get("assessment_schema_version") == 3
+            else CorrelatedAssessment
             if row.report.get("assessment_schema_version") == 2
             else Assessment
         )
@@ -183,6 +191,6 @@ def health():
         **snapshot.binding(),
         "configuration": snapshot.configuration.model_dump(mode="json"),
         "sequence_detection": "IMPLEMENTED_CORRELATION_V1",
-        "control_effect": "ADVISORY_ONLY_PHASE_11",
+        "control_effect": "RESPONSE_POLICY_V1_EXTERNAL",
         "probability_of_attack": False,
     }

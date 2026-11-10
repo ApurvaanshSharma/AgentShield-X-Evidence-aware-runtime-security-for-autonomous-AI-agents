@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
+from response_fixture import executable_reference
 
 from app.controlled import host as host_module
 from app.controlled.contracts import (
@@ -28,7 +29,7 @@ from app.lab.executors import execute_tool
 
 
 def tool_request():
-    return WorkerRequest(
+    request = WorkerRequest(
         operation="tool",
         agent_id=uuid4(),
         session_id=uuid4(),
@@ -40,6 +41,8 @@ def tool_request():
             arguments={"document_id": "quarterly-brief"},
         ),
     )
+    request.response_decision = executable_reference(request.intent)
+    return request
 
 
 @pytest.mark.parametrize("entry", ["host", "worker", "registry", "executor"])

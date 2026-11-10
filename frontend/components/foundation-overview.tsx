@@ -107,8 +107,15 @@ const milestones = [
     phase: "12",
     name: "Provenance and evidence",
     description: "Recoverable graph and recorded finding reconstruction.",
-    state: "Current",
+    state: "Accepted",
     icon: Database,
+  },
+  {
+    phase: "13",
+    name: "Response and human approval",
+    description: "Bound reviews, enforced controls and persistent capability restrictions.",
+    state: "Current",
+    icon: ShieldCheck,
   },
 ];
 
@@ -238,7 +245,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 12 / PROVENANCE + EVIDENCE
+              PHASE 13 / RESPONSE + HUMAN APPROVAL
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>

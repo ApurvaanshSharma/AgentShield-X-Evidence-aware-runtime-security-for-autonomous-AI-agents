@@ -4,12 +4,16 @@ import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from 
 import { useEffect, useRef, useState } from "react";
 import { BehaviorState } from "@/components/behavior-state";
 import { EvidencePanel } from "@/components/evidence-panel";
+import { ResponseConsole } from "@/components/response-console";
 import { RiskContributions } from "@/components/risk-contributions";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
+import type { Principal } from "@/lib/response";
 
 export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
   const [runtime, setRuntime] = useState<RuntimeInfo | null>(null);
+  const [accessKey, setAccessKey] = useState("");
+  const [principal, setPrincipal] = useState<Principal | null>(null);
   const [goal, setGoal] = useState(
     "Prepare a source-backed review of the fictional enterprise lab.",
   );
@@ -77,7 +81,13 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
   }
 
   async function run() {
-    if (active.current || !selectedAgent || !selectedScope || selectedAgent.provider !== "mock")
+    if (
+      active.current ||
+      !principal?.can_run ||
+      !selectedAgent ||
+      !selectedScope ||
+      selectedAgent.provider !== "mock"
+    )
       return;
     active.current = true;
     setBusy(true);
@@ -88,6 +98,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
     const timer = setTimeout(() => request.abort(), 70_000);
     try {
       const created = await agentRequest<SessionDetail>(apiOrigin, "/api/sessions", {
+        accessKey,
         signal: request.signal,
         body: {
           agent_id: selectedAgent.id,
@@ -101,6 +112,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
       setSession(created);
       setSession(
         await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${created.id}/run`, {
+          accessKey,
           signal: request.signal,
           body: {},
         }),
@@ -149,6 +161,7 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
     try {
       setSession(
         await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${session.id}/cancel`, {
+          accessKey,
           body: {},
           signal: request.signal,
         }),
@@ -157,6 +170,33 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
     } catch {
       setError(
         "Cancellation was not confirmed. Refresh the stored session before another command.",
+      );
+    } finally {
+      clearTimeout(timer);
+      active.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function resume(approvalId: string) {
+    if (!session || active.current || !principal?.can_run) return;
+    active.current = true;
+    setBusy(true);
+    setError(null);
+    const request = new AbortController();
+    controller.current = request;
+    const timer = setTimeout(() => request.abort(), 70_000);
+    try {
+      setSession(
+        await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${session.id}/resume`, {
+          accessKey,
+          body: { approval_id: approvalId },
+          signal: request.signal,
+        }),
+      );
+    } catch {
+      setError(
+        "Continuation was not confirmed. Refresh the stored session before another command.",
       );
     } finally {
       clearTimeout(timer);
@@ -182,6 +222,19 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
           </p>
         </div>
       </div>
+      <ResponseConsole
+        apiOrigin={apiOrigin}
+        accessKey={accessKey}
+        principal={principal}
+        onIdentity={(key, user) => {
+          setAccessKey(key);
+          setPrincipal(user);
+        }}
+        session={session}
+        onResume={resume}
+        onRefresh={refresh}
+        busy={busy}
+      />
       <div className="grid gap-6 p-6 xl:grid-cols-2">
         <div>
           <p className="mb-5 text-xs leading-5 text-muted-foreground">
@@ -311,7 +364,9 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
                 !runtime?.setup_ready ||
                 !selectedScope ||
                 !selectedScope.document_ids.includes(documentId) ||
+                !principal?.can_run ||
                 !goal.trim() ||
+                session?.status === "WAITING_APPROVAL" ||
                 session?.status === "CREATED" ||
                 session?.status === "RUNNING"
               }
@@ -330,11 +385,14 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
               </Button>
             )}
           </div>
-          {session?.status === "CREATED" && !busy && (
-            <Button variant="outline" onClick={cancel}>
-              Cancel unstarted session
-            </Button>
-          )}
+          {(session?.status === "CREATED" || session?.status === "WAITING_APPROVAL") &&
+            !busy &&
+            principal?.can_run &&
+            (principal.role === "ADMIN" || principal.id === session.capabilities?.requester_id) && (
+              <Button variant="outline" onClick={cancel}>
+                Cancel pending session
+              </Button>
+            )}
           <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
             Budget: 8 provider steps, 15 seconds. Each click starts a new stored session.
             {runtime && !runtime.setup_ready && " Phase 5 setup is required before execution."}

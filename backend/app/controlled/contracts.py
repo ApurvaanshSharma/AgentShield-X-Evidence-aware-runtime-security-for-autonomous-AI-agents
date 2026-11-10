@@ -28,6 +28,9 @@ class ReportArgs(StrictModel):
 class QueryArgs(StrictModel):
     dataset_id: Literal["customers", "employees", "financials"]
     record_id: str = Field(pattern=r"^[A-Z0-9-]{1,24}$")
+    fields: (
+        list[Literal["customer_id", "display_name", "region", "account_tier"]] | None
+    ) = Field(default=None, min_length=1, max_length=4)
 
 
 class FileArgs(StrictModel):
@@ -101,6 +104,7 @@ class WorkerRequest(StrictModel):
     policy_decision: dict[str, JsonValue] = Field(default_factory=dict)
     risk_assessment: dict[str, JsonValue] = Field(default_factory=dict)
     memory_metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=20)
+    response_decision: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class WorkerResponse(StrictModel):

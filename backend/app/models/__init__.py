@@ -14,6 +14,13 @@ from app.models.foundation import (
     Tool,
     ToolStatus,
 )
+from app.models.response import (
+    ApprovalRequest,
+    ApprovalReview,
+    CapabilityChange,
+    ResponseDecisionRecord,
+    SessionControl,
+)
 from app.models.risk import RiskAssessmentRecord
 
 __all__ = [
@@ -32,4 +39,9 @@ __all__ = [
     "GraphControl",
     "GraphJob",
     "SecurityIncident",
+    "SessionControl",
+    "ResponseDecisionRecord",
+    "ApprovalRequest",
+    "ApprovalReview",
+    "CapabilityChange",
 ]

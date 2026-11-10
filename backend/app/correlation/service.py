@@ -25,7 +25,13 @@ def recent_action(row, events):
     call = row["invocation_id"]
     chain = [event for event in events if str(event.invocation_id) == call]
     assessment = next(event for event in chain if event.event_type == "RISK_ASSESSED")
-    decision = next(event for event in chain if event.event_type.startswith("GATEWAY_"))
+    decision = next(
+        (event for event in chain if event.event_type.startswith("GATEWAY_")), None
+    )
+    if decision is None and not any(
+        event.event_type == "RESPONSE_DECIDED" for event in chain
+    ):
+        raise ExecutionError("CORRELATION_HISTORY_INVALID")
     outcome = next(
         (
             event
@@ -46,11 +52,13 @@ def recent_action(row, events):
         plan_event_id=UUID(context["plan_event_id"]),
         tool=r["facts"]["tool"],
         score=r["score"],
-        effect=decision.payload["policy_decision"]["effect"],
+        effect=decision.payload.get("policy_decision", {}).get("effect", "UNKNOWN")
+        if decision
+        else "UNKNOWN",
         outcome="SUCCEEDED"
         if outcome and outcome.event_type == "TOOL_SUCCEEDED"
         else "NOT_EXECUTED"
-        if decision.event_type == "GATEWAY_REJECTED"
+        if decision and decision.event_type == "GATEWAY_REJECTED"
         else "UNKNOWN",
         prepared_memory_ids=tuple(UUID(item["id"]) for item in context["memory"]),
     )
@@ -77,9 +85,10 @@ def _verify_history(rows, events, run):
     previous_peak = 0
     for index, row in enumerate(rows):
         report = row["report"]
-        if report.get("assessment_schema_version") != 2:
+        if report.get("assessment_schema_version") not in (2, 3):
             if any(
-                item["report"].get("assessment_schema_version") == 2 for item in rows
+                item["report"].get("assessment_schema_version") in (2, 3)
+                for item in rows
             ):
                 raise ExecutionError("CORRELATION_HISTORY_INVALID")
             continue
@@ -219,9 +228,17 @@ def prepare_context(session, run, inputs, action_sequence, sources):
         raise ExecutionError("CORRELATION_HISTORY_INVALID") from None
 
 
-def enrich(report, evidence):
-    return CorrelatedAssessment(
+def enrich(report, evidence, *, implemented=False):
+    from app.correlation.models import ControlledAssessment
+
+    model = ControlledAssessment if implemented else CorrelatedAssessment
+    state = session_state(report, evidence.context, evidence.configuration)
+    if implemented:
+        state = state.model_copy(
+            update={"restriction_status": "CONTROL_STATE_STORED_SEPARATELY"}
+        )
+    return model(
         **report.model_dump(exclude={"control_effect"}),
         correlation=evidence,
-        session_risk=session_state(report, evidence.context, evidence.configuration),
+        session_risk=state,
     )

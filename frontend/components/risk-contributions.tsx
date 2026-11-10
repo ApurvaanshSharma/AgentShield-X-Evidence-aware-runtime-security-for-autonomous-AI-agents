@@ -5,9 +5,10 @@ export function RiskContributions({ assessments }: { assessments: RiskAssessment
     <section className="mt-5 border-t border-border pt-5" aria-label="Action risk contributions">
       <h4 className="text-sm font-medium">Action risk · RISK-v0.1</h4>
       <p className="mt-2 text-xs leading-5 text-muted-foreground">
-        Project-defined score, not a probability of attack. Advisory only; OPA controls execution.
-        Current runs evaluate ordered rules. Historical Phase 10 runs retain their provisional
-        range. A sequence match records observed behavior and does not prove malicious intent.
+        Project-defined score, not a probability of attack. The stored report identifies whether
+        response controls were active. OPA authorization remains required. Current runs evaluate
+        ordered rules. Historical Phase 10 runs retain their provisional range. A sequence match
+        records observed behavior and does not prove malicious intent.
       </p>
       {assessments.length === 0 ? (
         <p className="mt-3 text-xs text-muted-foreground">
