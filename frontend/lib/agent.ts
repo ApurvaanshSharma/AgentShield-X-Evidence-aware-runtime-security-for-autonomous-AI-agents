@@ -27,9 +27,9 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 13;
+  phase: 14;
   gateway: {
-    version: "gateway-v8";
+    version: "gateway-v9";
     mandatory: true;
     authorization_implemented: true;
     policy_implemented: true;
@@ -138,6 +138,8 @@ export type SessionDetail = {
     sequence_number: number;
     timestamp: string;
     schema_version: 1 | 2 | 3 | 4;
+    record_sha256?: string | null;
+    invocation_id?: string | null;
     evidence_status?: "legacy_untraced" | "verified_v2" | "verified_v3" | "verified_v4";
     trace_id?: string | null;
     span_id?: string | null;
@@ -598,9 +600,9 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 13 &&
+      value.phase === 14 &&
       record(value.gateway) &&
-      value.gateway.version === "gateway-v8" &&
+      value.gateway.version === "gateway-v9" &&
       value.gateway.mandatory === true &&
       value.gateway.authorization_implemented === true &&
       value.gateway.policy_implemented === true &&
@@ -705,6 +707,10 @@ function validPayload(value: unknown, path: string): boolean {
         Number.isFinite(Date.parse(event.timestamp)),
     )
   );
+}
+
+export function validSessionDetail(value: unknown): value is SessionDetail {
+  return validPayload(value, "/api/sessions/stored");
 }
 
 export async function agentRequest<T>(

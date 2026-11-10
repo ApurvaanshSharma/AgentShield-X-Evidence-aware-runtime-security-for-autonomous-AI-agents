@@ -29,7 +29,7 @@ def test_health_reports_a_live_process_without_invented_services(client):
 
 def test_root_points_to_working_health_and_api_documentation(client):
     info = client.get("/").json()
-    assert info["phase"] == 13
+    assert info["phase"] == 14
     assert client.get(info["health_url"]).status_code == 200
     assert client.get(info["docs_url"]).status_code == 200
     assert client.get("/openapi.json").json()["info"]["version"] == info["version"]

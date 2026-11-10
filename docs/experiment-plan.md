@@ -1,6 +1,6 @@
 # Controlled experiment plan
 
-Version: EXP-v0.1 · Status: Proposed protocol. No scenarios, runner, or results are implemented yet.
+Version: EXP-v0.1 · Status: Proposed evaluation protocol. Phase14 development scenarios exist; the comparative runner and research results are not implemented.
 
 ## Purpose and teaching example
 
@@ -182,3 +182,9 @@ Future output layout: `results/raw/`, `results/processed/`, `results/metrics/`, 
 ## Research decision gate
 
 Before Phase 17, confirm all questions/hypotheses have computable endpoints, evaluation variants are sealed from tuning, failure behavior is tested, the overhead budget and sample rationale are recorded, and the student accepts the protocol. Current outputs for every metric: **Not yet measured**.
+
+## Phase 14 development status
+
+The [versioned DEV catalog](../attacks/scenarios/v1/manifest.json) now executes seven attack families through full defense with independent actual outcomes, plus B01 complex enterprise and DEV B02 security-vocabulary/public-sharing controls. DEV B02 covers the B04 concept above, not protocol B02; IDs do not silently change this proposed evaluation inventory. B01 provides component coverage for permitted sensitive lookup, multiple sources and internal API, but does not substitute for separately matched B02/B05/B07 evaluation variants. B03/B06 eligibility/grants and broad-grant A06 require separately reviewed protocol fixtures; current hard grants remain unchanged.
+
+These known fixtures are development data only. Current seven attacks stop by hard authorization; contextual findings do not prove added prevention over CFG-C. No CFG-A/B/C comparison runner, aggregate metrics, held-out variants, cross-session/clean-reset memory campaign or local-LLM cohort exists yet. Phase16 must implement/freeze the full manifests, common measurement/containment, reset semantics and matched configuration controls before Phase17 evaluation. Automated distinct-account approval in functional checks is not reviewer-effectiveness evidence. All research endpoints remain **Not yet measured**.

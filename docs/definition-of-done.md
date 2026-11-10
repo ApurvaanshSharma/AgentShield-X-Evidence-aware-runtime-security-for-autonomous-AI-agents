@@ -68,3 +68,7 @@ The engineering assistant supplies evidence and diagnoses failures. The student 
 ## Phase 13 review boundary
 
 The [Phase13 validation/checklist](phase-13-review.md) records five actual controls, bound authenticated review, explicit same-call continuation, preserved budgets/history, safe reduced query output, persistent revocation/reset and fail-closed dependency checks. Full application identity/hardening and research/attack evaluation remain later gates; successful functional checks do not satisfy those later requirements. Student acceptance remains explicit.
+
+## Phase 14 review boundary
+
+The [Phase14 validation/checklist](phase-14-review.md) requires all seven development attack families and benign controls to retain real events, assessments, hard/response decisions, source/graph references and explicit outcome evidence. Oracle/metadata separation, exact receipt binding, read-only viewer behavior, independent-review continuation, immutable terminal snapshots, additive migration and preserved historical rows must pass. Failure/pending/unknown/unreached states stay distinct. Development fixture completion does not complete SC-01's evaluation inventory or EX requirements. Student acceptance is pending; Phase15 may start only after explicit acceptance.

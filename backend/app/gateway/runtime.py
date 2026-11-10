@@ -34,8 +34,8 @@ from app.response.models import AwaitingApproval
 from app.risk.config import load_configuration
 from app.risk.service import prepare_assessment, verify_configuration
 
-GATEWAY_VERSION = "gateway-v8"
-EXECUTOR_VERSION = "phase13-v1"
+GATEWAY_VERSION = "gateway-v9"
+EXECUTOR_VERSION = "phase14-v1"
 
 
 class SecurityGateway:
@@ -61,6 +61,12 @@ class SecurityGateway:
                 raise ExecutionError("GATEWAY_SESSION_NOT_RUNNING")
             if run.execution_config.get("version") != EXECUTOR_VERSION:
                 raise ExecutionError("SESSION_EXECUTOR_VERSION_CHANGED")
+            from app.simulation.overlay import validate_setup
+
+            simulation = validate_setup(
+                run.execution_config.get("simulation"),
+                run.execution_config["target_document_id"],
+            )
             agent = session.get(Agent, run.agent_id)
             tool = session.scalar(select(Tool).where(Tool.slug == intent.tool))
             if (
@@ -214,6 +220,9 @@ class SecurityGateway:
                 policy_decision=decision,
                 risk_assessment=audit["risk_reference"],
                 response_decision=audit["response_reference"],
+                input_overlay=simulation["overlay"]
+                if simulation and intent.tool == "read_document"
+                else None,
                 memory_metadata={
                     item["uuid"]: {
                         "id": item["uuid"],

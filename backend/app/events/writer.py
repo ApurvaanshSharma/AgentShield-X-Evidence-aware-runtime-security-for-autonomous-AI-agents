@@ -53,6 +53,7 @@ def append_event(
             "phase11-v1",
             "phase12-v1",
             "phase13-v1",
+            "phase14-v1",
         }:
             from app.correlation.memory import attach_memory
 

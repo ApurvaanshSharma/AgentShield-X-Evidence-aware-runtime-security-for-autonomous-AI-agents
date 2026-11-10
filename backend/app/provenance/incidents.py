@@ -197,8 +197,7 @@ class Incidents:
                 if proposal
                 else ["CANONICAL_PROPOSAL_NOT_CAPTURED_IN_HISTORICAL_DENIAL"]
             ),
-            "recommended_response": "Review recorded source handles, "
-            "grant decision and "
-            "outcome. Human approval and dynamic restrictions are deferred "
-            "to Phase 13.",
+            "recommended_response": "Review recorded source handles, grant and "
+            "response decisions, bound human reviews and actual outcome. "
+            "Do not replay an interrupted tool action.",
         }

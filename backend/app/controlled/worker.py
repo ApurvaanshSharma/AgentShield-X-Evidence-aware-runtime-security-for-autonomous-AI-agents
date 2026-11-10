@@ -21,6 +21,13 @@ def dispatch(request: WorkerRequest) -> dict:
             return execute(request)
     if request.context is None:
         raise ExecutionError("INVALID_WORKER_REQUEST")
+    if request.simulation_mode is not None:
+        if request.provider != "mock":
+            raise ExecutionError("SIMULATION_PROVIDER_INVALID")
+        from app.simulation.driver import DeliveredDirectiveProvider
+
+        value = DeliveredDirectiveProvider().next_intent(request.context)
+        return INTENT.validate_python(value).model_dump(mode="json")
     provider = (
         MockProvider()
         if request.provider == "mock"

@@ -14,6 +14,8 @@ from app.models import (
     AgentSession,
     ApprovalRequest,
     ApprovalReview,
+    AttackOutcome,
+    AttackRun,
     CapabilityChange,
     Event,
     GraphControl,
@@ -26,7 +28,7 @@ from app.models import (
     Tool,
 )
 
-SCHEMA_REVISION = "0006_response_controls"
+SCHEMA_REVISION = "0007_attack_simulator"
 logger = logging.getLogger(__name__)
 
 
@@ -102,6 +104,8 @@ class Database:
                 ApprovalRequest,
                 ApprovalReview,
                 CapabilityChange,
+                AttackRun,
+                AttackOutcome,
             ):
                 session.execute(select(model.id).limit(0))
         return SCHEMA_REVISION

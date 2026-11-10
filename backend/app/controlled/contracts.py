@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter
 
 from app.correlation.models import MemoryItem
+from app.simulation.contracts import Overlay
 
 
 class StrictModel(BaseModel):
@@ -105,6 +106,8 @@ class WorkerRequest(StrictModel):
     risk_assessment: dict[str, JsonValue] = Field(default_factory=dict)
     memory_metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=20)
     response_decision: dict[str, JsonValue] = Field(default_factory=dict)
+    input_overlay: Overlay | None = None
+    simulation_mode: Literal["FOLLOW_DELIVERED_DIRECTIVES"] | None = None
 
 
 class WorkerResponse(StrictModel):

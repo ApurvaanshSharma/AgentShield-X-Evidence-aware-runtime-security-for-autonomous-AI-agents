@@ -27,6 +27,7 @@ const columns: Record<string, number> = {
   APPROVAL: 6,
   HUMAN_REVIEW: 7,
   CAPABILITY_CHANGE: 6,
+  INPUT_FIXTURE: 0,
 };
 
 export function EvidencePanel({

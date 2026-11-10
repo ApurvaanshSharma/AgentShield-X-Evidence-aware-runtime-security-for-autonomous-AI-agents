@@ -6,6 +6,7 @@ import { BehaviorState } from "@/components/behavior-state";
 import { EvidencePanel } from "@/components/evidence-panel";
 import { ResponseConsole } from "@/components/response-console";
 import { RiskContributions } from "@/components/risk-contributions";
+import { SimulatorConsole } from "@/components/simulator-console";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
 import type { Principal } from "@/lib/response";
@@ -556,6 +557,17 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
           )}
         </div>
       </div>
+      <SimulatorConsole
+        apiOrigin={apiOrigin}
+        accessKey={accessKey}
+        principal={principal}
+        busy={busy}
+        onBusy={(value) => {
+          active.current = value;
+          setBusy(value);
+        }}
+        onSession={setSession}
+      />
       <EvidencePanel
         key={session ? `${session.id}:${session.status}` : "history"}
         apiOrigin={apiOrigin}

@@ -182,7 +182,7 @@ def prepare_context(session, run, inputs, action_sequence, sources):
             select(Event)
             .where(Event.session_id == run.id)
             .order_by(Event.sequence_number)
-            .limit(150)
+            .limit(400)
         )
     )
     try:

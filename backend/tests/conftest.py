@@ -50,7 +50,9 @@ def isolated_local_accounts(monkeypatch, tmp_path):
 @pytest.fixture(autouse=True)
 def legacy_normal_review_harness(request, monkeypatch, isolated_local_accounts):
     """Existing normal-flow regressions now include an actual independent review."""
-    if request.module.__name__.startswith(("test_response", "test_authentication")):
+    if request.module.__name__.startswith(
+        ("test_response", "test_authentication", "test_simulation")
+    ):
         return
     from app.controlled.sessions import SessionManager
     from app.response.models import ReviewCommand
@@ -152,6 +154,8 @@ def engine():
                 text("SELECT current_database(), current_user")
             ).one() == ("agentshieldx_test", "agentshieldx_test")
             allowed = {
+                "attack_runs",
+                "attack_outcomes",
                 "session_controls",
                 "response_decisions",
                 "approvals",
@@ -175,6 +179,8 @@ def engine():
             command.check(config)
             # Exact test DB/role/table guards above authorize disposable test reset.
             for table in (
+                "attack_outcomes",
+                "attack_runs",
                 "approval_reviews",
                 "approvals",
                 "capability_changes",

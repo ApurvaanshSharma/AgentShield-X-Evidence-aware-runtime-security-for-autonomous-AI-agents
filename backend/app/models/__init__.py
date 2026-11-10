@@ -22,6 +22,7 @@ from app.models.response import (
     SessionControl,
 )
 from app.models.risk import RiskAssessmentRecord
+from app.models.simulation import AttackOutcome, AttackRun
 
 __all__ = [
     "Agent",
@@ -44,4 +45,6 @@ __all__ = [
     "ApprovalRequest",
     "ApprovalReview",
     "CapabilityChange",
+    "AttackRun",
+    "AttackOutcome",
 ]

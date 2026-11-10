@@ -17,8 +17,10 @@ from app.seed import fixture_id, seed_foundation
 pytestmark = pytest.mark.database
 
 
-def test_migration_created_all_fourteen_entities_and_current_revision(engine):
+def test_migration_created_all_sixteen_entities_and_current_revision(engine):
     assert set(inspect(engine).get_table_names()) == {
+        "attack_runs",
+        "attack_outcomes",
         "session_controls",
         "response_decisions",
         "approvals",

@@ -273,3 +273,19 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE13. Add five constrained tables with 
 ## Phase 13 acceptance record
 
 The student explicitly stated “Phase 13 complete.” on 10 November 2026. Phase 14 is authorized under the original phase gate. Earlier evidence, private credentials and source snapshots remain preserved. Phase 15 remains gated.
+
+## ADR-051 — Separate development input, delivered payload and oracle
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE14. Nine fixed reviewed DEV definitions bind separate execution/payload/oracle files and hashes. Family/ground truth/expected controls stay outside provider context and detector features. Generic explicitly simulated instruction following depends only on actual delivered observations, with no scenario-specific provider branch. All seven required attack families and benign complex/vocabulary controls exist. SC-01's complete B01–B07 evaluation inventory, held-out/broad-grant variants and cross-session/reset memory controls remain open for the experiment protocol; DEV B02 is a vocabulary case covering proposed B04, not a relabeling of protocol B02.
+
+## ADR-052 — Isolate synthetic delivery without changing authority
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE14. Per-session frozen overlay is verified against real base fixture and source implementation bytes, then sealed into normally admitted HMAC WorkerRequest. Substitute content/hash only, preserve classification/resource/source trust and original fixture bytes. Every action follows the real unchanged full gateway/OPA/risk/response/review/one-shot path. Public inputs cannot select overlay/provider/oracle/grants/weights/target or bypass defense. Actual fixture-return hash metadata projects only after a successful read.
+
+## ADR-053 — Retain actual point-in-time outcomes
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE14. Atomic run/session binding and append-only terminal outcomes in frozen additive0007. App SELECT/INSERT only; no UPDATE/DELETE or lossy downgrade with runs. Evaluator independently joins verified observations, exact proposals, actual assessment/control records and content/source-bound receiver receipts. Reference steps are separate and may remain NOT_REACHED. Pending/unknown/cancel/failure are distinct. Reviewed continuation requires refresh then explicit terminal seal; later audited capability reset preserves the captured event prefix. Source drift cannot silently reevaluate an unsealed run. Trusted-host hashes do not defend against a malicious administrator.
+
+## ADR-054 — Keep simulator operation separate from research comparison
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE14. Authenticated fixed-catalog single-run APIs and minimal console use existing requester/reviewer roles and ownership. No approval shortcut, free payload, public destination, baseline selector or research aggregation. Explicit automated distinct-account review validates protocol mechanics only. Current seven attacks are stopped by hard authorization; contextual findings do not establish marginal prevention or superiority. Professional dashboard stays Phase15 and experiment engine stays Phase16. Student acceptance of14 is pending.

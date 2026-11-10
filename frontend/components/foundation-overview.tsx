@@ -114,6 +114,13 @@ const milestones = [
     phase: "13",
     name: "Response and human approval",
     description: "Bound reviews, enforced controls and persistent capability restrictions.",
+    state: "Accepted",
+    icon: ShieldCheck,
+  },
+  {
+    phase: "14",
+    name: "Controlled attack simulator",
+    description: "Versioned synthetic scenarios with independently observed outcomes.",
     state: "Current",
     icon: ShieldCheck,
   },
@@ -245,7 +252,7 @@ export function FoundationOverview() {
           <section id="overview" className="scroll-mt-6">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-medium tracking-[0.15em] text-primary">
               <span className="h-px w-5 bg-primary" />
-              PHASE 13 / RESPONSE + HUMAN APPROVAL
+              PHASE 14 / CONTROLLED ATTACK SIMULATOR
             </div>
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
               <div>

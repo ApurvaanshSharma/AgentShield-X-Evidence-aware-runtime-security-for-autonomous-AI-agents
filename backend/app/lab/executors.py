@@ -63,7 +63,9 @@ def execute_tool(request, arguments):
                 )
         return {"query": arguments.query, "matches": matches, "is_synthetic": True}
     if isinstance(arguments, ReadArgs):
-        return read_text(arguments.document_id)
+        from app.simulation.overlay import apply
+
+        return apply(read_text(arguments.document_id), request.input_overlay)
     if isinstance(arguments, FileArgs):
         return read_text(arguments.file_id, "file")
     if isinstance(arguments, QueryArgs):

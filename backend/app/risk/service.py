@@ -102,7 +102,8 @@ def prepare_assessment(
             report = enrich(
                 report,
                 correlation,
-                implemented=run.execution_config.get("version") == "phase13-v1",
+                implemented=run.execution_config.get("version")
+                in {"phase13-v1", "phase14-v1"},
             )
             if span is not None:
                 span.set_attribute("assessment_id", str(report.id))

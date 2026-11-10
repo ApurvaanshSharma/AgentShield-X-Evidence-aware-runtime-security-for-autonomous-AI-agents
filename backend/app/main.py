@@ -19,6 +19,7 @@ from app.api.lab import router as lab_router
 from app.api.provenance import router as provenance_router
 from app.api.response import router as response_router
 from app.api.risk import router as risk_router
+from app.api.simulation import router as simulation_router
 from app.api.telemetry import router as telemetry_router
 from app.authentication.local import AuthenticationError, LocalAccounts
 from app.authorization.static import AuthorizationDenied
@@ -28,6 +29,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
 from app.core.local_writes import LocalWriteBoundary
 from app.provenance.service import Provenance
+from app.simulation.service import Simulator
 
 logger = logging.getLogger(__name__)
 
@@ -55,8 +57,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 13 policy response, independent human approval "
-            "and session restrictions. "
+            "Phase 14 controlled synthetic scenarios with independent outcomes. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
@@ -70,6 +71,7 @@ def create_app(
         storage, config, accounts=application.state.authentication
     )
     application.state.provenance = Provenance(application.state.sessions)
+    application.state.simulator = Simulator(application.state.sessions)
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
         CORSMiddleware,
@@ -88,6 +90,7 @@ def create_app(
     application.include_router(provenance_router)
     application.include_router(authentication_router)
     application.include_router(response_router)
+    application.include_router(simulation_router)
 
     @application.exception_handler(AuthenticationError)
     async def authentication_error(_request: Request, error: AuthenticationError):
@@ -118,6 +121,7 @@ def create_app(
                         "MEMORY_",
                         "GRAPH_",
                         "RESPONSE_",
+                        "SIMULATION_",
                     )
                 )
                 and error.code

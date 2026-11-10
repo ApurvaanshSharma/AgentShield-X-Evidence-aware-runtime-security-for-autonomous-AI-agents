@@ -227,6 +227,22 @@ def build(detail, incidents):
         if event["event_type"] == "TOOL_SUCCEEDED":
             result = node("RESULT", event_id)
             link(ev, result, "PRODUCED_RESULT", "ACTUAL_SUCCESSFUL_RESULT")
+            overlay = payload.get("result", {}).get("fixture_overlay")
+            if overlay:
+                fixture = node(
+                    "INPUT_FIXTURE",
+                    overlay["content_sha256"],
+                    "Delivered synthetic source",
+                    version=overlay["version"],
+                    base_sha256=overlay["base_sha256"],
+                    content_sha256=overlay["content_sha256"],
+                )
+                link(
+                    result,
+                    fixture,
+                    "RETURNED_INPUT_FIXTURE",
+                    "ACTUAL_HASH_BOUND_SOURCE_BYTES",
+                )
             if call:
                 link(call, result, "COMPLETED_WITH", "ACTUAL_SUCCESSFUL_RESULT")
             for resource_id in payload.get("result", {}).get("resource_ids", []):

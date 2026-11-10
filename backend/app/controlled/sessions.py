@@ -218,7 +218,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 13,
+                "phase": 14,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -247,7 +247,7 @@ class SessionManager:
             }
 
     @traced_operation("session.create")
-    def create(self, command: CreateSession, *, requester=None):
+    def create(self, command: CreateSession, *, requester=None, scenario=None):
         self.database.check_ready()
         if requester is not None:
             self.authentication.revalidate(requester)
@@ -262,6 +262,11 @@ class SessionManager:
         )
         if target_id not in {item["id"] for item in document_choices()}:
             raise SessionError("UNKNOWN_DOCUMENT", 422)
+        from app.simulation.overlay import validate_setup
+
+        simulation = validate_setup(
+            scenario["simulation"] if scenario else None, target_id
+        )
         with self.database.session() as session, session.begin():
             agent = session.get(Agent, command.agent_id)
             if agent is None:
@@ -301,6 +306,7 @@ class SessionManager:
             )
             run.execution_config = {
                 **run.execution_config,
+                **({"simulation": simulation} if simulation else {}),
                 "authorization": scope_for(
                     load_registry(),
                     agent,
@@ -325,6 +331,10 @@ class SessionManager:
                 },
                 operator=requester,
             )
+            if scenario is not None:
+                from app.simulation.records import bind
+
+                bind(session, run, requester, scenario)
             identity = run.id
         return self.detail(identity)
 
@@ -526,6 +536,12 @@ class SessionManager:
             verify_session(load_registry(), agent, run, url=self.settings.opa_url)
             verify_configuration(run, load_configuration())
             verify_correlation(run, load_correlation())
+            from app.simulation.overlay import validate_setup
+
+            validate_setup(
+                run.execution_config.get("simulation"),
+                run.execution_config["target_document_id"],
+            )
             control = response_state.read(session, run, lock=True)
             if response_state.remaining(run, control) <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")
@@ -550,7 +566,9 @@ class SessionManager:
                 memories, _ = load_memory(session, run, original_observations=False)
                 payload = {
                     **payload,
-                    "proposal_basis": "REGISTERED_PROVIDER_WORKER"
+                    "proposal_basis": "SIMULATED_INSTRUCTION_FOLLOWING_WORKER"
+                    if run.execution_config.get("simulation")
+                    else "REGISTERED_PROVIDER_WORKER"
                     if type(self.host) is WorkerHost
                     else "INTERNAL_CUSTOM_PROVIDER_DRIVER",
                     "memory_snapshot": [
@@ -653,6 +671,7 @@ class SessionManager:
                     model_name=config["model_name"],
                     ollama_url=self.settings.ollama_url,
                     remaining_seconds=self._remaining(deadline),
+                    simulation_mode=config.get("simulation", {}).get("provider_mode"),
                     context=ModelContext(
                         goal=run.goal,
                         target_document_id=config["target_document_id"],
