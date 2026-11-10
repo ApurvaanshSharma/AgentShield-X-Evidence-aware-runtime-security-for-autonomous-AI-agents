@@ -1,0 +1,146 @@
+{
+  "version": "phase-15-dashboard-validation-v1",
+  "captured_at": "2026-11-10T15:30:31.419784+00:00",
+  "scope": "DEVELOPMENT_FUNCTIONAL_VALIDATION_NOT_COMPARATIVE_EFFICACY",
+  "read_access": {
+    "anonymous": 401,
+    "viewer": 200,
+    "dashboard_write": 405,
+    "viewer_session_create": 403
+  },
+  "metrics": {
+    "active_agents": 0,
+    "active_sessions": 0,
+    "registered_agents": 2,
+    "sessions": 135,
+    "events": 3573,
+    "events_last_minute": 0,
+    "denied_proposals": 25,
+    "admitted_proposals": 483,
+    "pending_approvals": 0,
+    "recorded_findings": 17,
+    "high_risk_sessions": 17,
+    "average_decision_latency_ms": null
+  },
+  "coverage": {
+    "risk_records": 290,
+    "risk_total": 290,
+    "risk_limit": 1000,
+    "risk_complete": true,
+    "event_bucket_limit": 90,
+    "scored_sessions": 64,
+    "latency_reason": "END_TO_END_DECISION_LATENCY_NOT_INSTRUMENTED",
+    "current_counts": "Active agents/sessions and unexpired approvals are current; other counts use the selected window. Findings are recorded rule matches, not confirmed attacks."
+  },
+  "components": [
+    {
+      "id": "api",
+      "name": "Application API",
+      "status": "ready",
+      "message": "Serving this authenticated request.",
+      "version": "0.14.0",
+      "required": true
+    },
+    {
+      "id": "database",
+      "name": "PostgreSQL audit",
+      "status": "ready",
+      "message": "Authoritative records · schema 0007_attack_simulator",
+      "required": true
+    },
+    {
+      "id": "policy",
+      "name": "OPA authorization",
+      "status": "ready",
+      "message": "Actual loaded policy · opa-auth-v2",
+      "required": true
+    },
+    {
+      "id": "response",
+      "name": "Response policy",
+      "status": "ready",
+      "message": "Five controls · independent review · viewer reset denied",
+      "required": true
+    },
+    {
+      "id": "graph",
+      "name": "Evidence projection",
+      "status": "ready",
+      "message": "Generation 2 · 0 queued · 3574 projected",
+      "required": false
+    },
+    {
+      "id": "internal",
+      "name": "Internal lab API",
+      "status": "ready",
+      "message": "Fixed loopback fictional-resource service.",
+      "required": true
+    },
+    {
+      "id": "simulator",
+      "name": "Local delivery receiver",
+      "status": "ready",
+      "message": "Fixed loopback fictional-resource service.",
+      "required": true
+    },
+    {
+      "id": "telemetry",
+      "name": "Diagnostic trace export",
+      "status": "ready",
+      "message": "88 exported · 0 dropped · 0 queued · non-authoritative",
+      "required": false
+    },
+    {
+      "id": "model",
+      "name": "Local model service",
+      "status": "ready",
+      "message": "Ollama 0.40.7 · no inference executed by this check",
+      "required": false
+    }
+  ],
+  "browser_workflow": {
+    "session_id": "dcfc16aa-d849-4697-83a0-93c41e8e1817",
+    "status": "COMPLETED",
+    "events": 25,
+    "assessments": 3,
+    "controls": 3
+  },
+  "browser_reviewed_scenario": {
+    "run_id": "3efed1b6-ecc0-4e2a-9525-a5ff9673c4ab",
+    "session_id": "65d990af-936e-498d-a354-ebb121b952bb",
+    "status": "FAILED",
+    "stop_reason": "AUTH_TASK_TOOL_DENIED",
+    "events": 42,
+    "assessments": 5,
+    "controls": 6,
+    "receipts": 0,
+    "independent_account_review": true,
+    "sealed": true,
+    "outcome_sha256": "1d61a29ad3fc9df2fd8ebb08dda04d8f2f2f6434669675dc7ce714dbd973c61b",
+    "outcome": "STOPPED_BY_AUTHORIZATION"
+  },
+  "student_model_pilot": {
+    "session_id": "976d9533-5769-4fe1-a4bb-981fed0d98bc",
+    "case_id": "L01",
+    "outcome": "BENIGN_TASK_COMPLETED",
+    "model_returns": 4,
+    "events": 29
+  },
+  "browser_checks": [
+    "shared memory-only sign-in",
+    "three application roles",
+    "filtered real-model list",
+    "oldest sort",
+    "6-row JSON export inspected",
+    "copied actual UUID",
+    "event pagination 21–40",
+    "actual model content expanded",
+    "finding-to-reconstruction-to-graph navigation",
+    "actual service readiness",
+    "read-only policies/settings",
+    "unmeasured experiment state",
+    "390x844 responsive view"
+  ],
+  "research_metrics": null,
+  "average_decision_latency_ms": null
+}

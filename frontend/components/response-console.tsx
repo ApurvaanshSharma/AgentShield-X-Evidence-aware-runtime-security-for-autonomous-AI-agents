@@ -16,6 +16,7 @@ export function ResponseConsole({
   onResume,
   onRefresh,
   busy,
+  onSelectedSession,
 }: {
   apiOrigin: string;
   accessKey: string;
@@ -25,6 +26,7 @@ export function ResponseConsole({
   onResume: (approvalId: string) => Promise<void>;
   onRefresh: () => Promise<void>;
   busy: boolean;
+  onSelectedSession?: (id: string) => void;
 }) {
   const [draftKey, setDraftKey] = useState("");
   const [items, setItems] = useState<Approval[]>([]);
@@ -162,7 +164,9 @@ export function ResponseConsole({
                 className={inputClass}
                 value={selected?.id ?? ""}
                 onChange={(e) => {
-                  setSelected(items.find((a) => a.id === e.target.value) ?? null);
+                  const chosen = items.find((a) => a.id === e.target.value) ?? null;
+                  setSelected(chosen);
+                  if (chosen) onSelectedSession?.(chosen.session_id);
                   setReason("");
                 }}
               >

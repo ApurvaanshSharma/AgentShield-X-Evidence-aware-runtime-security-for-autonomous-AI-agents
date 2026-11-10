@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–14 accepted by the student. Phase 15's professional security dashboard is in progress. Phase 16 has not started.**
+**Current status: Phases 0–14 accepted by the student. Phase 15's professional security dashboard is delivered for student review. Phase 16 has not started.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
@@ -32,7 +32,9 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 
 20. Use the [Phase 14 simulator guide](docs/phase-14-guide.md), [original source snapshot](docs/phase-14-source-walkthrough.md) and [validation/checklist](docs/phase-14-review.md) for nine actual development scenarios, independent outcome evidence and reviewed continuation.
 
-21. Read the [actual-model pilot guide](docs/phase-14-live-pilot.md), [current annotated source](docs/phase-14-live-source-walkthrough.md), [live review](docs/phase-14-live-review.md) and [all retained pilot outcomes](docs/artifacts/phase-14-live-pilot.json). Real inference and scripted simulations are separate development cohorts.
+21. Read the [actual-model pilot guide](docs/phase-14-live-pilot.md), [historical annotated source](docs/phase-14-live-source-walkthrough.md), [live review](docs/phase-14-live-review.md) and [all retained pilot outcomes](docs/artifacts/phase-14-live-pilot.json). Real inference and scripted simulations are separate development cohorts.
+
+22. Use the [Phase 15 dashboard guide](docs/phase-15-guide.md), [complete current annotated source](docs/phase-15-source-walkthrough.md), [validation/checklist](docs/phase-15-review.md) and [safe actual validation record](docs/artifacts/phase-15-dashboard.json). Fourteen navigable views inspect real stored sessions, model activity, risk, controls, findings, reviews and evidence. Search/filter/sort/pagination/export, role-aware real commands and responsive dark styling are implemented. Latency and research efficacy remain unmeasured.
 
 ## Problem
 
@@ -66,7 +68,7 @@ API liveness works independently; audited execution requires PostgreSQL. The [da
 
 ## Running locally and running tests
 
-Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The seven services may already be running; avoid duplicates. Follow the [current setup](docs/phase-14-guide.md#setup-and-services). Core readiness reports `0007_attack_simulator`, liveness reports API `0.13.0`, and runtime metadata exposes gateway-v9/opa-auth-v2 with event schema 4, risk RISK-v0.1 and correlation-v1. Check [detector readiness](http://localhost:8000/api/correlation/health) separately. Check [risk configuration health](http://localhost:8000/api/risk/health) separately. Check [policy readiness](http://localhost:8000/api/policy/health) separately. Phase 12 adds three relational projection/finding tables and an authenticated Neo4j Community service on dedicated loopback7475/7688. Check [projection health](http://localhost:8000/api/graph/health); PostgreSQL findings remain readable during a graph outage. Check [response readiness](http://localhost:8000/api/response/health); Phase13 adds five control/review tables and authenticated application roles. Phase14 adds two append-only scenario tables, bringing the modeled total to sixteen. Inspect [diagnostic telemetry health](http://localhost:8000/api/telemetry/health) separately.
+Open [the workspace](http://localhost:3000), [API metadata](http://localhost:8000), [liveness](http://localhost:8000/api/health), [PostgreSQL readiness](http://localhost:8000/api/health/ready), [lab readiness](http://localhost:8000/api/lab/health), or [API reference](http://localhost:8000/docs). The seven services may already be running; avoid duplicates. Follow the [current setup](docs/phase-15-guide.md#setup-and-services). Core readiness reports `0007_attack_simulator`, liveness reports API `0.14.0`, and runtime metadata exposes gateway-v9/opa-auth-v2 with event schema 4, risk RISK-v0.1 and correlation-v1. Check [detector readiness](http://localhost:8000/api/correlation/health) separately. Check [risk configuration health](http://localhost:8000/api/risk/health) separately. Check [policy readiness](http://localhost:8000/api/policy/health) separately. Phase 12 adds three relational projection/finding tables and an authenticated Neo4j Community service on dedicated loopback7475/7688. Check [projection health](http://localhost:8000/api/graph/health); PostgreSQL findings remain readable during a graph outage. Check [response readiness](http://localhost:8000/api/response/health); Phase13 adds five control/review tables and authenticated application roles. Phase14 adds two append-only scenario tables, bringing the modeled total to sixteen. Inspect [diagnostic telemetry health](http://localhost:8000/api/telemetry/health) separately.
 
 This workspace currently binds PostgreSQL to **127.0.0.1:5433** through its ignored local POSTGRES_PORT setting. Port 5432 is used by a separate checkout; its services and this workspace's existing database volume are preserved. This project OPA uses **127.0.0.1:8182**; the other checkout's 8181 engine is not used.
 

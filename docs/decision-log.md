@@ -297,3 +297,15 @@ Status: IMPLEMENTED AT THE STUDENT'S EXPLICIT REQUEST ON10NOVEMBER2026. Keep14op
 ## Phase 14 acceptance record
 
 The student explicitly stated **“Phase 14 complete”** on10November2026 after independently reproducing actual-model L01 in session `976d9533-5769-4fe1-a4bb-981fed0d98bc`. This accepts the combined scripted simulator and disclosed local-model development pilot, including known failed tasks and unmeasured comparative effectiveness. Phase15 is authorized under the original gate. Earlier evidence, original brief bytes and private credentials remain preserved. Phase16 remains gated.
+
+## ADR-056 — Read dashboard data without changing execution
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE15. Add authenticated fixed read routes over PostgreSQL, transaction-local repeatable/read-only snapshots, bounded literal filters, deterministic pagination and existing record-integrity readers. Configuration is an explicit safe allowlist, never a Settings dump. Preserve schema0007, gateway9/executor phase14-v1, all original sixteen-table rows, policy/grant/weight values and earlier source books. Ordinary authenticated commands still use the accepted pipeline. No model call occurs from dashboard reads.
+
+## ADR-057 — Share a local identity across real investigation routes
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE15. Next16 async server route params feed known client views beneath a persistent root layout. React-memory identity survives internal Link navigation and clears on reload/sign-out; native modal sign-in, header-only loopback requests, no cookies/storage/key URLs. Reuse existing run/review/continue/cancel/evidence components with server-owned roles/ownership. Responsive dark navigation and native SVG charts use installed dependencies. The old foundation overview remains an unmounted historical component.
+
+## ADR-058 — Make dashboard measurement limits visible
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE15. Execution mode labels distinguish programmed scenarios, actual-model pilots, workflows and historical records without inferring ground truth. Operational counts are not efficacy. Latest1000assessment sample/90event buckets declare bounds; incomplete high-risk total and uninstrumented end-to-end latency remain null. Exact current-page JSON export is not a research dataset. Incidents show recorded findings without an invented open/resolved lifecycle. Experiments truthfully show unimplemented Phase16/17 comparisons. Student acceptance of15 is pending;16has not started.

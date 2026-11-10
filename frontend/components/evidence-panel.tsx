@@ -1,6 +1,6 @@
 "use client";
 
-import { Background, Controls, type Edge, type Node, ReactFlow } from "@xyflow/react";
+import { Background, Controls, type Edge, MarkerType, type Node, ReactFlow } from "@xyflow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,9 +33,11 @@ const columns: Record<string, number> = {
 export function EvidencePanel({
   apiOrigin,
   sessionId,
+  initialIncidentId,
 }: {
   apiOrigin: string;
   sessionId: string | null;
+  initialIncidentId?: string;
 }) {
   const [findings, setFindings] = useState<Finding[]>([]);
   const [selected, setSelected] = useState<Reconstruction | null>(null);
@@ -46,6 +48,22 @@ export function EvidencePanel({
   const polls = useRef(0);
   const [allEvents, setAllEvents] = useState(false);
   const target = selected?.session_id ?? sessionId;
+  useEffect(() => {
+    if (!initialIncidentId) return;
+    const controller = new AbortController();
+    void evidenceRequest<Reconstruction>(
+      apiOrigin,
+      `/api/incidents/${initialIncidentId}`,
+      controller.signal,
+    )
+      .then((value) => {
+        if (!controller.signal.aborted) setSelected(value);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Linked finding could not be verified.");
+      });
+    return () => controller.abort();
+  }, [apiOrigin, initialIncidentId]);
   useEffect(() => {
     void revision; // An explicit refresh reruns this request.
     const controller = new AbortController();
@@ -188,7 +206,17 @@ export function EvidencePanel({
         source: e.source,
         target: e.target,
         type: "smoothstep",
-        style: { stroke: "#536f83" },
+        style: {
+          stroke: /APPROVAL|REVIEW|CAPABILITY|RESPONSE/.test(e.relationship)
+            ? "#ba9ce9"
+            : /DECISION|POLICY|RISK|CONTROL/.test(e.relationship)
+              ? "#e3ae68"
+              : /SOURCE|INPUT|RESULT|PRODUCED|DELIVERY|RETURNED/.test(e.relationship)
+                ? "#65cbb0"
+                : "#71859d",
+          strokeDasharray: /PREPARED|CONTEXT/.test(e.basis) ? "5 4" : undefined,
+        },
+        markerEnd: { type: MarkerType.ArrowClosed, color: "#71859d" },
         interactionWidth: 20,
         focusable: true,
         ariaLabel: `${e.relationship}: ${e.basis}`,
@@ -249,6 +277,12 @@ export function EvidencePanel({
               />
               All audit stages
             </label>
+          </div>
+          <div className="graph-legend">
+            <span>Source / result</span>
+            <span>Decision / risk</span>
+            <span>Review / capability</span>
+            <span>Dashed: prepared context</span>
           </div>
           <div className="h-[460px] overflow-hidden rounded-lg border border-border bg-background">
             {graph && graph.nodes.length > 0 ? (

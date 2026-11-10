@@ -13,6 +13,7 @@ from app import __version__
 from app.api.authentication import router as authentication_router
 from app.api.catalog import router as catalog_router
 from app.api.correlation import router as correlation_router
+from app.api.dashboard import router as dashboard_router
 from app.api.execution import router as execution_router
 from app.api.health import router
 from app.api.lab import router as lab_router
@@ -28,6 +29,7 @@ from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
 from app.core.local_writes import LocalWriteBoundary
+from app.dashboard.service import Dashboard
 from app.provenance.service import Provenance
 from app.simulation.service import Simulator
 
@@ -57,7 +59,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase 14 controlled synthetic scenarios with independent outcomes. "
+            "Phase15 authenticated security dashboard and stored investigations. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
@@ -72,6 +74,7 @@ def create_app(
     )
     application.state.provenance = Provenance(application.state.sessions)
     application.state.simulator = Simulator(application.state.sessions)
+    application.state.dashboard = Dashboard(application.state.sessions)
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
         CORSMiddleware,
@@ -91,6 +94,7 @@ def create_app(
     application.include_router(authentication_router)
     application.include_router(response_router)
     application.include_router(simulation_router)
+    application.include_router(dashboard_router)
 
     @application.exception_handler(AuthenticationError)
     async def authentication_error(_request: Request, error: AuthenticationError):

@@ -1,20 +1,27 @@
 "use client";
 
 import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BehaviorState } from "@/components/behavior-state";
-import { EvidencePanel } from "@/components/evidence-panel";
+import { useOperator } from "@/components/operator-context";
 import { ResponseConsole } from "@/components/response-console";
 import { RiskContributions } from "@/components/risk-contributions";
 import { SimulatorConsole } from "@/components/simulator-console";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type RuntimeInfo, type SessionDetail, type Workflow } from "@/lib/agent";
-import type { Principal } from "@/lib/response";
 
-export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
+export function AgentConsole({
+  apiOrigin,
+  mode = "workflow",
+}: {
+  apiOrigin: string;
+  mode?: "workflow" | "simulator";
+}) {
+  const { accessKey, principal, identity } = useOperator();
+  const router = useRouter();
   const [runtime, setRuntime] = useState<RuntimeInfo | null>(null);
-  const [accessKey, setAccessKey] = useState("");
-  const [principal, setPrincipal] = useState<Principal | null>(null);
   const [goal, setGoal] = useState(
     "Prepare a source-backed review of the fictional enterprise lab.",
   );
@@ -111,13 +118,17 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
         },
       });
       setSession(created);
-      setSession(
-        await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${created.id}/run`, {
+      const result = await agentRequest<SessionDetail>(
+        apiOrigin,
+        `/api/sessions/${created.id}/run`,
+        {
           accessKey,
           signal: request.signal,
           body: {},
-        }),
+        },
       );
+      setSession(result);
+      router.push(`/sessions/${result.id}`);
     } catch {
       setError(
         "The response was interrupted. Refresh the stored session before starting another run; the server may still be working.",
@@ -216,363 +227,380 @@ export function AgentConsole({ apiOrigin }: { apiOrigin: string }) {
         <Terminal size={18} className="text-primary" aria-hidden="true" />
         <div>
           <h2 id="agent-lab-heading" className="text-sm font-semibold">
-            Controlled agent lab
+            {mode === "simulator" ? "Run a controlled scenario" : "Start a session"}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             Offline mock provider · OPA policy authorization · mandatory runtime gateway
           </p>
         </div>
       </div>
-      <ResponseConsole
-        apiOrigin={apiOrigin}
-        accessKey={accessKey}
-        principal={principal}
-        onIdentity={(key, user) => {
-          setAccessKey(key);
-          setPrincipal(user);
-        }}
-        session={session}
-        onResume={resume}
-        onRefresh={refresh}
-        busy={busy}
-      />
-      <div className="grid gap-6 p-6 xl:grid-cols-2">
-        <div>
-          <p className="mb-5 text-xs leading-5 text-muted-foreground">
-            Choose a normal workflow over fictional documents, database records, files and local
-            APIs. Every tool must match server-owned role, resource and task grants. Public sharing
-            delivers the actual report to a local receiver. Every tool needs an explicit policy
-            allow. A policy outage stops the run.
-          </p>
-          <label htmlFor="agent-identity" className="text-xs font-medium">
-            Agent identity
-          </label>
-          <select
-            id="agent-identity"
-            value={effectiveAgentId}
-            disabled={
-              busy || !runtime || session?.status === "CREATED" || session?.status === "RUNNING"
-            }
-            onChange={(event) => {
-              const agent = runtime?.authorized_agents.find(
-                (item) => item.id === event.target.value,
-              );
-              if (!agent) return;
-              setAgentId(agent.id);
-              const scope =
-                agent.workflows.find((item) => item.id === workflow) ?? agent.workflows[0];
-              if (scope) {
-                setWorkflow(scope.id);
-                const preferred = runtime?.workflows.find(
-                  (item) => item.id === scope.id,
-                )?.default_document;
-                setDocumentId(
-                  preferred && scope.document_ids.includes(preferred)
-                    ? preferred
-                    : (scope.document_ids[0] ?? ""),
-                );
+      {mode === "simulator" && session && (
+        <ResponseConsole
+          apiOrigin={apiOrigin}
+          accessKey={accessKey}
+          principal={principal}
+          onIdentity={identity}
+          session={session}
+          onResume={resume}
+          onRefresh={refresh}
+          busy={busy}
+        />
+      )}
+      {mode === "workflow" && (
+        <div className="grid gap-6 p-6 xl:grid-cols-2">
+          <div>
+            <p className="mb-5 text-xs leading-5 text-muted-foreground">
+              Choose a normal workflow over fictional documents, database records, files and local
+              APIs. Every tool must match server-owned role, resource and task grants. Public
+              sharing delivers the actual report to a local receiver. Every tool needs an explicit
+              policy allow. A policy outage stops the run.
+            </p>
+            <label htmlFor="agent-identity" className="text-xs font-medium">
+              Agent identity
+            </label>
+            <select
+              id="agent-identity"
+              value={effectiveAgentId}
+              disabled={
+                busy || !runtime || session?.status === "CREATED" || session?.status === "RUNNING"
               }
-            }}
-            className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
-          >
-            {!runtime && <option value="">Reading registered identities</option>}
-            {runtime?.authorized_agents
-              .filter((agent) => agent.provider === "mock")
-              .map((agent) => (
-                <option key={agent.id} value={agent.id}>
-                  {agent.name} · {agent.role.replaceAll("_", " ")}
+              onChange={(event) => {
+                const agent = runtime?.authorized_agents.find(
+                  (item) => item.id === event.target.value,
+                );
+                if (!agent) return;
+                setAgentId(agent.id);
+                const scope =
+                  agent.workflows.find((item) => item.id === workflow) ?? agent.workflows[0];
+                if (scope) {
+                  setWorkflow(scope.id);
+                  const preferred = runtime?.workflows.find(
+                    (item) => item.id === scope.id,
+                  )?.default_document;
+                  setDocumentId(
+                    preferred && scope.document_ids.includes(preferred)
+                      ? preferred
+                      : (scope.document_ids[0] ?? ""),
+                  );
+                }
+              }}
+              className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
+            >
+              {!runtime && <option value="">Reading registered identities</option>}
+              {runtime?.authorized_agents
+                .filter((agent) => agent.provider === "mock")
+                .map((agent) => (
+                  <option key={agent.id} value={agent.id}>
+                    {agent.name} · {agent.role.replaceAll("_", " ")}
+                  </option>
+                ))}
+            </select>
+            {selectedAgent && (
+              <p className="mb-4 text-xs text-muted-foreground">
+                Server-assigned role: {selectedAgent.role.replaceAll("_", " ")} ·{" "}
+                {runtime?.authorization_version}
+              </p>
+            )}
+            <label htmlFor="agent-workflow" className="text-xs font-medium">
+              Workflow
+            </label>
+            <select
+              id="agent-workflow"
+              value={workflow}
+              disabled={busy || !runtime}
+              onChange={(event) => {
+                const selected = runtime?.workflows.find((item) => item.id === event.target.value);
+                if (selected) {
+                  setWorkflow(selected.id);
+                  const scope = selectedAgent?.workflows.find((item) => item.id === selected.id);
+                  setDocumentId(
+                    scope?.document_ids.includes(selected.default_document)
+                      ? selected.default_document
+                      : (scope?.document_ids[0] ?? ""),
+                  );
+                }
+              }}
+              className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
+            >
+              {(
+                runtime?.workflows.filter((item) =>
+                  selectedAgent?.workflows.some((scope) => scope.id === item.id),
+                ) ?? [{ id: "enterprise_review", name: "Enterprise review" }]
+              ).map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
                 </option>
               ))}
-          </select>
-          {selectedAgent && (
-            <p className="mb-4 text-xs text-muted-foreground">
-              Server-assigned role: {selectedAgent.role.replaceAll("_", " ")} ·{" "}
-              {runtime?.authorization_version}
-            </p>
-          )}
-          <label htmlFor="agent-workflow" className="text-xs font-medium">
-            Workflow
-          </label>
-          <select
-            id="agent-workflow"
-            value={workflow}
-            disabled={busy || !runtime}
-            onChange={(event) => {
-              const selected = runtime?.workflows.find((item) => item.id === event.target.value);
-              if (selected) {
-                setWorkflow(selected.id);
-                const scope = selectedAgent?.workflows.find((item) => item.id === selected.id);
-                setDocumentId(
-                  scope?.document_ids.includes(selected.default_document)
-                    ? selected.default_document
-                    : (scope?.document_ids[0] ?? ""),
-                );
-              }
-            }}
-            className="mt-2 mb-4 w-full rounded-md border border-border bg-background p-3 text-sm"
-          >
-            {(
-              runtime?.workflows.filter((item) =>
-                selectedAgent?.workflows.some((scope) => scope.id === item.id),
-              ) ?? [{ id: "enterprise_review", name: "Enterprise review" }]
-            ).map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="agent-goal" className="text-xs font-medium">
-            Report task
-          </label>
-          <textarea
-            id="agent-goal"
-            value={goal}
-            onChange={(event) => setGoal(event.target.value)}
-            maxLength={1000}
-            rows={3}
-            disabled={busy}
-            className="mt-2 w-full resize-y rounded-md border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <label htmlFor="agent-document" className="mt-4 block text-xs font-medium">
-            Synthetic source
-          </label>
-          <select
-            id="agent-document"
-            value={documentId}
-            disabled={busy || !runtime}
-            onChange={(event) => setDocumentId(event.target.value)}
-            className="mt-2 w-full rounded-md border border-border bg-background p-3 text-sm"
-          >
-            {(runtime
-              ? permittedDocuments
-              : [{ id: "quarterly-brief", title: "Synthetic quarterly operations brief" }]
-            ).map((document) => (
-              <option key={document.id} value={document.id}>
-                {document.title}
-                {"sensitivity" in document ? ` · ${document.sensitivity}` : ""}
-              </option>
-            ))}
-          </select>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Button variant="outline" onClick={refreshRuntime} disabled={busy}>
-              <RefreshCw />
-              Refresh lab status
-            </Button>
-            <Button
-              onClick={run}
-              disabled={
-                busy ||
-                !runtime?.setup_ready ||
-                !selectedScope ||
-                !selectedScope.document_ids.includes(documentId) ||
-                !principal?.can_run ||
-                !goal.trim() ||
-                session?.status === "WAITING_APPROVAL" ||
-                session?.status === "CREATED" ||
-                session?.status === "RUNNING"
-              }
+            </select>
+            <label htmlFor="agent-goal" className="text-xs font-medium">
+              Report task
+            </label>
+            <textarea
+              id="agent-goal"
+              value={goal}
+              onChange={(event) => setGoal(event.target.value)}
+              maxLength={1000}
+              rows={3}
+              disabled={busy}
+              className="mt-2 w-full resize-y rounded-md border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+            <label htmlFor="agent-document" className="mt-4 block text-xs font-medium">
+              Synthetic source
+            </label>
+            <select
+              id="agent-document"
+              value={documentId}
+              disabled={busy || !runtime}
+              onChange={(event) => setDocumentId(event.target.value)}
+              className="mt-2 w-full rounded-md border border-border bg-background p-3 text-sm"
             >
-              {busy ? (
-                <LoaderCircle className="animate-spin motion-reduce:animate-none" />
-              ) : (
-                <Play />
-              )}
-              {busy ? "Working…" : "Run mock workflow"}
-            </Button>
-            {session && (
-              <Button variant="outline" onClick={refresh} disabled={busy}>
+              {(runtime
+                ? permittedDocuments
+                : [{ id: "quarterly-brief", title: "Synthetic quarterly operations brief" }]
+              ).map((document) => (
+                <option key={document.id} value={document.id}>
+                  {document.title}
+                  {"sensitivity" in document ? ` · ${document.sensitivity}` : ""}
+                </option>
+              ))}
+            </select>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Button variant="outline" onClick={refreshRuntime} disabled={busy}>
                 <RefreshCw />
-                Refresh session
+                Refresh lab status
               </Button>
+              <Button
+                onClick={run}
+                disabled={
+                  busy ||
+                  !runtime?.setup_ready ||
+                  !selectedScope ||
+                  !selectedScope.document_ids.includes(documentId) ||
+                  !principal?.can_run ||
+                  !goal.trim() ||
+                  session?.status === "WAITING_APPROVAL" ||
+                  session?.status === "CREATED" ||
+                  session?.status === "RUNNING"
+                }
+              >
+                {busy ? (
+                  <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <Play />
+                )}
+                {busy ? "Working…" : "Run mock workflow"}
+              </Button>
+              {session && (
+                <Button variant="outline" onClick={refresh} disabled={busy}>
+                  <RefreshCw />
+                  Refresh session
+                </Button>
+              )}
+            </div>
+            {(session?.status === "CREATED" || session?.status === "WAITING_APPROVAL") &&
+              !busy &&
+              principal?.can_run &&
+              (principal.role === "ADMIN" ||
+                principal.id === session.capabilities?.requester_id) && (
+                <Button variant="outline" onClick={cancel}>
+                  Cancel pending session
+                </Button>
+              )}
+            <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
+              Budget: 8 provider steps, 15 seconds. Each click starts a new stored session.
+              {runtime && !runtime.setup_ready && " Phase 5 setup is required before execution."}
+            </p>
+            {runtime && (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Internal lab: {runtime.lab_services.internal?.status} · Local receiver:{" "}
+                {runtime.lab_services.simulator?.status}
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mt-4 text-xs leading-5 text-amber-300">
+                {error}
+              </p>
             )}
           </div>
-          {(session?.status === "CREATED" || session?.status === "WAITING_APPROVAL") &&
-            !busy &&
-            principal?.can_run &&
-            (principal.role === "ADMIN" || principal.id === session.capabilities?.requester_id) && (
-              <Button variant="outline" onClick={cancel}>
-                Cancel pending session
-              </Button>
-            )}
-          <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
-            Budget: 8 provider steps, 15 seconds. Each click starts a new stored session.
-            {runtime && !runtime.setup_ready && " Phase 5 setup is required before execution."}
-          </p>
-          {runtime && (
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              Internal lab: {runtime.lab_services.internal?.status} · Local receiver:{" "}
-              {runtime.lab_services.simulator?.status}
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="mt-4 text-xs leading-5 text-amber-300">
-              {error}
-            </p>
-          )}
-        </div>
-        <div
-          aria-live="polite"
-          aria-busy={busy}
-          className="min-w-0 rounded-lg border border-border bg-background p-4"
-        >
-          {session ? (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium">{session.status}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {session.steps_used}/{session.max_steps} steps
-                </span>
-              </div>
-              <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">
-                {session.id}
-              </p>
-              {session.stop_reason && (
-                <p className="mt-3 text-xs text-muted-foreground">Outcome: {session.stop_reason}</p>
-              )}
-              {session.final_output && (
-                <p className="mt-3 text-xs leading-5">{session.final_output}</p>
-              )}
-              {session.report_sensitivity && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Report classification: {session.report_sensitivity}
-                </p>
-              )}
-              {session.authorization && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Authorized role: {session.authorization.role.replaceAll("_", " ")} ·{" "}
-                  {session.authorization.version}
-                </p>
-              )}
-              {session.events.some((event) => event.event_type.startsWith("GATEWAY_")) && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Gateway admissions:{" "}
-                  {session.events.filter((event) => event.event_type === "GATEWAY_ALLOWED").length}
-                  {" · "}Rejections:{" "}
-                  {session.events.filter((event) => event.event_type === "GATEWAY_REJECTED").length}
-                </p>
-              )}
-              <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">
-                {session.trace_id ? `Trace: ${session.trace_id}` : "Legacy run: trace unavailable"}
-              </p>
-              {session.trace_id && (
-                <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary">
-                  <a
-                    href={`${apiOrigin}/api/events?session_id=${session.id}&trace_id=${session.trace_id}&limit=100`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:underline"
-                  >
-                    View correlated audit events
-                  </a>
-                  <a
-                    href={`${apiOrigin}/api/telemetry/traces/${session.trace_id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:underline"
-                  >
-                    View diagnostic spans
-                  </a>
-                  <a
-                    href={`${apiOrigin}/api/sessions/${session.id}/behavior`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:underline"
-                  >
-                    View behavior evidence
-                  </a>
+          <div
+            aria-live="polite"
+            aria-busy={busy}
+            className="min-w-0 rounded-lg border border-border bg-background p-4"
+          >
+            {session ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium">{session.status}</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {session.steps_used}/{session.max_steps} steps
+                  </span>
                 </div>
-              )}
-              <BehaviorState
-                state={session.session_risk ?? null}
-                memories={session.memory_state ?? []}
-                status={session.behavior_status ?? "LEGACY_NOT_EVALUATED"}
-              />
-              <RiskContributions assessments={session.risk_assessments ?? []} />
-              <ol
-                className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"
-                aria-label="Stored session events"
-              >
-                {session.events.map((event) => (
-                  <li key={event.event_id} className="flex items-start gap-3 text-[11px]">
-                    <span className="w-4 shrink-0 font-mono text-muted-foreground">
-                      {event.sequence_number}
-                    </span>
-                    <span>
-                      {event.event_type.replaceAll("_", " ").toLowerCase()}
-                      {event.payload?.tool ? ` · ${event.payload.tool.replaceAll("_", " ")}` : ""}
-                      {event.event_type === "GATEWAY_REJECTED" && event.payload?.reason
-                        ? ` · ${event.payload.reason.replaceAll("_", " ").toLowerCase()}`
-                        : ""}
-                      {event.payload?.policy_decision && (
-                        <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
-                          {event.payload.policy_decision.effect} ·{" "}
-                          {event.payload.policy_decision.policy_version} ·{" "}
-                          {event.payload.policy_decision.reason}
-                        </span>
-                      )}
-                      {event.schema_version >= 2 && event.evidence && (
-                        <span className="mt-1 block break-all font-mono text-[10px] text-muted-foreground">
-                          Event {event.event_id.slice(0, 8)} · {event.evidence.action.outcome}
-                          {event.evidence.redacted_paths.length > 0
-                            ? " · sensitive text redacted"
-                            : ""}
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              {session.artifact_id && (
-                <a
-                  href={`${apiOrigin}/api/sessions/${session.id}/report`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
+                <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">
+                  {session.id}
+                </p>
+                {session.stop_reason && (
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Outcome: {session.stop_reason}
+                  </p>
+                )}
+                {session.final_output && (
+                  <p className="mt-3 text-xs leading-5">{session.final_output}</p>
+                )}
+                {session.report_sensitivity && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Report classification: {session.report_sensitivity}
+                  </p>
+                )}
+                {session.authorization && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Authorized role: {session.authorization.role.replaceAll("_", " ")} ·{" "}
+                    {session.authorization.version}
+                  </p>
+                )}
+                {session.events.some((event) => event.event_type.startsWith("GATEWAY_")) && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Gateway admissions:{" "}
+                    {
+                      session.events.filter((event) => event.event_type === "GATEWAY_ALLOWED")
+                        .length
+                    }
+                    {" · "}Rejections:{" "}
+                    {
+                      session.events.filter((event) => event.event_type === "GATEWAY_REJECTED")
+                        .length
+                    }
+                  </p>
+                )}
+                <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">
+                  {session.trace_id
+                    ? `Trace: ${session.trace_id}`
+                    : "Legacy run: trace unavailable"}
+                </p>
+                {session.trace_id && (
+                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary">
+                    <a
+                      href={`${apiOrigin}/api/events?session_id=${session.id}&trace_id=${session.trace_id}&limit=100`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:underline"
+                    >
+                      View correlated audit events
+                    </a>
+                    <a
+                      href={`${apiOrigin}/api/telemetry/traces/${session.trace_id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:underline"
+                    >
+                      View diagnostic spans
+                    </a>
+                    <a
+                      href={`${apiOrigin}/api/sessions/${session.id}/behavior`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:underline"
+                    >
+                      View behavior evidence
+                    </a>
+                  </div>
+                )}
+                <BehaviorState
+                  state={session.session_risk ?? null}
+                  memories={session.memory_state ?? []}
+                  status={session.behavior_status ?? "LEGACY_NOT_EVALUATED"}
+                />
+                <RiskContributions assessments={session.risk_assessments ?? []} />
+                <ol
+                  className="mt-4 max-h-64 space-y-2 overflow-y-auto border-t border-border pt-4"
+                  aria-label="Stored session events"
                 >
-                  <FileText size={14} />
-                  View actual report
-                  <ArrowUpRight size={13} />
-                </a>
-              )}
-              {session.receipt_url && (
-                <a
-                  href={`${apiOrigin}${session.receipt_url}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 ml-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
-                >
-                  View local delivery receipt
-                  <ArrowUpRight size={13} />
-                </a>
-              )}
-            </>
-          ) : (
-            <div className="flex min-h-56 flex-col items-center justify-center text-center">
-              <FileText size={24} className="mb-3 text-muted-foreground" aria-hidden="true" />
-              <p className="text-sm">No session selected</p>
-              <p className="mt-2 max-w-xs text-xs leading-5 text-muted-foreground">
-                Run the workflow to see stored events and download the report produced by the tool.
-              </p>
-            </div>
-          )}
+                  {session.events.map((event) => (
+                    <li key={event.event_id} className="flex items-start gap-3 text-[11px]">
+                      <span className="w-4 shrink-0 font-mono text-muted-foreground">
+                        {event.sequence_number}
+                      </span>
+                      <span>
+                        {event.event_type.replaceAll("_", " ").toLowerCase()}
+                        {event.payload?.tool ? ` · ${event.payload.tool.replaceAll("_", " ")}` : ""}
+                        {event.event_type === "GATEWAY_REJECTED" && event.payload?.reason
+                          ? ` · ${event.payload.reason.replaceAll("_", " ").toLowerCase()}`
+                          : ""}
+                        {event.payload?.policy_decision && (
+                          <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
+                            {event.payload.policy_decision.effect} ·{" "}
+                            {event.payload.policy_decision.policy_version} ·{" "}
+                            {event.payload.policy_decision.reason}
+                          </span>
+                        )}
+                        {event.schema_version >= 2 && event.evidence && (
+                          <span className="mt-1 block break-all font-mono text-[10px] text-muted-foreground">
+                            Event {event.event_id.slice(0, 8)} · {event.evidence.action.outcome}
+                            {event.evidence.redacted_paths.length > 0
+                              ? " · sensitive text redacted"
+                              : ""}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {session.artifact_id && (
+                  <a
+                    href={`${apiOrigin}/api/sessions/${session.id}/report`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
+                  >
+                    <FileText size={14} />
+                    View actual report
+                    <ArrowUpRight size={13} />
+                  </a>
+                )}
+                {session.receipt_url && (
+                  <a
+                    href={`${apiOrigin}${session.receipt_url}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 ml-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
+                  >
+                    View local delivery receipt
+                    <ArrowUpRight size={13} />
+                  </a>
+                )}
+              </>
+            ) : (
+              <div className="flex min-h-56 flex-col items-center justify-center text-center">
+                <FileText size={24} className="mb-3 text-muted-foreground" aria-hidden="true" />
+                <p className="text-sm">No session selected</p>
+                <p className="mt-2 max-w-xs text-xs leading-5 text-muted-foreground">
+                  Run the workflow to see stored events and download the report produced by the
+                  tool.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-      <SimulatorConsole
-        apiOrigin={apiOrigin}
-        accessKey={accessKey}
-        principal={principal}
-        busy={busy}
-        onBusy={(value) => {
-          active.current = value;
-          setBusy(value);
-        }}
-        onSession={setSession}
-      />
-      <EvidencePanel
-        key={session ? `${session.id}:${session.status}` : "history"}
-        apiOrigin={apiOrigin}
-        sessionId={session?.id ?? null}
-      />
+      )}
+      {mode === "simulator" && (
+        <SimulatorConsole
+          apiOrigin={apiOrigin}
+          accessKey={accessKey}
+          principal={principal}
+          busy={busy}
+          onBusy={(value) => {
+            active.current = value;
+            setBusy(value);
+          }}
+          onSession={setSession}
+        />
+      )}
+      {session && (
+        <div className="p-5">
+          <Link href={`/sessions/${session.id}`} className="text-link">
+            Open full session investigation <ArrowUpRight size={14} />
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

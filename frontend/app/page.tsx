@@ -1,5 +1,5 @@
-import { FoundationOverview } from "@/components/foundation-overview";
+import { DashboardScreen } from "@/components/dashboard-screen";
 
 export default function HomePage() {
-  return <FoundationOverview />;
+  return <DashboardScreen section="dashboard" />;
 }

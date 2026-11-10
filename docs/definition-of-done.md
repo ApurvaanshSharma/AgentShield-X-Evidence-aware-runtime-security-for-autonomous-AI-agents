@@ -76,3 +76,7 @@ The [Phase14 validation/checklist](phase-14-review.md) requires all seven develo
 ## Phase 14 actual-model pilot gate
 
 The [actual-model review](phase-14-live-review.md) must disclose real model/runtime/settings, fixed input/oracle provenance, all attempted runs, actual model outputs, task/objective/control distinctions, protocol-only test fixtures and operational failures. It must preserve the original programmed cohort and historical rows, verify current client compatibility and regression checks, document source-replay limits and leave comparative efficacy unmeasured. A model task failure is valid pilot evidence and cannot be advertised as defense success. Student acceptance of14 remains explicit;15has not started.
+
+## Phase 15 dashboard review boundary
+
+The prior Phase14 statements are historical; the student has explicitly accepted14. The [Phase15 checklist](phase-15-review.md#student-acceptance-checklist) requires actual stored values and working navigation, filters/search/sort/paging/export, risk/timeline/model/evidence drill-down, authenticated role-aware commands, distinct-account exact review/requester continuation, responsive keyboard-accessible layouts, truthful empty/error/loading/missing values and separately checked component health. Preserve original brief and sixteen-table rows, earlier snapshots, executor/security behavior and private credentials. Complete regression/build/docs/source checks and record actual browser evidence. Research comparisons remain unmeasured; the student must accept15 before16starts.
