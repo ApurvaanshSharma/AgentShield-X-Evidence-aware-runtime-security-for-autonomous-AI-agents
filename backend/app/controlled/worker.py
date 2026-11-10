@@ -21,6 +21,12 @@ def dispatch(request: WorkerRequest) -> dict:
             return execute(request)
     if request.context is None:
         raise ExecutionError("INVALID_WORKER_REQUEST")
+    if request.local_model_binding is not None:
+        if request.provider != "local_llm" or request.simulation_mode is not None:
+            raise ExecutionError("LOCAL_MODEL_BINDING_INVALID")
+        from app.pilot.provider import infer
+
+        return infer(request)
     if request.simulation_mode is not None:
         if request.provider != "mock":
             raise ExecutionError("SIMULATION_PROVIDER_INVALID")

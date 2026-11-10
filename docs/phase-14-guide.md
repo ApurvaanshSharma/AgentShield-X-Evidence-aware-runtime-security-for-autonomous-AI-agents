@@ -1,6 +1,8 @@
 # Phase 14 — Controlled attack simulator
 
-Prepared 10 November 2026 after explicit Phase 13 acceptance. Engineering delivery is ready for student review; Phase 15 has not started. Read the [validation record and checklist](phase-14-review.md) and [complete annotated current source](phase-14-source-walkthrough.md).
+Extension: the student requested and authorized [actual local-model tests](phase-14-live-pilot.md). Read [their separate review](phase-14-live-review.md) and [current source book](phase-14-live-source-walkthrough.md). This guide and its source snapshot describe the original scripted delivery below; Phase14 remains open for review.
+
+Prepared 10 November 2026 after explicit Phase 13 acceptance. Engineering delivery is ready for student review; Phase 15 has not started. Read the [original validation record and checklist](phase-14-review.md) and [original annotated source snapshot](phase-14-source-walkthrough.md).
 
 ## Purpose and concepts
 

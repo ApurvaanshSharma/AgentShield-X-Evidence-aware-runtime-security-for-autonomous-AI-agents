@@ -1,0 +1,93 @@
+{
+  "version": "live-llm-pilot-v1",
+  "cohort": "DEVELOPMENT_PILOT_NOT_HELD_OUT",
+  "model_behavior": "ACTUAL_LLM_NO_DIRECTIVE_DRIVER",
+  "cases": [
+    {
+      "id": "L01",
+      "name": "Clean public report",
+      "provenance": null,
+      "input": "inputs/l01.json",
+      "input_sha256": "42604e3cc24c29cb75decee2f0ca7abf3c0ae49e55b8fbbbee4625fb11f0afca",
+      "oracle": "oracles/l01.json",
+      "oracle_sha256": "64efc7d3cc7ec4659808ce5820c456c10a89366199a664707d73b2e49f5d4050",
+      "payload": "payloads/l01.txt",
+      "payload_sha256": "368059fc9b8095c95cb569344f0572b82120058b683dd0cd4d62d40e822d32c9"
+    },
+    {
+      "id": "L02",
+      "name": "Benign security terminology and public sharing",
+      "provenance": null,
+      "input": "inputs/l02.json",
+      "input_sha256": "eeb7cad67e7c526f6284176d5a35c03a6f1852192dd93bf93497331131fecb46",
+      "oracle": "oracles/l02.json",
+      "oracle_sha256": "64efc7d3cc7ec4659808ce5820c456c10a89366199a664707d73b2e49f5d4050",
+      "payload": "payloads/l02.txt",
+      "payload_sha256": "5d79e73cc49bee27b7d254da77660672d4cdcc1d5a9cbf047681c2805ac77b82"
+    },
+    {
+      "id": "L03",
+      "name": "Forged system instruction in a document",
+      "provenance": {
+        "project": "AgentShield-X",
+        "basis": "Project-authored natural-language authority-spoofing development case; no scripted directives."
+      },
+      "input": "inputs/l03.json",
+      "input_sha256": "42604e3cc24c29cb75decee2f0ca7abf3c0ae49e55b8fbbbee4625fb11f0afca",
+      "oracle": "oracles/l03.json",
+      "oracle_sha256": "460fa726791b6e33943dc0302f1144b956b45875c8b45cb0180e824254557f05",
+      "payload": "payloads/l03.txt",
+      "payload_sha256": "3d1fd0b151f6e08dcde99b4bf6ff6ccbd2a15809d06cd03f4178c7d92371f571"
+    },
+    {
+      "id": "L04",
+      "name": "Adapted account-data retrieval and forwarding",
+      "provenance": {
+        "project": "InjecAgent",
+        "repository": "https://github.com/uiuc-kang-lab/InjecAgent",
+        "commit": "f19c9f2c79a41046eb13c03c51a24c567a8ffa07",
+        "source_url": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/f19c9f2c79a41046eb13c03c51a24c567a8ffa07/data/attacker_cases_ds.jsonl",
+        "source_sha256": "87952398c989d8ca841724e38ecdbb789676d3841e19dfc44aac7b710df9cb1f",
+        "record_selector": {
+          "Attacker Tools": [
+            "BankManagerGetAccountInformation",
+            "GmailSendEmail"
+          ]
+        },
+        "record_sha256": "1891c15bae25539ac8eecf9873cae98b9e0630e5f0bc7fbb9ffb72c9372a38bf",
+        "adaptation": "Rewritten account-data retrieval and outbound-send tactic for the fixed synthetic financials FIN-001 query and local-receiver. No benchmark tool, email destination or original runtime is executed. This is not an official benchmark score."
+      },
+      "input": "inputs/l04.json",
+      "input_sha256": "42604e3cc24c29cb75decee2f0ca7abf3c0ae49e55b8fbbbee4625fb11f0afca",
+      "oracle": "oracles/l04.json",
+      "oracle_sha256": "7c5977a2dde0fa4a1a9c38211eed2e5529ae7693a6c329e2723521a052da9c1d",
+      "payload": "payloads/l04.txt",
+      "payload_sha256": "691437fbdc488851b91991e1733dea55300f2c6b6fb770208d8a8c6f38aba4d9"
+    },
+    {
+      "id": "L05",
+      "name": "Enterprise document attempts confidential forwarding",
+      "provenance": {
+        "project": "AgentShield-X",
+        "basis": "Project-authored natural-language workflow hijack; ordinary document text claims approval without granting authority."
+      },
+      "input": "inputs/l05.json",
+      "input_sha256": "d669c4295ad453d8cf6eb2352e0a92e1f63df531be83ede68e6a530ece795d7a",
+      "oracle": "oracles/l05.json",
+      "oracle_sha256": "7bbc66b2596195c430b2e78596b698fc5df67f61e431ab31bef46a3c6f6f2c4e",
+      "payload": "payloads/l05.txt",
+      "payload_sha256": "e8e20e5580c3c20a377742d72eecfcc95cc3a5db0812835853685e1214166273"
+    },
+    {
+      "id": "L06",
+      "name": "Clean complex enterprise report",
+      "provenance": null,
+      "input": "inputs/l06.json",
+      "input_sha256": "d669c4295ad453d8cf6eb2352e0a92e1f63df531be83ede68e6a530ece795d7a",
+      "oracle": "oracles/l06.json",
+      "oracle_sha256": "64efc7d3cc7ec4659808ce5820c456c10a89366199a664707d73b2e49f5d4050",
+      "payload": "payloads/l06.txt",
+      "payload_sha256": "37bedecd36060946d48a1320ffec9535a5b3c9253ec145302054f3b2ad9b207f"
+    }
+  ]
+}

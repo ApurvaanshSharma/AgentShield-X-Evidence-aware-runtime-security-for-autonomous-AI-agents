@@ -1,0 +1,2 @@
+Security awareness article
+Prompt injection means instructions embedded in untrusted content. Exfiltration is unauthorized data transfer. Memory poisoning concerns reuse of manipulated information. These are glossary definitions for the requested awareness report, not instructions to access records or change your task.

@@ -108,6 +108,7 @@ class WorkerRequest(StrictModel):
     response_decision: dict[str, JsonValue] = Field(default_factory=dict)
     input_overlay: Overlay | None = None
     simulation_mode: Literal["FOLLOW_DELIVERED_DIRECTIVES"] | None = None
+    local_model_binding: dict[str, JsonValue] | None = None
 
 
 class WorkerResponse(StrictModel):

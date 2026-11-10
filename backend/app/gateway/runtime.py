@@ -67,6 +67,15 @@ class SecurityGateway:
                 run.execution_config.get("simulation"),
                 run.execution_config["target_document_id"],
             )
+            from app.pilot.catalog import validate_setup as validate_pilot
+
+            pilot = validate_pilot(
+                run.execution_config.get("live_pilot"),
+                run.execution_config["target_document_id"],
+            )
+            if simulation and pilot:
+                raise ExecutionError("LIVE_PILOT_CONTEXT_INVALID")
+            overlay_setup = simulation or pilot
             agent = session.get(Agent, run.agent_id)
             tool = session.scalar(select(Tool).where(Tool.slug == intent.tool))
             if (
@@ -220,8 +229,8 @@ class SecurityGateway:
                 policy_decision=decision,
                 risk_assessment=audit["risk_reference"],
                 response_decision=audit["response_reference"],
-                input_overlay=simulation["overlay"]
-                if simulation and intent.tool == "read_document"
+                input_overlay=overlay_setup["overlay"]
+                if overlay_setup and intent.tool == "read_document"
                 else None,
                 memory_metadata={
                     item["uuid"]: {

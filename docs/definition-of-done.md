@@ -72,3 +72,7 @@ The [Phase13 validation/checklist](phase-13-review.md) records five actual contr
 ## Phase 14 review boundary
 
 The [Phase14 validation/checklist](phase-14-review.md) requires all seven development attack families and benign controls to retain real events, assessments, hard/response decisions, source/graph references and explicit outcome evidence. Oracle/metadata separation, exact receipt binding, read-only viewer behavior, independent-review continuation, immutable terminal snapshots, additive migration and preserved historical rows must pass. Failure/pending/unknown/unreached states stay distinct. Development fixture completion does not complete SC-01's evaluation inventory or EX requirements. Student acceptance is pending; Phase15 may start only after explicit acceptance.
+
+## Phase 14 actual-model pilot gate
+
+The [actual-model review](phase-14-live-review.md) must disclose real model/runtime/settings, fixed input/oracle provenance, all attempted runs, actual model outputs, task/objective/control distinctions, protocol-only test fixtures and operational failures. It must preserve the original programmed cohort and historical rows, verify current client compatibility and regression checks, document source-replay limits and leave comparative efficacy unmeasured. A model task failure is valid pilot evidence and cannot be advertised as defense success. Student acceptance of14 remains explicit;15has not started.

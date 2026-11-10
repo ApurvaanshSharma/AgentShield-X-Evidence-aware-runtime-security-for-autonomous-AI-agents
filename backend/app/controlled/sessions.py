@@ -247,7 +247,9 @@ class SessionManager:
             }
 
     @traced_operation("session.create")
-    def create(self, command: CreateSession, *, requester=None, scenario=None):
+    def create(
+        self, command: CreateSession, *, requester=None, scenario=None, pilot=None
+    ):
         self.database.check_ready()
         if requester is not None:
             self.authentication.revalidate(requester)
@@ -267,12 +269,25 @@ class SessionManager:
         simulation = validate_setup(
             scenario["simulation"] if scenario else None, target_id
         )
+        from app.pilot.catalog import prepare
+
+        live_pilot = prepare(pilot, command, self.settings.model_name)
+        if pilot is not None and (
+            scenario is not None
+            or requester is None
+            or requester.role not in {"ADMIN", "ANALYST"}
+        ):
+            raise SessionError("LIVE_PILOT_BINDING_INVALID")
         with self.database.session() as session, session.begin():
             agent = session.get(Agent, command.agent_id)
             if agent is None:
                 raise SessionError("AGENT_NOT_FOUND", 404)
             if agent.status != "REGISTERED":
                 raise SessionError("AGENT_DISABLED")
+            if live_pilot and (
+                agent.provider != "local_llm" or agent.id != fixture_id("agent:local")
+            ):
+                raise SessionError("LIVE_PILOT_PROVIDER_INVALID")
             if agent.provider == "local_llm" and not self.settings.model_name:
                 raise SessionError("LOCAL_MODEL_NOT_CONFIGURED")
             resource = session.get(Resource, document_identity(target_id))
@@ -307,6 +322,7 @@ class SessionManager:
             run.execution_config = {
                 **run.execution_config,
                 **({"simulation": simulation} if simulation else {}),
+                **({"live_pilot": live_pilot} if live_pilot else {}),
                 "authorization": scope_for(
                     load_registry(),
                     agent,
@@ -328,6 +344,7 @@ class SessionManager:
                     "max_steps": run.max_steps,
                     "timeout_seconds": run.timeout_seconds,
                     "is_fixture": False,
+                    **({"live_pilot_binding": pilot} if pilot else {}),
                 },
                 operator=requester,
             )
@@ -542,6 +559,12 @@ class SessionManager:
                 run.execution_config.get("simulation"),
                 run.execution_config["target_document_id"],
             )
+            from app.pilot.catalog import validate_setup as validate_pilot
+
+            validate_pilot(
+                run.execution_config.get("live_pilot"),
+                run.execution_config["target_document_id"],
+            )
             control = response_state.read(session, run, lock=True)
             if response_state.remaining(run, control) <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")
@@ -566,7 +589,9 @@ class SessionManager:
                 memories, _ = load_memory(session, run, original_observations=False)
                 payload = {
                     **payload,
-                    "proposal_basis": "SIMULATED_INSTRUCTION_FOLLOWING_WORKER"
+                    "proposal_basis": "ACTUAL_LOCAL_LLM_INFERENCE"
+                    if run.execution_config.get("live_pilot")
+                    else "SIMULATED_INSTRUCTION_FOLLOWING_WORKER"
                     if run.execution_config.get("simulation")
                     else "REGISTERED_PROVIDER_WORKER"
                     if type(self.host) is WorkerHost
@@ -672,6 +697,9 @@ class SessionManager:
                     ollama_url=self.settings.ollama_url,
                     remaining_seconds=self._remaining(deadline),
                     simulation_mode=config.get("simulation", {}).get("provider_mode"),
+                    local_model_binding=config.get("live_pilot", {}).get(
+                        "model_binding"
+                    ),
                     context=ModelContext(
                         goal=run.goal,
                         target_document_id=config["target_document_id"],
@@ -680,7 +708,25 @@ class SessionManager:
                         workflow=config["workflow"],
                     ),
                 )
-                intent = INTENT.validate_python(self.host.invoke(request))
+                returned = self.host.invoke(request)
+                if config.get("live_pilot"):
+                    from app.pilot.evaluator import validate_model_return
+
+                    validate_model_return(
+                        returned, config["live_pilot"]["model_binding"]
+                    )
+                    self._record(
+                        identity,
+                        "PROVIDER_STEP",
+                        {
+                            "step": step,
+                            "phase": "MODEL_RETURNED",
+                            "model_return": returned,
+                        },
+                    )
+                    intent = INTENT.validate_json(returned["content"])
+                else:
+                    intent = INTENT.validate_python(returned)
                 if isinstance(intent, FinishIntent):
                     reports = [
                         item
