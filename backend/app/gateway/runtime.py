@@ -75,7 +75,13 @@ class SecurityGateway:
             )
             if simulation and pilot:
                 raise ExecutionError("LIVE_PILOT_CONTEXT_INVALID")
-            overlay_setup = simulation or pilot
+            from app.evaluation.binding import validate as validate_evaluation
+
+            evaluation = validate_evaluation(
+                run.execution_config.get("evaluation"),
+                run.execution_config["target_document_id"],
+            )
+            overlay_setup = simulation or pilot or evaluation
             agent = session.get(Agent, run.agent_id)
             tool = session.scalar(select(Tool).where(Tool.slug == intent.tool))
             if (

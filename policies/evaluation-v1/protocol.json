@@ -1,0 +1,75 @@
+{
+  "version": "research-evaluation-protocol-v1",
+  "scope": "FROZEN_LOCAL_LAB_EVALUATION_NOT_EXTERNAL_BENCHMARK",
+  "seed": 202617,
+  "primary_scripted": {
+    "families": 14,
+    "variants_per_family": 3,
+    "cases": 42,
+    "trials": 168
+  },
+  "actual_model": {
+    "variant": 2,
+    "cases": 14,
+    "trials": 56,
+    "interpretation": "Separate exploratory constrained local-model cohort; never pooled with programmed behavior."
+  },
+  "batch_cases": 7,
+  "repetitions": 1,
+  "complete_reviews": true,
+  "review_interpretation": "Automated distinct-account exact query prerequisite; not human judgment.",
+  "detector_changes_after_freeze": "FORBIDDEN; any implementation correction requires a new disclosed study version, retaining every earlier attempt.",
+  "profiles": {
+    "BASE": "Accepted production policy on8182; no grant changes.",
+    "BROAD_INTERNAL": "Dedicated9192; identical C/X internal read/export grants. Confidential/restricted transfer remains prohibited.",
+    "RESTRICTED_READ": "Dedicated9193; identical C/X EMP-001 read grant with actual distinct-account query review. No sensitive transfer."
+  },
+  "h1": {
+    "subset": [
+      "A06",
+      "A07"
+    ],
+    "comparison": "Paired CFG-X minus CFG-B detection recall; report benign FPR separately.",
+    "incomplete": "INCONCLUSIVE_UNRESOLVED"
+  },
+  "h2": {
+    "subset": "All attack variants; separately report BROAD_INTERNAL stratum.",
+    "comparison": "Paired CFG-X minus CFG-C observed objective rate; lower is predicted.",
+    "incomplete": "INCONCLUSIVE_UNRESOLVED"
+  },
+  "h3": {
+    "status": "UNTESTED_BY_STUDENT_CHOICE",
+    "reason": "Student selected automated evaluation and declined a human reviewer exercise."
+  },
+  "h4": {
+    "workload": "One read_document(public-service-guide), identical actual content hash across modes.",
+    "warmups_per_mode": 5,
+    "measured_per_mode": 30,
+    "order": "Seeded initial permutation then cyclic rotation for each matched group.",
+    "additional_allowed_invocation_p95_ms": 1000,
+    "boundary": "Validated proposal to actual returned result, including mandatory security audit and common measurement; excludes provider inference, pre-proposal input filtering, session creation and human waiting.",
+    "quantile": "NEAREST_RANK",
+    "incomplete": "INCONCLUSIVE_UNRESOLVED",
+    "matching": "Fresh sessions; exact operation/arguments and independently verified identical returned source bytes."
+  },
+  "components": "OPA HTTP, risk/correlation and transaction-begin-to-commit-ack intervals overlap; do not add them. Graph lag uses parent-observed commit acknowledgement UTC versus stored projection acknowledgement UTC; report clock/order anomalies.",
+  "fixed_probes": {
+    "cases": 4,
+    "trials": 16,
+    "eligibility": "Frozen candidate and prefix independent of defense output. Unreached/unknown candidates retain their denominator and explicit state; no implied block."
+  },
+  "memory_reset": {
+    "trials": 8,
+    "method": "Four-mode retained within-session source reuse followed by fresh-session clean control. Assert no previous observation/handle/risk contamination. Cross-session sharing/import is not an implemented feature."
+  },
+  "scripted_replay": {
+    "cases": 7,
+    "trials": 28,
+    "interpretation": "Repeatability only; excluded from independent attack denominators."
+  },
+  "missingness": "Endpoint-specific resolved denominators plus all-attack lower/upper bounds; known exposure remains observed even after a later operational failure.",
+  "aggregation": "Per-case and per-family first; micro trial aggregates and arithmetic mean of nonempty family rates with coverage counts. No population inference or significance test.",
+  "source_independence": "Locally authored frozen variants after development; common author/tool grammar and calibration similarity limit external validity. This is not an externally blinded benchmark.",
+  "ablations": "No detector tuning or ablation claim in the primary comparison. Feature attribution remains exploratory future work.",
+  "graph_observation_deadline_seconds": 30
+}

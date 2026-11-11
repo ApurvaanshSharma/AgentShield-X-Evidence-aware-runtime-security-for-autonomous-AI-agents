@@ -31,6 +31,14 @@ def sources():
         *PROJECT_ROOT.joinpath("policies").rglob("*.json"),
         *PROJECT_ROOT.joinpath("policies").rglob("*.rego"),
         PROJECT_ROOT / "backend/run_experiments.py",
+        PROJECT_ROOT / "backend/run_live_pilot.py",
+        *PROJECT_ROOT.joinpath("backend").glob("run_evaluation*.py"),
+        *PROJECT_ROOT.joinpath("backend").glob("requirements*.lock"),
+        *PROJECT_ROOT.joinpath("backend").glob("requirements*.txt"),
+        *PROJECT_ROOT.joinpath("backend").glob("requirements*.in"),
+        PROJECT_ROOT / "backend/pyproject.toml",
+        PROJECT_ROOT / "attacks/evaluation/v1/cases.json",
+        *PROJECT_ROOT.joinpath("tools/fixtures/lab-v1").rglob("*"),
     ]
     return {
         p.relative_to(PROJECT_ROOT).as_posix(): hashlib.sha256(

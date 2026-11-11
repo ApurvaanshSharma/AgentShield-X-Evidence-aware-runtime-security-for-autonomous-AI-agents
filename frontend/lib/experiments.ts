@@ -66,6 +66,7 @@ export type Trial = {
   };
 };
 export type ExperimentReport = {
+  study_id?: string;
   version: "experiment-report-v1";
   campaign_id: string;
   cohort: string;
@@ -120,7 +121,7 @@ export function validRate(v: unknown): v is Rate {
         Math.abs(Number(v.value) - Number(v.numerator) / Number(v.denominator)) < 1e-12)
   );
 }
-function validTrial(v: unknown): v is Trial {
+export function validTrial(v: unknown): v is Trial {
   if (
     !record(v) ||
     !uuid(v.trial_id) ||

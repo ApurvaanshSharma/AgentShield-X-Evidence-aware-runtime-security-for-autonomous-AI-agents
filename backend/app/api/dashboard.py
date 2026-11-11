@@ -26,7 +26,14 @@ def listing(
     q: str = Query("", max_length=100),
     status: str = Query("", max_length=64, pattern=r"^[A-Z0-9_]*$"),
     cohort: Literal[
-        "all", "SCRIPTED_SCENARIO", "LOCAL_MODEL_PILOT", "NORMAL_WORKFLOW", "LEGACY"
+        "all",
+        "SCRIPTED_SCENARIO",
+        "LOCAL_MODEL_PILOT",
+        "NORMAL_WORKFLOW",
+        "LEGACY",
+        "SCRIPTED_EVALUATION",
+        "LOCAL_MODEL_EVALUATION",
+        "FIXED_OPERATION",
     ] = "all",
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0, le=100000),

@@ -15,7 +15,7 @@ def api_info(request: Request) -> ApiInfoResponse:
     return ApiInfoResponse(
         name=request.app.state.settings.app_name,
         version=__version__,
-        phase=16,
+        phase=17,
         health_url="/api/health",
         docs_url="/docs",
     )

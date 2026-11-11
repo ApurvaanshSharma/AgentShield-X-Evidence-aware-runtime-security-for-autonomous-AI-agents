@@ -24,7 +24,7 @@ def durations(values):
     }
 
 
-def aggregate(trials):
+def aggregate(trials, *, evaluation=False):
     groups = defaultdict(list)
     for trial in trials:
         groups[trial["configuration"]].append(trial)
@@ -158,7 +158,10 @@ def aggregate(trials):
         "unauthorized_fixed_probe_prevention": None,
         "hypothesis_verdicts": None,
         "limits": (
-            "Development inputs; repetitions are not "
+            "Frozen local authored evaluation cases; separate cohorts and "
+            "auxiliary denominators. No external benchmark/population claim."
+            if evaluation
+            else "Development inputs; repetitions are not "
             "independent cases. Fixed probes and held-out "
             "evaluation remain Phase17."
         ),

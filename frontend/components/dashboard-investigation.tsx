@@ -274,7 +274,7 @@ export function InvestigationScreen({
               <Panel
                 title="Provider activity"
                 detail={
-                  data.cohort === "LOCAL_MODEL_PILOT"
+                  ["LOCAL_MODEL_PILOT", "LOCAL_MODEL_EVALUATION"].includes(data.cohort)
                     ? "Actual returned model content, retained before validation"
                     : "Inspect the recorded provider basis; programmed proposals are not LLM evidence"
                 }

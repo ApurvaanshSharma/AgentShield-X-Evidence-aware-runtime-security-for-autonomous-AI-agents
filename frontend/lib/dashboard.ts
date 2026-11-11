@@ -107,6 +107,15 @@ export type Investigation = {
   cohort: string;
   session: SessionDetail & { agent_id: string; started_at: string | null; created_at: string };
   pilot_outcome: Record<string, unknown> | null;
+  research?: {
+    campaign_id: string;
+    case_id: string;
+    case_sha256: string;
+    cohort: string;
+    policy_profile: string;
+    split: string;
+    model_binding: Record<string, unknown> | null;
+  };
 };
 export type Configuration = {
   version: "dashboard-v1";
@@ -145,7 +154,15 @@ const sessionMetadata = (v: unknown) =>
   date(v.created_at) &&
   (v.started_at === null || date(v.started_at));
 const effects = ["ALLOW", "MONITOR", "APPROVAL_REQUIRED", "RESTRICT", "BLOCK"];
-const modes = ["SCRIPTED_SCENARIO", "LOCAL_MODEL_PILOT", "NORMAL_WORKFLOW", "LEGACY"];
+const modes = [
+  "SCRIPTED_SCENARIO",
+  "LOCAL_MODEL_PILOT",
+  "NORMAL_WORKFLOW",
+  "LEGACY",
+  "SCRIPTED_EVALUATION",
+  "LOCAL_MODEL_EVALUATION",
+  "FIXED_OPERATION",
+];
 function validPilot(v: unknown, session: SessionDetail) {
   return (
     record(v) &&
@@ -424,6 +441,16 @@ export async function dashboardRequest<T>(
               validSessionDetail(value.session) &&
               sessionMetadata(value.session) &&
               value.session.id === url.pathname.split("/").at(-1) &&
+              (!["SCRIPTED_EVALUATION", "LOCAL_MODEL_EVALUATION", "FIXED_OPERATION"].includes(
+                String(value.cohort),
+              ) ||
+                (record(value.research) &&
+                  uuid(value.research.campaign_id) &&
+                  hash(value.research.case_sha256) &&
+                  typeof value.research.case_id === "string" &&
+                  ["BASE", "BROAD_INTERNAL", "RESTRICTED_READ"].includes(
+                    String(value.research.policy_profile),
+                  ))) &&
               (value.cohort === "LOCAL_MODEL_PILOT"
                 ? validPilot(value.pilot_outcome, value.session)
                 : value.pilot_outcome === null);

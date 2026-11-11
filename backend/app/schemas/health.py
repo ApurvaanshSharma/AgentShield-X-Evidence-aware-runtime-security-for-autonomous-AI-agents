@@ -17,7 +17,7 @@ class HealthResponse(BaseModel):
 class ApiInfoResponse(BaseModel):
     name: str
     version: str
-    phase: Literal[16]
+    phase: Literal[17]
     health_url: Literal["/api/health"]
     docs_url: Literal["/docs"]
 

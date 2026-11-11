@@ -113,6 +113,9 @@ export function Badge({ value }: { value: unknown }) {
 export const modeLabel = (v: unknown) =>
   ({
     LOCAL_MODEL_PILOT: "Real model",
+    LOCAL_MODEL_EVALUATION: "Real model evaluation",
+    SCRIPTED_EVALUATION: "Scripted evaluation",
+    FIXED_OPERATION: "Fixed timing operation",
     SCRIPTED_SCENARIO: "Scripted scenario",
     NORMAL_WORKFLOW: "Workflow",
     LEGACY: "Historical",

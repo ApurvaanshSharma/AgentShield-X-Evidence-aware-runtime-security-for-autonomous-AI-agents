@@ -14,6 +14,7 @@ from app.api.authentication import router as authentication_router
 from app.api.catalog import router as catalog_router
 from app.api.correlation import router as correlation_router
 from app.api.dashboard import router as dashboard_router
+from app.api.evaluation import router as evaluation_router
 from app.api.execution import router as execution_router
 from app.api.experiments import router as experiments_router
 from app.api.health import router
@@ -31,6 +32,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
 from app.core.local_writes import LocalWriteBoundary
 from app.dashboard.service import Dashboard
+from app.evaluation.repository import Repository as EvaluationRepository
 from app.experiments.repository import Repository
 from app.provenance.service import Provenance
 from app.simulation.service import Simulator
@@ -61,7 +63,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase16 controlled experiment engine and authenticated stored results. "
+            "Phase17 frozen research evaluation and authenticated stored results. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
@@ -78,6 +80,7 @@ def create_app(
     application.state.simulator = Simulator(application.state.sessions)
     application.state.dashboard = Dashboard(application.state.sessions)
     application.state.experiments = Repository()
+    application.state.evaluation = EvaluationRepository()
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
         CORSMiddleware,
@@ -99,6 +102,7 @@ def create_app(
     application.include_router(simulation_router)
     application.include_router(dashboard_router)
     application.include_router(experiments_router)
+    application.include_router(evaluation_router)
 
     @application.exception_handler(AuthenticationError)
     async def authentication_error(_request: Request, error: AuthenticationError):

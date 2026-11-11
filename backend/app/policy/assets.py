@@ -40,10 +40,13 @@ class Assets:
 
 
 def load_assets():
+    from app.evaluation.context import policy_root
+
+    root = policy_root(POLICY_ROOT)
     try:
         content = {}
         for name in (*MODULES, "data.json"):
-            path = POLICY_ROOT / name
+            path = root / name
             reject_links(path, PROJECT_ROOT)
             with path.open("rb") as stream:
                 raw = stream.read(131_073)

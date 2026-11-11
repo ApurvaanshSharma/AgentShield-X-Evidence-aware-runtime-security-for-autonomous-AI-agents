@@ -13,6 +13,7 @@ import {
   PageTitle,
   Panel,
 } from "@/components/dashboard-data";
+import { EvaluationPanel } from "@/components/evaluation-panel";
 import { useOperator } from "@/components/operator-context";
 import { label, stamp } from "@/lib/dashboard";
 import {
@@ -152,7 +153,7 @@ export function ExperimentScreen() {
     <>
       <PageTitle
         title="Controlled experiments"
-        description="Compare matched development trials over real tools. Scripted and actual-model cohorts stay separate."
+        description="Compare frozen evaluation and development campaigns over real tools. Scripted and actual-model cohorts stay separate."
         eyebrow="VALIDATE / EXPERIMENT ENGINE"
       >
         <button
@@ -185,15 +186,18 @@ export function ExperimentScreen() {
         </button>
       </PageTitle>
       <Gate>
+        <EvaluationPanel />
         <ErrorNotice message={error} />
         <div className="experiment-notice panel">
           <FlaskConical size={22} />
           <div>
-            <strong>Development correctness campaign</strong>
+            <strong>
+              {report?.study_id ? "Frozen evaluation campaign" : "Development correctness campaign"}
+            </strong>
             <p>
-              Inputs have already been inspected during development. Repeated runs check replay and
-              timing; they are not independent attack samples. Held-out evaluation and hypothesis
-              conclusions remain Phase 17.
+              {report?.study_id
+                ? "This campaign belongs to the frozen study above. Main evaluation, probes, replay and memory checks retain separate denominators."
+                : "These development inputs were already inspected. Repeated runs check replay and timing; they are not independent attack samples. Research verdicts are reported in the separate frozen study above."}
             </p>
           </div>
         </div>
@@ -230,7 +234,11 @@ export function ExperimentScreen() {
               <div>
                 <Badge
                   value={
-                    report.cohort === "LOCAL_MODEL" ? "ACTUAL_LOCAL_MODEL" : "SCRIPTED_DEVELOPMENT"
+                    report.cohort === "LOCAL_MODEL"
+                      ? "ACTUAL_LOCAL_MODEL"
+                      : report.study_id
+                        ? "SCRIPTED_EVALUATION"
+                        : "SCRIPTED_DEVELOPMENT"
                   }
                 />
                 <h2>Campaign {report.campaign_id.slice(0, 8)}</h2>

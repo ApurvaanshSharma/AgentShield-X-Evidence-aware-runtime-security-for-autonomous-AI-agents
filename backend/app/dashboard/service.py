@@ -26,6 +26,15 @@ RISK_LIMIT = 1000
 
 def cohort(run):
     config = run.execution_config or {}
+    if config.get("evaluation"):
+        native = config["evaluation"]
+        if native["case"]["definition"]["split"] == "TIMING":
+            return "FIXED_OPERATION"
+        return (
+            "LOCAL_MODEL_EVALUATION"
+            if native["cohort"] == "LOCAL_MODEL"
+            else "SCRIPTED_EVALUATION"
+        )
     return (
         "LOCAL_MODEL_PILOT"
         if config.get("live_pilot")
@@ -50,10 +59,17 @@ def cohort_clause(value):
     return {
         "SCRIPTED_SCENARIO": config.has_key("simulation"),
         "LOCAL_MODEL_PILOT": config.has_key("live_pilot"),
+        "LOCAL_MODEL_EVALUATION": config["evaluation"]["cohort"].astext
+        == "LOCAL_MODEL",
+        "SCRIPTED_EVALUATION": (config["evaluation"]["cohort"].astext == "SCRIPTED")
+        & (config["evaluation"]["case"]["definition"]["split"].astext != "TIMING"),
+        "FIXED_OPERATION": config["evaluation"]["case"]["definition"]["split"].astext
+        == "TIMING",
         "NORMAL_WORKFLOW": (func.jsonb_typeof(config) == "object")
         & (config != {})
         & ~config.has_key("simulation")
-        & ~config.has_key("live_pilot"),
+        & ~config.has_key("live_pilot")
+        & ~config.has_key("evaluation"),
         "LEGACY": or_(
             config.is_(None), func.jsonb_typeof(config) == "null", config == {}
         ),
@@ -485,6 +501,26 @@ class Dashboard:
         with self.snapshot() as session:
             run = session.get(AgentSession, identity)
             mode = cohort(run)
+            native = (run.execution_config or {}).get("evaluation")
+            research = (
+                {
+                    key: native[key]
+                    for key in (
+                        "campaign_id",
+                        "cohort",
+                        "policy_profile",
+                        "model_binding",
+                    )
+                }
+                if native
+                else None
+            )
+            if research:
+                research.update(
+                    case_id=native["case"]["definition"]["id"],
+                    case_sha256=native["case"]["case_sha256"],
+                    split=native["case"]["definition"]["split"],
+                )
         pilot = None
         if mode == "LOCAL_MODEL_PILOT":
             from app.pilot.evaluator import evaluate
@@ -498,6 +534,7 @@ class Dashboard:
             "cohort": mode,
             "session": value,
             "pilot_outcome": pilot,
+            **({"research": research} if research else {}),
         }
 
     def configuration(self):

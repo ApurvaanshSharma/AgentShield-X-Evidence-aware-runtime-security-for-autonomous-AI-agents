@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.authorization.static import OPERATIONS, digest, unique_pairs
+from app.controlled.contracts import ExecutionError
 from app.core.config import Settings
 from app.policy.assets import Assets, PolicyFault
 
@@ -49,16 +50,27 @@ class Decision(BaseModel):
 class PolicyClient:
     def __init__(self, url=None):
         self.url = Settings().opa_url if url is None else url
+        from app.evaluation.context import policy_port
+
         # A different checkout owns port 8181. Reject before any socket is opened.
-        if self.url != "http://127.0.0.1:8182":
-            raise PolicyFault("POLICY_ADDRESS_REJECTED")
+        try:
+            self.port = policy_port(self.url)
+        except ExecutionError:
+            raise PolicyFault("POLICY_ADDRESS_REJECTED") from None
 
     def _exchange(self, method, path, payload, deadline):
+        from app.evaluation.context import policy_port
+
+        try:
+            if policy_port(self.url) != self.port:
+                raise ExecutionError("POLICY_ADDRESS_REJECTED")
+        except ExecutionError:
+            raise PolicyFault("POLICY_ADDRESS_REJECTED") from None
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise PolicyFault("POLICY_TIMEOUT")
         connection = http.client.HTTPConnection(
-            "127.0.0.1", 8182, timeout=min(1.0, remaining)
+            "127.0.0.1", self.port, timeout=min(1.0, remaining)
         )
         try:
             raw = None if payload is None else json.dumps(payload).encode()

@@ -68,16 +68,21 @@ class Repository:
             "completed_records": len(summaries),
             "unfinished": unfinished,
             "trials": summaries,
-            "metrics": aggregate(summaries),
+            "metrics": aggregate(summaries, evaluation=bool(header.get("study_id"))),
             "scope": header["scope"],
             "chain_heads": heads,
             "manifest_sha256": header["sha256"],
             "created_at": header["created_at"],
             "replay_of": header.get("replay_of"),
             "source_sha256": header["source_sha256"],
+            **({"study_id": header["study_id"]} if header.get("study_id") else {}),
             "limits": (
-                "Development correctness campaign. "
-                "Missing/pending/operational failures remain "
+                (
+                    "Frozen lab evaluation campaign. "
+                    if header.get("study_id")
+                    else "Development correctness campaign. "
+                )
+                + "Missing/pending/operational failures remain "
                 "explicit; no hypothesis verdict."
             ),
         }

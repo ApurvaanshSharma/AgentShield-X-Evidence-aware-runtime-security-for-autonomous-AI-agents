@@ -57,6 +57,7 @@ def legacy_normal_review_harness(request, monkeypatch, isolated_local_accounts):
             "test_simulation",
             "test_pilot",
             "test_experiment",
+            "test_evaluation",
         )
     ):
         return

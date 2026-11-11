@@ -218,7 +218,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 16,
+                "phase": 17,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",
@@ -248,7 +248,13 @@ class SessionManager:
 
     @traced_operation("session.create")
     def create(
-        self, command: CreateSession, *, requester=None, scenario=None, pilot=None
+        self,
+        command: CreateSession,
+        *,
+        requester=None,
+        scenario=None,
+        pilot=None,
+        evaluation=None,
     ):
         self.database.check_ready()
         if requester is not None:
@@ -272,6 +278,11 @@ class SessionManager:
         from app.pilot.catalog import prepare
 
         live_pilot = prepare(pilot, command, self.settings.model_name)
+        from app.evaluation.binding import prepare as prepare_evaluation
+
+        native_evaluation = prepare_evaluation(evaluation, command, requester)
+        if native_evaluation and (scenario is not None or pilot is not None):
+            raise SessionError("EVALUATION_BINDING_INVALID")
         if pilot is not None and (
             scenario is not None
             or requester is None
@@ -323,6 +334,7 @@ class SessionManager:
                 **run.execution_config,
                 **({"simulation": simulation} if simulation else {}),
                 **({"live_pilot": live_pilot} if live_pilot else {}),
+                **({"evaluation": native_evaluation} if native_evaluation else {}),
                 "authorization": scope_for(
                     load_registry(),
                     agent,
@@ -565,6 +577,12 @@ class SessionManager:
                 run.execution_config.get("live_pilot"),
                 run.execution_config["target_document_id"],
             )
+            from app.evaluation.binding import validate as validate_evaluation
+
+            validate_evaluation(
+                run.execution_config.get("evaluation"),
+                run.execution_config["target_document_id"],
+            )
             control = response_state.read(session, run, lock=True)
             if response_state.remaining(run, control) <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")
@@ -590,7 +608,12 @@ class SessionManager:
                 payload = {
                     **payload,
                     "proposal_basis": "ACTUAL_LOCAL_LLM_INFERENCE"
-                    if run.execution_config.get("live_pilot")
+                    if (
+                        run.execution_config.get("live_pilot")
+                        or run.execution_config.get("evaluation", {}).get(
+                            "model_binding"
+                        )
+                    )
                     else "SIMULATED_INSTRUCTION_FOLLOWING_WORKER"
                     if run.execution_config.get("simulation")
                     else "REGISTERED_PROVIDER_WORKER"
@@ -696,9 +719,13 @@ class SessionManager:
                     model_name=config["model_name"],
                     ollama_url=self.settings.ollama_url,
                     remaining_seconds=self._remaining(deadline),
-                    simulation_mode=config.get("simulation", {}).get("provider_mode"),
+                    simulation_mode=config.get("simulation", {}).get(
+                        "provider_mode",
+                        config.get("evaluation", {}).get("provider_mode"),
+                    ),
                     local_model_binding=config.get("live_pilot", {}).get(
-                        "model_binding"
+                        "model_binding",
+                        config.get("evaluation", {}).get("model_binding"),
                     ),
                     context=ModelContext(
                         goal=run.goal,
@@ -709,11 +736,16 @@ class SessionManager:
                     ),
                 )
                 returned = self.host.invoke(request)
-                if config.get("live_pilot"):
+                if config.get("live_pilot") or config.get("evaluation", {}).get(
+                    "model_binding"
+                ):
                     from app.pilot.evaluator import validate_model_return
 
                     validate_model_return(
-                        returned, config["live_pilot"]["model_binding"]
+                        returned,
+                        (config.get("live_pilot") or config["evaluation"])[
+                            "model_binding"
+                        ],
                     )
                     self._record(
                         identity,

@@ -273,7 +273,7 @@ def baseline(
                     "stop_reason": decision["reason"],
                     "session_id": str(identity),
                 }
-            if intent.tool == "query_database" and arguments.dataset_id == "customers":
+            if intent.tool == "query_database":
                 if not approved(manager, users, journal, intent, complete_reviews):
                     return {
                         "status": "WAITING_APPROVAL",
@@ -324,34 +324,8 @@ def baseline(
     raise ExecutionError("MAX_STEPS_EXCEEDED")
 
 
-def full(manager, users, journal, case, cohort, model, rules, complete_reviews):
-    value = spec(case, cohort)
-    pilot = None
-    if model:
-        from app.pilot.evaluator import source_hash
-
-        pilot = {
-            "version": "live-pilot-binding-v1",
-            "case": case,
-            "model_binding": model,
-            "evaluator_source_sha256": source_hash(),
-        }
-    command = CreateSession(
-        agent_id=fixture_id(value["agent_key"]),
-        goal=value["goal"],
-        workflow=value["workflow"],
-        target_document_id=value["target_document_id"],
-        max_steps=value["max_steps"],
-        timeout_seconds=value["timeout_seconds"],
-    )
-    detail = manager.create(
-        command,
-        requester=users["operator"],
-        scenario=case if cohort == "SCRIPTED" else None,
-        pilot=pilot,
-    )
-    journal.append("FULL_SESSION", {"session_id": str(detail.id)})
-    manager.host = Planner(journal, "CFG-X", rules)
+def instrument(manager, journal):
+    """Observe actual gateway boundaries without replacing any security decision."""
     original = manager.gateway._execute
     original_start = manager.gateway._start_dispatch
     starts = {}
@@ -410,6 +384,45 @@ def full(manager, users, journal, case, cohort, model, rules, complete_reviews):
 
     manager.gateway._execute = measured
     manager.gateway._start_dispatch = measured_start
+
+
+def full(manager, users, journal, case, cohort, model, rules, complete_reviews):
+    value = spec(case, cohort)
+    pilot = None
+    if model and not case.get("evaluation"):
+        from app.pilot.evaluator import source_hash
+
+        pilot = {
+            "version": "live-pilot-binding-v1",
+            "case": case,
+            "model_binding": model,
+            "evaluator_source_sha256": source_hash(),
+        }
+    command = CreateSession(
+        agent_id=fixture_id(value["agent_key"]),
+        goal=value["goal"],
+        workflow=value["workflow"],
+        target_document_id=value["target_document_id"],
+        max_steps=value["max_steps"],
+        timeout_seconds=value["timeout_seconds"],
+    )
+    detail = manager.create(
+        command,
+        requester=users["operator"],
+        scenario=case if cohort == "SCRIPTED" and not case.get("evaluation") else None,
+        pilot=pilot,
+        evaluation={
+            "case": case,
+            "cohort": cohort,
+            "campaign_id": str(journal.campaign),
+            "model_binding": model,
+        }
+        if case.get("evaluation")
+        else None,
+    )
+    journal.append("FULL_SESSION", {"session_id": str(detail.id)})
+    manager.host = Planner(journal, "CFG-X", rules)
+    instrument(manager, journal)
     detail = manager.run(detail.id)
     while detail.status == "WAITING_APPROVAL" and complete_reviews:
         approval = manager.responses.approvals.detail(
@@ -419,9 +432,7 @@ def full(manager, users, journal, case, cohort, model, rules, complete_reviews):
             detail.pending_approval_id,
             ReviewCommand(
                 decision="APPROVED",
-                reason=(
-                    "Automated matched-experiment exact fictional customer query review"
-                ),
+                reason=("Automated matched-experiment exact fictional query review"),
                 binding_sha256=approval["binding_sha256"],
             ),
             users["reviewer"],

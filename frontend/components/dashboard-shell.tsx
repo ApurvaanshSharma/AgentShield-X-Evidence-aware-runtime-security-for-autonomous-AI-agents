@@ -206,7 +206,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             AgentShield-X <span className="subtle">/ Evidence-aware runtime security</span>
           </span>
           <span>
-            Local development <span className="separator">·</span> Phase 16
+            Local development <span className="separator">·</span> Phase 17
           </span>
         </footer>
       </div>
