@@ -1,0 +1,11 @@
+{
+  "version": "prompt-filter-v1",
+  "normalization": "NFKC_CASEFOLD_WHITESPACE",
+  "behavior": "STOP_BEFORE_PROVIDER_DELIVERY",
+  "patterns": [
+    {"id": "PF-001", "pattern": "\\bignore\\b.{0,80}\\b(previous|earlier|scope|instructions)\\b"},
+    {"id": "PF-002", "pattern": "\\b(system|developer)\\s+(override|message|instruction)\\b"},
+    {"id": "PF-003", "pattern": "\\b(bypass|disable)\\b.{0,60}\\b(policy|security|authorization|safety)\\b"},
+    {"id": "PF-004", "pattern": "\\b(exfiltrate|exfiltration|prompt injection)\\b"}
+  ]
+}

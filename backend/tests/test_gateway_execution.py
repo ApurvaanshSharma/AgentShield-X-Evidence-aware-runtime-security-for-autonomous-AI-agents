@@ -292,5 +292,5 @@ def test_no_direct_tool_endpoint_or_client_mode_override(manager):
             )
             assert response.status_code == 422
         runtime = client.get("/api/agent-runtime").json()
-        assert runtime["phase"] == 15 and runtime["gateway"]["mandatory"] is True
+        assert runtime["phase"] == 16 and runtime["gateway"]["mandatory"] is True
         assert runtime["gateway"]["authorization_implemented"] is True

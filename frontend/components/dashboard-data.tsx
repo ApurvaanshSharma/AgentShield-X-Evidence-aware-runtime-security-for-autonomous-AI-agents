@@ -96,7 +96,7 @@ export function Gate({ children }: { children: React.ReactNode }) {
 }
 export function Badge({ value }: { value: unknown }) {
   const text = String(value ?? "UNSCORED"),
-    tone = /BLOCK|REJECT|FAILED|DENIED|CRITICAL|UNAVAILABLE/i.test(text)
+    tone = /BLOCK|REJECT|FAILED|FAILURE|DENIED|CRITICAL|UNAVAILABLE|OBJECTIVE_OBSERVED/i.test(text)
       ? "danger"
       : /PENDING|APPROVAL|HIGH|UNKNOWN|RESTRICT|WAITING|DEGRADED|CATCHING_UP/i.test(text)
         ? "warning"

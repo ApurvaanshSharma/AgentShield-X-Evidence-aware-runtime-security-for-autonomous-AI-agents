@@ -51,7 +51,13 @@ def isolated_local_accounts(monkeypatch, tmp_path):
 def legacy_normal_review_harness(request, monkeypatch, isolated_local_accounts):
     """Existing normal-flow regressions now include an actual independent review."""
     if request.module.__name__.startswith(
-        ("test_response", "test_authentication", "test_simulation", "test_pilot")
+        (
+            "test_response",
+            "test_authentication",
+            "test_simulation",
+            "test_pilot",
+            "test_experiment",
+        )
     ):
         return
     from app.controlled.sessions import SessionManager

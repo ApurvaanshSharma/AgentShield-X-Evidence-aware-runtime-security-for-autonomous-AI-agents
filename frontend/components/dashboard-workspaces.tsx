@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpRight, FlaskConical, KeyRound, Play, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, FlaskConical, KeyRound, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AgentConsole } from "@/components/agent-console";
@@ -236,13 +236,7 @@ export function ReviewScreen({ initialSession = "" }: { initialSession?: string 
   );
 }
 
-export function ConfigurationScreen({
-  policy = false,
-  experiments = false,
-}: {
-  policy?: boolean;
-  experiments?: boolean;
-}) {
+export function ConfigurationScreen({ policy = false }: { policy?: boolean }) {
   const { data, loading, error, refresh } = useDashboardData<Configuration>(
     "/api/dashboard/configuration",
   );
@@ -250,21 +244,13 @@ export function ConfigurationScreen({
   return (
     <>
       <PageTitle
-        title={experiments ? "Experiments" : policy ? "Policies" : "Settings"}
+        title={policy ? "Policies" : "Settings"}
         description={
-          experiments
-            ? "Development observations are available. Comparative evaluation has not started."
-            : policy
-              ? "Inspect the server-owned authorization and risk configuration. This page is read-only."
-              : "View runtime limits and your local workspace access settings."
+          policy
+            ? "Inspect the server-owned authorization and risk configuration. This page is read-only."
+            : "View runtime limits and your local workspace access settings."
         }
-        eyebrow={
-          experiments
-            ? "VALIDATE / RESEARCH"
-            : policy
-              ? "VALIDATE / POLICY"
-              : "WORKSPACE / SETTINGS"
-        }
+        eyebrow={policy ? "VALIDATE / POLICY" : "WORKSPACE / SETTINGS"}
       >
         <RefreshButton onClick={refresh} busy={loading} />
         <ExportButton
@@ -278,146 +264,105 @@ export function ConfigurationScreen({
           <Loading />
         ) : data ? (
           <>
-            {experiments ? (
-              <>
-                <div className="research-banner panel">
-                  <span className="brand-mark">
-                    <FlaskConical size={24} />
-                  </span>
-                  <p className="eyebrow">PHASE 16 / 17</p>
-                  <h2>Comparative results are not yet measured.</h2>
-                  <p>
-                    The experiment runner, baseline comparisons and research metrics will be
-                    implemented in the next gated phases. Operational counts and known development
-                    cases do not establish attack prevention effectiveness.
-                  </p>
-                  <div className="artifact-links">
-                    <Link href="/sessions?cohort=LOCAL_MODEL_PILOT" className="action secondary">
-                      Actual-model observations
-                      <ArrowUpRight size={14} />
-                    </Link>
-                    <Link href="/simulator" className="action secondary">
-                      Controlled scenarios
-                      <Play size={14} />
-                    </Link>
+            <div className="investigation-grid">
+              <Panel
+                title={policy ? "Authorization policy" : "Workspace configuration"}
+                detail={
+                  policy
+                    ? "Configured source / data fingerprints"
+                    : "Current process and explicit limits"
+                }
+              >
+                <dl className="detail-list">
+                  <div>
+                    <dt>API version</dt>
+                    <dd className="mono">{data.api_version}</dd>
                   </div>
-                </div>
-                <div className="three-columns">
-                  {[
-                    "Detection & false positives",
-                    "Prevention & task utility",
-                    "Latency & overhead",
-                  ].map((title) => (
-                    <Panel key={title} title={title} detail="Not yet measured">
-                      <p className="panel-copy">
-                        Requires frozen variants, matched configurations, retained failures and
-                        declared denominators.
-                      </p>
-                    </Panel>
+                  <div>
+                    <dt>Environment</dt>
+                    <dd>Local development</dd>
+                  </div>
+                  <div>
+                    <dt>Hard authorization</dt>
+                    <dd>{data.policy.version}</dd>
+                  </div>
+                  <div>
+                    <dt>Policy source SHA-256</dt>
+                    <dd className="mono break-all">{data.policy.source_sha256}</dd>
+                  </div>
+                  <div>
+                    <dt>Policy data SHA-256</dt>
+                    <dd className="mono break-all">{data.policy.data_sha256}</dd>
+                  </div>
+                  {Object.entries(data.limits).map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k.replaceAll("_", " ")}</dt>
+                      <dd className="mono">{v}</dd>
+                    </div>
                   ))}
-                </div>
-              </>
-            ) : (
-              <div className="investigation-grid">
-                <Panel
-                  title={policy ? "Authorization policy" : "Workspace configuration"}
-                  detail={
-                    policy
-                      ? "Configured source / data fingerprints"
-                      : "Current process and explicit limits"
-                  }
-                >
-                  <dl className="detail-list">
-                    <div>
-                      <dt>API version</dt>
-                      <dd className="mono">{data.api_version}</dd>
+                </dl>
+                <p className="panel-footnote">
+                  Policy/grant changes use reviewed server configuration. This interface does not
+                  edit authority.
+                </p>
+              </Panel>
+              <Panel
+                title={policy ? "Risk configuration" : "Operator access"}
+                detail={
+                  policy
+                    ? "Stored project-defined weights and thresholds"
+                    : "Application identity is separate from agent grants"
+                }
+              >
+                {policy ? (
+                  <pre className="json-view">{JSON.stringify(data.risk, null, 2)}</pre>
+                ) : (
+                  <>
+                    <div className="operator-profile">
+                      <span className="brand-mark">
+                        <KeyRound size={22} />
+                      </span>
+                      <h3>{access.principal?.username}</h3>
+                      <Badge value={access.principal?.role} />
                     </div>
-                    <div>
-                      <dt>Environment</dt>
-                      <dd>Local development</dd>
-                    </div>
-                    <div>
-                      <dt>Hard authorization</dt>
-                      <dd>{data.policy.version}</dd>
-                    </div>
-                    <div>
-                      <dt>Policy source SHA-256</dt>
-                      <dd className="mono break-all">{data.policy.source_sha256}</dd>
-                    </div>
-                    <div>
-                      <dt>Policy data SHA-256</dt>
-                      <dd className="mono break-all">{data.policy.data_sha256}</dd>
-                    </div>
-                    {Object.entries(data.limits).map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{k.replaceAll("_", " ")}</dt>
-                        <dd className="mono">{v}</dd>
+                    <dl className="detail-list">
+                      <div>
+                        <dt>Credential storage</dt>
+                        <dd>Browser memory only</dd>
                       </div>
-                    ))}
-                  </dl>
-                  <p className="panel-footnote">
-                    Policy/grant changes use reviewed server configuration. This interface does not
-                    edit authority.
-                  </p>
-                </Panel>
-                <Panel
-                  title={policy ? "Risk configuration" : "Operator access"}
-                  detail={
-                    policy
-                      ? "Stored project-defined weights and thresholds"
-                      : "Application identity is separate from agent grants"
-                  }
-                >
-                  {policy ? (
-                    <pre className="json-view">{JSON.stringify(data.risk, null, 2)}</pre>
-                  ) : (
-                    <>
-                      <div className="operator-profile">
-                        <span className="brand-mark">
-                          <KeyRound size={22} />
-                        </span>
-                        <h3>{access.principal?.username}</h3>
-                        <Badge value={access.principal?.role} />
+                      <div>
+                        <dt>Run sessions</dt>
+                        <dd>
+                          {access.principal?.can_run
+                            ? "Permitted, subject to ownership"
+                            : "Read-only"}
+                        </dd>
                       </div>
-                      <dl className="detail-list">
-                        <div>
-                          <dt>Credential storage</dt>
-                          <dd>Browser memory only</dd>
-                        </div>
-                        <div>
-                          <dt>Run sessions</dt>
-                          <dd>
-                            {access.principal?.can_run
-                              ? "Permitted, subject to ownership"
-                              : "Read-only"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Review other requesters</dt>
-                          <dd>
-                            {access.principal?.can_review
-                              ? "Permitted with exact binding"
-                              : "Read-only"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Capability reset</dt>
-                          <dd>
-                            {access.principal?.can_reset
-                              ? "Requires ADMIN, reason, revision and OPA"
-                              : "Not permitted"}
-                          </dd>
-                        </div>
-                      </dl>
-                      <p className="panel-footnote">
-                        Reloading or signing out clears the key. Existing local credentials are
-                        managed outside the browser.
-                      </p>
-                    </>
-                  )}
-                </Panel>
-              </div>
-            )}
+                      <div>
+                        <dt>Review other requesters</dt>
+                        <dd>
+                          {access.principal?.can_review
+                            ? "Permitted with exact binding"
+                            : "Read-only"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Capability reset</dt>
+                        <dd>
+                          {access.principal?.can_reset
+                            ? "Requires ADMIN, reason, revision and OPA"
+                            : "Not permitted"}
+                        </dd>
+                      </div>
+                    </dl>
+                    <p className="panel-footnote">
+                      Reloading or signing out clears the key. Existing local credentials are
+                      managed outside the browser.
+                    </p>
+                  </>
+                )}
+              </Panel>
+            </div>
             <div className="data-provenance">
               <ShieldCheck size={14} />
               Read-only configuration · checked {stamp(data.generated_at)} · secrets are excluded by

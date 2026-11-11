@@ -523,7 +523,7 @@ class Dashboard:
                 "maximum_active_seconds": 60,
                 "dashboard_risk_sample": RISK_LIMIT,
             },
-            "research": {"status": "NOT_IMPLEMENTED_PHASE_16", "metrics": None},
+            "research": {"status": "DEVELOPMENT_EXPERIMENT_ENGINE", "metrics": None},
             "identity": {
                 "mode": "PRIVATE_LOCAL_KEYS",
                 "browser_storage": "MEMORY_ONLY",

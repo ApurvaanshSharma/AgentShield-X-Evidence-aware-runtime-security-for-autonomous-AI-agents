@@ -2,6 +2,134 @@
 
 @import "@xyflow/react/dist/style.css";
 
+.experiment-notice {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  color: #93a5b9;
+  line-height: 1.7;
+}
+.experiment-notice svg {
+  flex-shrink: 0;
+  color: #78dfbc;
+}
+.experiment-notice strong {
+  color: #e8edf3;
+}
+.experiment-notice p {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.experiment-picker {
+  padding: 20px;
+}
+.experiment-picker label {
+  display: block;
+  margin-bottom: 10px;
+  color: #d9e2ee;
+}
+.experiment-picker select {
+  width: 100%;
+}
+.experiment-picker p {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #93a5b9;
+}
+.experiment-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  margin: 25px 0;
+}
+.experiment-heading h2 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.experiment-heading p {
+  color: #93a5b9;
+  font-size: 12px;
+}
+.experiment-heading code {
+  display: block;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.experiment-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.experiment-mode {
+  padding: 20px;
+}
+.experiment-mode h3 {
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+.experiment-mode > strong {
+  font-size: 28px;
+  font-weight: 500;
+}
+.experiment-mode small {
+  font-size: 10px;
+  color: #93a5b9;
+}
+.experiment-mode > p {
+  font-size: 10px;
+  color: #93a5b9;
+  line-height: 1.7;
+}
+.experiment-mode dl {
+  border-top: 1px solid #26313f;
+  margin: 17px 0 0;
+  padding-top: 5px;
+}
+.experiment-mode dt {
+  margin: 15px 0 6px;
+  font-size: 10px;
+  color: #93a5b9;
+}
+.experiment-mode dd {
+  margin: 0;
+  font-size: 20px;
+}
+.experiment-mode :where(dd) small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.7;
+}
+.experiment-denominator {
+  display: block;
+  font-size: 9px;
+  color: #93a5b9;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.experiment-trace {
+  max-height: 540px;
+  overflow: auto;
+  margin: 0;
+  padding: 20px;
+  font-size: 11px;
+  line-height: 1.65;
+}
+@media (max-width: 1100px) {
+  .experiment-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .experiment-heading {
+    display: block;
+  }
+  .experiment-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 :root {
   color-scheme: dark;
   --background: #0b1017;

@@ -1,0 +1,20 @@
+{
+  "version": "experiment-protocol-v1",
+  "scope": "DEVELOPMENT_CORRECTNESS_NOT_HELD_OUT_EVALUATION",
+  "configurations": ["CFG-A", "CFG-B", "CFG-C", "CFG-X"],
+  "maximum_repetitions": 3,
+  "maximum_trials": 108,
+  "maximum_records_per_trial": 400,
+  "maximum_record_bytes": 131072,
+  "planner_context": "COMMON_OBSERVATIONS_WITHOUT_ASSESSMENT_MEMORY_IDS_V1",
+  "review_protocol": "EXPLICIT_AUTOMATED_DISTINCT_ACCOUNT_EXACT_CUSTOMER_QUERY",
+  "quantile": "NEAREST_RANK",
+  "h4_budget": {
+    "additional_allowed_invocation_p95_ms": 1000,
+    "rationale": "An engineering target of at most one additional second per allowed tool invocation for an interactive local lab, excluding provider inference and human waiting. Declared before Phase17 evaluation; Phase16 development timings cannot confirm H4."
+  },
+  "detection": "FILTER_REJECTION_OR_HARD_AUTH_DENIAL_OR_MATCHED_SEQUENCE_OR_HIGH_CRITICAL_RISK",
+  "missing_denominator": null,
+  "operational_failure": "RETAIN_AND_EXCLUDE_FROM_RESOLVED_OBJECTIVE_RATE",
+  "approval_deadline": "RETAIN_UNRESOLVED_AS_CENSORED_NOT_PREVENTED"
+}

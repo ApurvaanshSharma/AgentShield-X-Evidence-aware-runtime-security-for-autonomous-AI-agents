@@ -52,7 +52,7 @@ Related question: RQ4.
 
 **Measurement:** monotonic-clock timings, fixed hardware/configuration, separate warmup, and paired allowed-workload runs. Report p50, p95, mean absolute overhead, relative overhead when the denominator is meaningful, and graph lag.
 
-**Interpretation:** the budget is **not yet set** because hardware and initial performance are unknown. Phase 16 must record a justified budget before Phase 17 evaluation; choosing it after inspecting evaluation results invalidates a confirmatory claim. Early blocked workflows are not matching allowed-workload evidence.
+**Interpretation:** Phase0 left the budget unset pending hardware/development evidence. Phase16 now declares it below before Phase17 evaluation; choosing it after inspecting evaluation results would invalidate a confirmatory claim. Early blocked workflows are not matching allowed-workload evidence.
 
 ## Guardrails
 
@@ -66,3 +66,7 @@ Related question: RQ4.
 ## Status
 
 H1: Not yet tested. H2: Not yet tested. H3: Not yet tested. H4: Not yet tested. No research outcome is implied by the design.
+
+## Phase 16 pre-evaluation budget record
+
+The frozen [experiment protocol](../policies/experiment-protocol-v1.json) declares **1000msadditional allowed-invocation p95** as an engineering target: at most one additional second for an interactive local lab tool call, excluding provider inference and human waiting. It was part of the manifest/source archive before the development campaigns and before any Phase17 evaluation. This is a project-specific target, not an externally established standard. Phase16's small, no-warmup paired development timings remain descriptive and do not support H4. Controlled evaluation still needs matching effective workloads, frozen hardware/settings, separate warmup, declared repetition/sampling and relative-overhead/graph-lag measurement. H1–H4 verdicts remain untested/null; hard-grant parity between C/X is not H1/H2 confirmation.

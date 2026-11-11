@@ -10,6 +10,7 @@ import {
   ReviewScreen,
   RunScreen,
 } from "@/components/dashboard-workspaces";
+import { ExperimentScreen } from "@/components/experiment-screen";
 import type { Section } from "@/lib/dashboard";
 export function DashboardScreen({
   section,
@@ -42,7 +43,6 @@ export function DashboardScreen({
   if (section === "evidence")
     return <EvidenceScreen initialSession={initial.session} incident={initial.incident} />;
   if (section === "health") return <HealthScreen />;
-  return (
-    <ConfigurationScreen policy={section === "policies"} experiments={section === "experiments"} />
-  );
+  if (section === "experiments") return <ExperimentScreen />;
+  return <ConfigurationScreen policy={section === "policies"} />;
 }

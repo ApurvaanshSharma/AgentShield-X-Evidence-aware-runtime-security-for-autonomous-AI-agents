@@ -137,3 +137,22 @@ def execution_scope(request):
 def require_dispatch(request):
     if _scope.get() != request_hash(request):
         raise ExecutionError("GATEWAY_REQUIRED")
+
+
+@contextmanager
+def experiment_scope(permit, key):
+    """Native experiment child only; a distinct signed containment capability.
+
+    Normal WorkerRequest/HTTP commands have no experiment mode or permit field.
+    No baseline policy or response decision is manufactured by this scope.
+    """
+    from app.experiments.transport import BaselinePermit, verify
+
+    if type(permit) is not BaselinePermit:
+        raise ExecutionError("EXPERIMENT_PERMIT_INVALID")
+    verify(permit, key)
+    token = _scope.set(request_hash(permit.request))
+    try:
+        yield
+    finally:
+        _scope.reset(token)

@@ -313,3 +313,15 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE15. Execution mode labels distinguish
 ## Phase 15 acceptance record
 
 The student explicitly stated **“Phase 15 complete.”** and requested continued work after reviewing the dashboard. Phase 16 is authorized; Phase 17 remains gated. Preserve earlier evidence, private credentials and the original source brief. Baseline execution belongs to a separate authenticated native experiment runner; ordinary agent/API inputs must not weaken full-mode enforcement.
+
+## ADR-059 — Separate native baseline containment from full authorization
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE16. A bounded native ADMIN CLI selects A/B/C/X; new authenticated HTTP routes only read/export. A/B/C invoke the same typed lab tools with a distinct short-lived child HMAC capability, never fabricated full OPA/risk/response authority. C calls actual hard OPA and retains exact distinct-account review for the fictional customer prerequisite. X uses the accepted SessionManager unchanged except common instrumentation. Shared containment, source-handle/system/finish constraints and planner observations remain explicit. Assessment-specific memory IDs are omitted from all planner inputs; authoritative full correlation remains intact. No schema, policy grant, weight, threshold or ordinary gateway change.
+
+## ADR-060 — Retain bounded common measurement outside the security ledger
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE16. Exclusive fsynced hash-chain journals under ignored `.local-data/experiments/<campaign>/<trial>` give all modes common observation/measurement without inventing baseline security events. Full audit remains PostgreSQL. This private layout replaces the plan's proposed tracked `results/*` raw layout; public-safe development summaries are exported into `docs/artifacts`. Freeze listed sources/rules/input/oracle/model/settings/order, archive bytes and refuse listed drift. Fresh namespaces avoid deleting/resetting accepted history. Keep dirty Git state truthful. Missing/partial/censored/operational evidence stays visible. Known objective exposure survives later failure. This is trusted-host integrity, not a hermetic environment or malicious-administrator guarantee.
+
+## ADR-061 — Treat Phase16 campaigns as development verification
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE16. Keep nine scripted DEV cases and actual-model L01/L04 separate. Freeze a deliberately simple prompt filter; retain misses and benign false positives. Use independent actual-result/receipt predicates, endpoint-specific denominators/nulls, unique-action counts, structural nine-field references and measured small-N nearest-rank timings. Require matching completed benign trajectories/call counts for exploratory paired overhead. Predeclare1000msadditional allowed-invocation p95 as an interactive lab engineering target before Phase17. Scripted replay checks repeatability, not independent attack diversity. Static/full parity on existing hard grants is not contextual superiority. Fixed probes, held-out/broad-grant/B01–B07/reset/cross-session evaluation and hypothesis verdicts remain Phase17. Student acceptance of16 is pending.
