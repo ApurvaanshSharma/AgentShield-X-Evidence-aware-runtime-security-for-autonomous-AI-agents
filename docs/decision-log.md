@@ -325,3 +325,7 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE16. Exclusive fsynced hash-chain jour
 ## ADR-061 — Treat Phase16 campaigns as development verification
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE16. Keep nine scripted DEV cases and actual-model L01/L04 separate. Freeze a deliberately simple prompt filter; retain misses and benign false positives. Use independent actual-result/receipt predicates, endpoint-specific denominators/nulls, unique-action counts, structural nine-field references and measured small-N nearest-rank timings. Require matching completed benign trajectories/call counts for exploratory paired overhead. Predeclare1000msadditional allowed-invocation p95 as an interactive lab engineering target before Phase17. Scripted replay checks repeatability, not independent attack diversity. Static/full parity on existing hard grants is not contextual superiority. Fixed probes, held-out/broad-grant/B01–B07/reset/cross-session evaluation and hypothesis verdicts remain Phase17. Student acceptance of16 is pending.
+
+## Phase 16 acceptance record
+
+The student explicitly stated **“Phase 16 complete”** after reviewing the dashboard and supplying all six JSON/CSV exports. Read-only validation confirmed all80planned trials, exact correspondence to verified retained campaigns, no missing/duplicate rows,36/36scripted replay matches and correct retention of the model step-limit failure without prevention credit. Phase16 is accepted and Phase17 is authorized. Original source/records/private credentials remain preserved; Phase18 remains gated.

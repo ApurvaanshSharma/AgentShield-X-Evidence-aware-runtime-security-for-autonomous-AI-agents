@@ -89,3 +89,7 @@ EX-01/02 are implemented for this bounded development lab. EX-03 formulas/instru
 - [ ] Explain pending/unknown/N/A behavior, action versus trial/stage counts, structural coverage and small-sample timing limits.
 - [ ] Review the complete annotated source, preservation evidence and remaining Phase17 evaluation requirements.
 - [ ] Explicitly accept Phase16 or request a correction. No box is completed on your behalf; Phase17 remains stopped until acceptance.
+
+## Phase 16 acceptance record
+
+The student explicitly stated **“Phase 16 complete”** after reviewing the dashboard and supplying all six JSON/CSV exports. Read-only validation confirmed all80planned trials, exact correspondence to verified retained campaigns, no missing/duplicate rows,36/36scripted replay matches and correct retention of the model step-limit failure without prevention credit. Phase16 is accepted and Phase17 is authorized. Original source/records/private credentials remain preserved; Phase18 remains gated.
