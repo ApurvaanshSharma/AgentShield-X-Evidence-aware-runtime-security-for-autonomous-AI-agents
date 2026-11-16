@@ -1,6 +1,6 @@
 # Phase 17 — Automated research evaluation review
 
-Prepared **16 November 2026**. Execution took place **11 November 2026**; report recovery and final review took place 16 November. Phases 0–16 are accepted. **Phase 17 is delivered for student review; Phase 18 has not started.** The student explicitly chose automated evaluation and left the human study untested.
+Prepared **16 November 2026**. Execution took place **11 November 2026**; report recovery and final review took place 16 November. **Phases 0–17 are accepted by the student.** The student explicitly chose automated evaluation and left the human study untested. The delivery checklist below is retained as the historical review reference; the acceptance record is authoritative.
 
 Read [the teaching guide](phase-17-guide.md), [all 326 complete current annotated source files](phase-17-source-walkthrough.md), [the complete measured study](figures/phase-17/study-results.json), [independent verification](artifacts/phase-17-validation.json) and [browser record](artifacts/phase-17-browser-verification.json). These are actual contained-tool/model results over fictional resources, not externally observed attacks or an official benchmark.
 
@@ -105,6 +105,10 @@ No new trial or command is required just to review this delivery.
 - [ ] Read H1/H2's scoped findings, H4'ssingle-operation budget and H3'sexplicit untested status.
 - [ ] Review the four source-linked figures, report-recovery disclosure and complete current source book.
 - [ ] When satisfied, say **“Phase 17 complete.”** Phase 18 starts only after that acceptance.
+
+## Student acceptance record
+
+On 16 November 2026, after supplying both scripted and actual-model dashboard views and reviewing their counts and limitations, the student explicitly stated **“Phase 17 complete.”** Phase 17 is accepted and Phase 18 testing and hardening is authorized. The 32 model failures, two broad-grant misses, report-only recovery, separate cohort denominators and untested human study remain part of the accepted record. Frozen manifests, raw trials, results and earlier source snapshots are preserved. Phase 19 has not started.
 
 ## Unedited browser captures
 

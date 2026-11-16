@@ -346,3 +346,7 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE17. Use 140 single allowed public-doc
 ## ADR-065 — Preserve execution data through versioned report recovery
 
 All 276 task trials and 140 timing operations finished before the original report failed. Preserve that execution and its source checkpoint. Analysis 1.2 corrects cohort-before-auxiliary case precedence and a bounded 4 MBsealed-report reader; preserve the failed 1.1 attempt. Record the final native-writer bound separately, retaining default 2 MBordinary records. Source archives, outcomes, rules, cases and metric definitions do not change. Recompute every outcome, bind old/new reader/writer hashes, and disclose the correction rather than rerunning selected cases. Phase 17 is delivered for review; Phase 18 remains gated. See [the Phase 17 review](phase-17-review.md).
+
+## Phase 17 acceptance record
+
+On 16 November 2026 the student explicitly stated **“Phase 17 complete.”** after supplying both dashboard cohort views. Phase 17 is accepted and Phase 18 testing and hardening is authorized. Preserve the frozen study, versioned report recovery, 32 actual-model failures, two broad-grant misses and explicit untested H3. Hardening changes are a new implementation version and must not rewrite or improve the accepted research results. Phase 19 remains gated.
