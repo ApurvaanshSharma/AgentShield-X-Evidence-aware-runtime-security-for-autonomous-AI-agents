@@ -1,6 +1,6 @@
 # Phase 18 — Testing and hardening review
 
-Prepared **16 November 2026**. Phases 0–17 are accepted. **Phase 18 is delivered for student review; it is not yet accepted. Phase 19 has not started.**
+Prepared **16 November 2026**; accepted **17 November 2026**. **Phases 0–18 are accepted by the student.** The delivery checklist below remains the historical review reference; the acceptance record is authoritative.
 
 Read [the teaching guide and commands](phase-18-guide.md), [all 333 complete current annotated source files](phase-18-source-walkthrough.md), [safe validation evidence](artifacts/phase-18-validation.json) and [complete Python coverage report](artifacts/phase-18-coverage.json).
 
@@ -58,3 +58,9 @@ The accepted two broad-grant misses in both static/full modes and 32/56 actual-m
 - [ ] Confirm viewer execution/review/reset controls are unavailable; sign out and verify the data gate returns.
 - [ ] Accept preservation of the original study, negative findings and untested human study.
 - [ ] Reply **“Phase 18 complete.”** when satisfied. Until then, Phase 18 remains delivered for review and Phase 19 remains unstarted.
+
+## Student acceptance record
+
+On **17 November 2026**, the student explicitly stated **“Phase 18 complete.”** after reviewing the existing VIEWER account and stored approval records and supplying the downloaded `report (1).md`. The viewer's Approve/Deny/Reset restrictions were also directly verified in the browser. The downloaded PUBLIC report contains actual `public-service-guide` source text and its source-call/hash reference. The student's explicit acceptance closes this gate; the earlier unchecked delivery checklist is preserved as history.
+
+Phase 19 DevSecOps and reproducible local deployment is now authorized. Preserve the accepted tests, measured coverage, research findings, original brief and historical source books. Phase 20 remains gated.
