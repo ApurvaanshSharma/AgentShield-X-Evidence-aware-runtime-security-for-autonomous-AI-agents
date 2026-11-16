@@ -1767,3 +1767,20 @@ a:focus-visible {
     transition: none;
   }
 }
+
+.evaluation-section {
+  padding-bottom: 28px;
+  border-bottom: 1px solid #26313f;
+}
+.evaluation-section .experiment-notice > div {
+  min-width: 0;
+}
+.evaluation-section code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.evaluation-section .action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

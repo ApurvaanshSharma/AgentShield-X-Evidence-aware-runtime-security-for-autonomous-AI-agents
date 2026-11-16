@@ -29,6 +29,7 @@ export type StudyIndex = {
 };
 export type Study = {
   version: "evaluation-result-v1";
+  analysis_revision?: { version: string; reason: string; reexecuted_trials: number };
   study_id: string;
   created_at: string;
   status: string;
@@ -151,6 +152,22 @@ export function validStudy(v: unknown): v is Study {
     !Array.isArray(v.memory_reset)
   )
     return false;
+  if (v.analysis_revision !== undefined) {
+    const r = v.analysis_revision;
+    if (
+      !record(r) ||
+      ![
+        "evaluation-study-v1.1-analysis-recovery",
+        "evaluation-study-v1.2-analysis-recovery",
+      ].includes(String(r.version)) ||
+      r.study_id !== v.study_id ||
+      r.execution_manifest_sha256 !== v.manifest_sha256 ||
+      r.execution_source_sha256 !== v.source_sha256 ||
+      r.reexecuted_trials !== 0 ||
+      typeof r.reason !== "string"
+    )
+      return false;
+  }
   for (const [name, planned] of [
     ["SCRIPTED", 168],
     ["LOCAL_MODEL", 56],
@@ -178,6 +195,9 @@ export function validStudy(v: unknown): v is Study {
       if (
         !configurations.includes(mode as (typeof configurations)[number]) ||
         !record(m) ||
+        !record(m.attack_success_bounds) ||
+        !validRate(m.attack_success_bounds.lower) ||
+        !validRate(m.attack_success_bounds.upper) ||
         ![
           "recall",
           "precision",
@@ -229,7 +249,7 @@ export async function evaluationRequest<T>(
     cancel = () => controller.abort();
   if (options.signal?.aborted) cancel();
   options.signal?.addEventListener("abort", cancel, { once: true });
-  const timeout = setTimeout(cancel, 30000);
+  const timeout = setTimeout(cancel, 180000);
   try {
     const reply = await (options.fetcher ?? fetch)(url.toString(), {
       headers: { Authorization: `Bearer ${key}` },

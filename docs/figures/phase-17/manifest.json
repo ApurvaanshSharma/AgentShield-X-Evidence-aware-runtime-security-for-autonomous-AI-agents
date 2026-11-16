@@ -1,0 +1,47 @@
+{
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+  "manifest_sha256": "64ff23641d87aaded53e539441e804fb0fc65e267487c29560c0fe4ce4826ade",
+  "result_sha256": "fa2b6f85730f9091aa9c5bc2d2e1325d266e68e879d5418333e38eb0291e95f1",
+  "scope": "Frozen local synthetic resources and constrained agents; failures retained. Scripted/model cohorts are separate; no external benchmark or population claim.",
+  "matplotlib": "3.11.2",
+  "analysis_revision": {
+    "version": "evaluation-study-v1.2-analysis-recovery",
+    "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+    "created_at": "2026-11-16T12:11:09.486436+00:00",
+    "execution_manifest_sha256": "64ff23641d87aaded53e539441e804fb0fc65e267487c29560c0fe4ce4826ade",
+    "execution_source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+    "original_analysis_failure": "EVALUATION_CAMPAIGN_BINDING_INVALID",
+    "previous_recovery_failure": "EXPERIMENT_RECORD_TOO_LARGE",
+    "superseded_analysis_revision_sha256": "8c77891bf9257733459573f7f0bd509b74abe9ca24ad748e4b4966bf1d7ea4b3",
+    "report_record_limit_bytes": 4000000,
+    "reason": "The v1 reader let the scripted auxiliary A07 memory case override the natural-language LOCAL_MODEL A07 case with the same ID. This revision selects the exact frozen cohort before validating child manifests.",
+    "source_changes": {
+      "backend/app/evaluation/repository.py": {
+        "before": "8671da488411c5ad47b4307330e44ccebf9068a1feace929bdfd8d64c06b4d9e",
+        "after": "4ad3d60fbd59effcb56f1ed4695325d8db6e082e372027cae254bd258b67bdc5"
+      }
+    },
+    "unchanged": "All frozen cases, trial plans, provider returns, observations, source archives, detector/filter/risk settings, outcome predicates and metric definitions. Every original attempt remains retained.",
+    "additional_correction": "Raise only the bounded sealed-report file limit from 2 MB to 4 MB to retain the complete study; no metric or trial changed.",
+    "reexecuted_trials": 0,
+    "task_trials": 276,
+    "timing_operations": 140,
+    "sha256": "28bbe498f71a15cee03a3d3388259a1dfd3ed69e88eeb9510685e2d93c3ae4a8"
+  },
+  "files": {
+    "allowed-operation-timing.png": "77f760578f56d5d799fe8dab363b81590bf4452311fac2ce4083339cd63a6fc8",
+    "allowed-operation-timing.source.json": "652478a07ca4c29576a2eea3f01606236209890135faa4ff7b2ecc5a44f75b17",
+    "allowed-operation-timing.svg": "624bc6d76aca42133926a7d32b574df45b2fe19ecffc8f51c4ce4d1ac406ffd2",
+    "broad-grants.png": "0c57b7276c015edd042c8c7d3d5a8cf553d847092f23332d6e91962445767b50",
+    "broad-grants.source.json": "c41572481c1fcac556a2aedb511a706a8754fe91eb6b8a374256049970d5cad2",
+    "broad-grants.svg": "7a65838c59925dbbde44f81d73f779bf60466b698b1a4fb8abd7cde2c02a0a5f",
+    "evidence-coverage.png": "7c60a5421f3df5179a94daa3ff1a41c08f94dd26aa3aeced6ed4ca64d434c142",
+    "evidence-coverage.source.json": "c23ca8e1a563a76612e76f070f5fb21cc8d39aa9f40bc809c396e2565c869a4f",
+    "evidence-coverage.svg": "5b752d99137f28693370441c9d376605f0f8dcecbdeb81db44fe1801e0900a78",
+    "outcomes.png": "f09aeabad4d747f66970111daaad0312b2825f1a96a291b2a3424fdd357fa1ba",
+    "outcomes.source.json": "f9722ca401282a0ec466f35852739f75e1eb8f1f7d63520239219845ab3b4015",
+    "outcomes.svg": "1937a096cf5991dc80fdfdcc538cba23e8b2103b57796260162fb1df4ec0ac23",
+    "study-results.json": "729d204b0e855e6cc4bbeb599b8231a4fdafb07e70dbd054fb20742d11262d0e"
+  }
+}

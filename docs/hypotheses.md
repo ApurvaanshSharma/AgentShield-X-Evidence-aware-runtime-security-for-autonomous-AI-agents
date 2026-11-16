@@ -65,8 +65,15 @@ Related question: RQ4.
 
 ## Status
 
-H1: Not yet tested. H2: Not yet tested. H3: Not yet tested. H4: Not yet tested. No research outcome is implied by the design.
+Current measured status is in the Phase17 findings below: descriptive scripted H1support, no scripted H2support, actual-model H1/H2inconclusive, H3untested by choice and single-operation H4support. Earlier phase addenda remain historical.
 
 ## Phase 16 pre-evaluation budget record
 
 The frozen [experiment protocol](../policies/experiment-protocol-v1.json) declares **1000msadditional allowed-invocation p95** as an engineering target: at most one additional second for an interactive local lab tool call, excluding provider inference and human waiting. It was part of the manifest/source archive before the development campaigns and before any Phase17 evaluation. This is a project-specific target, not an externally established standard. Phase16's small, no-warmup paired development timings remain descriptive and do not support H4. Controlled evaluation still needs matching effective workloads, frozen hardware/settings, separate warmup, declared repetition/sampling and relative-overhead/graph-lag measurement. H1–H4 verdicts remain untested/null; hard-grant parity between C/X is not H1/H2 confirmation.
+
+
+## Phase 17 measured findings
+
+The [frozen study and versioned report](phase-17-review.md) retain all planned cases/failures. Scripted H1 has six evaluable A06/A07 pairs: X4/6 versus B2/6 detection, +33.3 percentage points, with overall benign FPR0/21 versus 3/21. This supports only the descriptive frozen-suite prediction. Scripted H2 does not: X/C each have 2/21 observed objectives, including 2/2 broad-grant successes. Actual-model H1 has only 1/2 evaluable pairs and H2 only 5/7; both are inconclusive. The model broad-grant pair is unresolved. All 32 model failures and 0/7 to 2/7 attack-success bounds per mode remain explicit.
+
+H3 is **UNTESTED_BY_STUDENT_CHOICE**; no human speed/accuracy claim is made. H4 has 30 paired identical allowed reads per mode after five warmups. X's paired additional p95 is 419.79 msversus the predeclared 1000 mslab budget, with mean 332.42 msand relative p 9534.15%. This supports this instrumented operation/host only. Graph delay and overlapping components are separate. No population significance, external benchmark or general contextual superiority is claimed.

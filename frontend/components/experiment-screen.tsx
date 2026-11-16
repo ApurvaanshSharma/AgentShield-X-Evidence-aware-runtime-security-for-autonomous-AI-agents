@@ -42,6 +42,7 @@ export function ExperimentScreen() {
     [report, setReport] = useState<ExperimentReport | null>(null),
     [trace, setTrace] = useState<Trace | null>(null),
     [busy, setBusy] = useState(false),
+    [listingBusy, setListingBusy] = useState(false),
     [error, setError] = useState<string | null>(null),
     [revision, setRevision] = useState(0),
     [mode, setMode] = useState("all");
@@ -56,9 +57,11 @@ export function ExperimentScreen() {
       setReport(null);
       setTrace(null);
       setBusy(false);
+      setListingBusy(false);
       return;
     }
     const controller = new AbortController();
+    setListingBusy(true);
     void experimentRequest<{ items: Campaign[] }>(
       getApiOrigin(),
       "/api/experiments/campaigns",
@@ -74,6 +77,9 @@ export function ExperimentScreen() {
       .catch(() => {
         if (!controller.signal.aborted)
           setError("Campaign records could not be verified. Check local services and refresh.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setListingBusy(false);
       });
     return () => controller.abort();
   }, [principal, accessKey, revision, selected]);
@@ -226,7 +232,7 @@ export function ExperimentScreen() {
             and does not let an agent select a baseline.
           </p>
         </div>
-        {busy && !report ? (
+        {(busy || listingBusy) && !report ? (
           <Loading />
         ) : report ? (
           <>

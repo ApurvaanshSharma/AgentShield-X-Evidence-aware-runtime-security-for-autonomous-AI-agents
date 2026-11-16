@@ -184,11 +184,11 @@ export function OverviewScreen({ analytics = false }: { analytics?: boolean }) {
                 </Panel>
                 <Panel title="Research measurements" detail="Phase 16 / 17">
                   <Empty
-                    title="Not yet measured"
-                    description="Detection rates, prevention, latency and baseline comparisons require controlled experiments."
+                    title="Frozen evaluation is available"
+                    description="Compare separate scripted and actual-model results, failures and hypotheses in Experiments. Operational totals are not comparative evidence."
                   />
                   <Link className="text-link" href="/experiments">
-                    View evaluation status
+                    Open research evaluation
                     <ArrowUpRight size={14} />
                   </Link>
                 </Panel>

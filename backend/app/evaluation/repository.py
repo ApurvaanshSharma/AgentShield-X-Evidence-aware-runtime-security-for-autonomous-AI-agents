@@ -71,9 +71,11 @@ class Repository:
                 manifest["cases"]
             ) != set(plan["case_ids"]):
                 raise ExecutionError("EVALUATION_CAMPAIGN_BINDING_INVALID")
+            # Primary cohort bytes take precedence over an auxiliary scripted
+            # reuse of the same case ID (notably model A07 versus memory A07).
             expected = {
-                **header["cases_by_cohort"][plan["cohort"]],
                 **header["auxiliary_cases"],
+                **header["cases_by_cohort"][plan["cohort"]],
             }
             if (
                 manifest["cohort"] != plan["cohort"]
@@ -291,9 +293,27 @@ class Repository:
                 "benchmark or population claim."
             ),
         }
+        revision_path = self.root / str(identity) / "analysis-revision-v1.2.json"
+        if not revision_path.exists():
+            revision_path = self.root / str(identity) / "analysis-revision.json"
+        if revision_path.exists():
+            revision = verified(revision_path)
+            if (
+                revision["version"]
+                not in {
+                    "evaluation-study-v1.1-analysis-recovery",
+                    "evaluation-study-v1.2-analysis-recovery",
+                }
+                or revision["study_id"] != str(identity)
+                or revision["execution_manifest_sha256"] != header["sha256"]
+                or revision["execution_source_sha256"] != header["source_sha256"]
+                or revision["reexecuted_trials"] != 0
+            ):
+                raise ExecutionError("EVALUATION_ANALYSIS_REVISION_INVALID")
+            result["analysis_revision"] = revision
         completed = self.root / str(identity) / "results.json"
         if completed.exists():
-            stored = verified(completed)
+            stored = verified(completed, limit=4_000_000)
             comparable = {k: v for k, v in result.items() if k != "status"}
             if stored["result"] != comparable:
                 raise ExecutionError("EVALUATION_RESULT_BINDING_INVALID")

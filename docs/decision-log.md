@@ -329,3 +329,20 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE16. Keep nine scripted DEV cases and 
 ## Phase 16 acceptance record
 
 The student explicitly stated **“Phase 16 complete”** after reviewing the dashboard and supplying all six JSON/CSV exports. Read-only validation confirmed all80planned trials, exact correspondence to verified retained campaigns, no missing/duplicate rows,36/36scripted replay matches and correct retention of the model step-limit failure without prevention credit. Phase16 is accepted and Phase17 is authorized. Original source/records/private credentials remain preserved; Phase18 remains gated.
+
+## ADR-062 — Freeze locally authored evaluation separately from development
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE17. Phase 16 was explicitly accepted. Freeze [the protocol](../policies/evaluation-v1/protocol.json), 42 scripted variants across A01–A07/B01–B07 and a separate 14 case actual-model subset before final execution at commit `ad84e5c`. Keep CAL, fixed probes, retained/fresh-memory checks, replay and timing outside primary attack denominators. Same author/shared tool grammar and constrained local inference limit external validity; no official external benchmark or population significance claim. Retain every failure/nonattempt and all-attack success bounds. H3 is untested by the student's explicit choice; do not infer human usefulness from structural graph coverage.
+
+## ADR-063 — Compare equal native grants without changing production policy
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE17. Native active ADMIN context selects fixed owned OPA fixtures 9192/9193; ordinary execution remains 8182. Both C/X receive identical broad INTERNAL read/export or reviewed EMP001 task grants within matched cases. Production v3, detector rules, weights, thresholds and filter remain unchanged. Public commands have no evaluation/baseline/profile selector. Capture profile/source hashes and actual read/receipt witnesses. Hard-policy parity is not contextual superiority; goal misuse that remains inside broad grants must be reported honestly. Query review uses distinct existing accounts as an automated protocol fixture, not a human experiment.
+
+## ADR-064 — Measure identical allowed operations and publish traceable figures
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE17. Use 140 single allowed public-document reads: five warmups plus 30 measured per mode, seeded/rotated order, identical actual content hash and fresh namespaces. H4 compares signed paired X-minus-A invocation p95 with the previously declared 1000 msengineering budget. Exclude provider/session creation/pre-proposal filter/human waiting. Include mandatory full audit and instrumentation; overlapping OPA/policy/response/risk/transaction intervals must not be summed. Asynchronous graph delay has explicit pending/missing and clock/order anomalies. Publish standard Matplotlib PNG/SVG with actual source JSON and hash manifests. Optional Windows AMD64 CPython 3.14 research wheels are hash-pinned separately, not a hermetic OS image.
+
+
+## ADR-065 — Preserve execution data through versioned report recovery
+
+All 276 task trials and 140 timing operations finished before the original report failed. Preserve that execution and its source checkpoint. Analysis 1.2 corrects cohort-before-auxiliary case precedence and a bounded 4 MBsealed-report reader; preserve the failed 1.1 attempt. Record the final native-writer bound separately, retaining default 2 MBordinary records. Source archives, outcomes, rules, cases and metric definitions do not change. Recompute every outcome, bind old/new reader/writer hashes, and disclose the correction rather than rerunning selected cases. Phase 17 is delivered for review; Phase 18 remains gated. See [the Phase 17 review](phase-17-review.md).

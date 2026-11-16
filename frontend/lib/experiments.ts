@@ -12,6 +12,7 @@ export type ModeMetrics = {
   f1: Rate;
   false_positive_rate: Rate;
   attack_success: Rate;
+  attack_success_bounds?: { lower: Rate; upper: Rate };
   prevented_objective: Rate;
   legitimate_completion: Rate;
   action_block_rate: Rate;
@@ -260,7 +261,8 @@ export async function experimentRequest<T>(
     cancel = () => controller.abort();
   if (options.signal?.aborted) cancel();
   options.signal?.addEventListener("abort", cancel, { once: true });
-  const timer = setTimeout(cancel, 15000);
+  // The bounded index verifies every retained child chain before returning.
+  const timer = setTimeout(cancel, url.pathname === "/api/experiments/campaigns" ? 90000 : 15000);
   try {
     const reply = await (options.fetcher ?? fetch)(url.toString(), {
       headers: {

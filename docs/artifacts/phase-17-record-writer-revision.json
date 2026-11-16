@@ -1,0 +1,10 @@
+{
+  "version": "evaluation-record-writer-v1.2",
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "scope": "Post-study retention-only correction for future complete runs. Default record bound stays 2 MB; only the final study report has a 4 MB bound. No trial was rerun and no frozen data, control, oracle or metric changed.",
+  "path": "backend/run_evaluation.py",
+  "before": "6f5d2c1c4416ac259b2ba42784e5e52f8cfd3cecbd6169b074587ab62daf0c5f",
+  "after": "14576ac6554dfa261a8a94b97f6f6b3a3ea83b1aa9d3698a3da385988fa1c57c",
+  "execution_manifest_sha256": "64ff23641d87aaded53e539441e804fb0fc65e267487c29560c0fe4ce4826ade",
+  "sha256": "0f60f718caf6f4495852b4b9d50483b85fe962c30ec7b7f2ffedd2f720680d15"
+}

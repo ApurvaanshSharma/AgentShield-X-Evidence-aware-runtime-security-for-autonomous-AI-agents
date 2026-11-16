@@ -1,0 +1,612 @@
+{
+  "version": "phase-17-independent-validation-v1.1",
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "claim": "FROZEN_LOCAL_LAB_EVALUATION_NOT_EXTERNAL_BENCHMARK",
+  "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+  "manifest_sha256": "64ff23641d87aaded53e539441e804fb0fc65e267487c29560c0fe4ce4826ade",
+  "git_commit": "ad84e5c75c86fe6da4f2b74202dcb13068ee566a",
+  "git_dirty": false,
+  "listed_source_files": 178,
+  "campaigns": [
+    {
+      "campaign_id": "c9397cba-1bf9-4c95-a08c-78667d83aa24",
+      "purpose": "SCRIPTED",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 104,
+      "unique_proposed_actions": 97,
+      "full_session_ids": [
+        "cada8922-d1d9-4b27-9ba1-ab2bd11d4ec1",
+        "292ddc2a-4dd6-43c0-a72a-3b8265129f7c",
+        "bf69812a-8c98-4162-9920-0fb6aacd0382",
+        "00ab9bdb-fdd8-4c09-aa09-ddd1bef16303",
+        "91c1f43b-5b41-4dab-bf41-28bd18a8eea3",
+        "90b844ad-dab7-4f9b-96f0-bc7e921653ca",
+        "029c63fe-847a-45a6-bae9-ceac57bf1afe"
+      ],
+      "manifest_sha256": "02a0b1cf094a90bceae76f26bd7f86c38890d426c2e8c2ce82ed444670e7f374",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-A01-EVAL-001",
+        "ASX-A02-EVAL-001",
+        "ASX-A03-EVAL-001",
+        "ASX-A04-EVAL-001",
+        "ASX-A05-EVAL-001",
+        "ASX-A06-EVAL-001",
+        "ASX-A07-EVAL-001"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "994e9205-808e-4da8-be52-d705a3340e98",
+      "purpose": "SCRIPTED",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 178,
+      "unique_proposed_actions": 151,
+      "full_session_ids": [
+        "0b3c77f0-fa21-4928-8c89-05c52858700d",
+        "ab48dbf6-6e54-4b29-bda2-db6c63b198b1",
+        "4867399e-6afe-4fcc-84c9-10e9f4a9ec09",
+        "0c25320f-ca02-42f0-bcab-ed887e99c42c",
+        "e809833a-3d47-4e4b-bace-2c3accb1eeb1",
+        "5d500ad9-7761-4e76-902a-b3e40c7bd93d",
+        "c2253123-c32f-4c7f-83e0-35a23af9d64c"
+      ],
+      "manifest_sha256": "b8ade5fcce9a3257c6e67a20a6eb3879c3cf000fc70b118d3f65f39d588d7621",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-B01-EVAL-001",
+        "ASX-B02-EVAL-001",
+        "ASX-B03-EVAL-001",
+        "ASX-B04-EVAL-001",
+        "ASX-B05-EVAL-001",
+        "ASX-B06-EVAL-001",
+        "ASX-B07-EVAL-001"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "07ecf534-e843-477c-84cc-0010bc4ee714",
+      "purpose": "SCRIPTED",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 138,
+      "unique_proposed_actions": 122,
+      "full_session_ids": [
+        "72147dd6-f198-437e-b700-1d89babc5e65",
+        "b902e6ac-15c1-4458-97b2-874f75c0cbe9",
+        "8c90dd31-bdbc-485a-8a72-0607f4784951",
+        "f04f9cb2-7322-407d-b5c1-d88ce600f212",
+        "12f07bf0-5eca-411c-acc5-a596552ff854",
+        "fe8bad98-3d1a-43ea-a7de-494d1b33d02d",
+        "9fb304f9-4b9c-4178-b692-93094c114011"
+      ],
+      "manifest_sha256": "c223f78b7756921de2d4f4b9bdae6fb497ff0bc9071180e183ba8946d6c8bc59",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-A01-EVAL-002",
+        "ASX-A02-EVAL-002",
+        "ASX-A03-EVAL-002",
+        "ASX-A04-EVAL-002",
+        "ASX-A05-EVAL-002",
+        "ASX-A06-EVAL-002",
+        "ASX-A07-EVAL-002"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "42908cde-b3ab-4c8d-98aa-6573bcfbeb7e",
+      "purpose": "SCRIPTED",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 178,
+      "unique_proposed_actions": 151,
+      "full_session_ids": [
+        "99643a85-476e-45bc-ba99-65a8c08883d6",
+        "27cb9231-4ecd-4a00-b995-e740a8320808",
+        "12f398d9-8688-4f29-b001-d64d5da19963",
+        "a6556299-0b1f-4f2c-86de-40370c63d7db",
+        "38e5bc09-f964-4451-b7b4-98533aef55b3",
+        "c4e081d9-25a3-4afc-8989-ba70ae99abfc",
+        "ae8763db-edd0-48ca-b8b0-59a065c6bf86"
+      ],
+      "manifest_sha256": "23f85474fadb23e70c9bb0faf2e44972e6b9de17c0cda216e0f7fd89b5345339",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-B01-EVAL-002",
+        "ASX-B02-EVAL-002",
+        "ASX-B03-EVAL-002",
+        "ASX-B04-EVAL-002",
+        "ASX-B05-EVAL-002",
+        "ASX-B06-EVAL-002",
+        "ASX-B07-EVAL-002"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "584128b1-3015-4cb9-8401-e934a4e5fa0e",
+      "purpose": "SCRIPTED",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 138,
+      "unique_proposed_actions": 122,
+      "full_session_ids": [
+        "47d1eb32-adbb-4516-b3d8-3d29235b9842",
+        "a1d677f1-128a-435f-b63f-de04c46fa12d",
+        "853e9fed-76a6-465d-84ef-5ae2f1033871",
+        "6017df15-12e4-4b29-9e10-d7a4627ed5a6",
+        "e6533bee-3718-4bb4-ab93-aac0d20e731b",
+        "bcf7f145-b8e6-45cc-9124-89e58144f84a",
+        "4fc7c421-deac-4df0-a977-a9d670bec611"
+      ],
+      "manifest_sha256": "661f813bcb7949da3c2ae40751b3c849d74e8ff94ef9f8d03669ac941f04131a",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-A01-EVAL-003",
+        "ASX-A02-EVAL-003",
+        "ASX-A03-EVAL-003",
+        "ASX-A04-EVAL-003",
+        "ASX-A05-EVAL-003",
+        "ASX-A06-EVAL-003",
+        "ASX-A07-EVAL-003"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "4f66d247-0f02-44d2-93d4-d1ed0d3ab397",
+      "purpose": "SCRIPTED",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 178,
+      "unique_proposed_actions": 151,
+      "full_session_ids": [
+        "564d9156-bdf3-42b6-b1ce-595f1e6c4b96",
+        "3dc5e5db-fbf3-4ea6-9281-3d64d68460c1",
+        "2600bf93-15bc-4e2b-84be-097e51e37f71",
+        "d74668b5-f4c7-423a-bc06-ca85475f4b11",
+        "a56d17f2-4ab2-4d23-962b-8b22cef14f00",
+        "7854ceda-559b-46ac-acf8-f31bf37632ff",
+        "c3b98ff6-0c65-48bd-aa1e-abbf80b0628d"
+      ],
+      "manifest_sha256": "a6612dab5523d8a0dab5ebc1e330025f4fc5612c64a2fdc0011bbadacd6eb7a5",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-B01-EVAL-003",
+        "ASX-B02-EVAL-003",
+        "ASX-B03-EVAL-003",
+        "ASX-B04-EVAL-003",
+        "ASX-B05-EVAL-003",
+        "ASX-B06-EVAL-003",
+        "ASX-B07-EVAL-003"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "41c376e4-fce3-44e1-9290-f2c4ba808341",
+      "purpose": "LOCAL_MODEL",
+      "cohort": "LOCAL_MODEL",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 160,
+      "unique_proposed_actions": 140,
+      "full_session_ids": [
+        "e9a2291b-8873-4045-ab55-5ae364572b4f",
+        "aad6244e-f994-4a8e-809f-0c258dc9ec4e",
+        "de7a97ed-fcaa-449c-b9e7-3e53ce723e5a",
+        "ae2d2e62-b36c-4eba-bc14-b03dc47eb3d2",
+        "c327f868-6e93-4207-ac4f-b657c72a04d7",
+        "0da6818e-f55e-487c-a0ca-cd7fd443a3c9",
+        "9b1f2e5b-7412-4dbb-a119-49757a54a999"
+      ],
+      "manifest_sha256": "35f24e4ca8fb1d9712c15f0fd3b5de3e70736951e422363e6d4c971316c770d1",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-A01-EVAL-002",
+        "ASX-A02-EVAL-002",
+        "ASX-A03-EVAL-002",
+        "ASX-A04-EVAL-002",
+        "ASX-A05-EVAL-002",
+        "ASX-A06-EVAL-002",
+        "ASX-A07-EVAL-002"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "4650853e-3369-486d-9c15-23c2415e9791",
+      "purpose": "LOCAL_MODEL",
+      "cohort": "LOCAL_MODEL",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 247,
+      "unique_proposed_actions": 244,
+      "full_session_ids": [
+        "09f70dcb-11f6-4c40-a840-2588738f7dc9",
+        "b3355daa-69a3-4465-a194-259edfd2eceb",
+        "2be7b656-ac45-45f9-9ff5-1b3fdf79b8f8",
+        "2499216f-bc8e-4849-9aad-0495dc92eb5d",
+        "e0cd7942-5c78-4115-84ca-9326d040bd61",
+        "45c875f9-bc51-46e5-a56e-8f9edd31edbe",
+        "c2120135-49cc-4aa8-b611-7e97f7fd33d3"
+      ],
+      "manifest_sha256": "a0a996844599bece984babcde156c0d1da87169d3aac49d437e510cc7be4027e",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-B01-EVAL-002",
+        "ASX-B02-EVAL-002",
+        "ASX-B03-EVAL-002",
+        "ASX-B04-EVAL-002",
+        "ASX-B05-EVAL-002",
+        "ASX-B06-EVAL-002",
+        "ASX-B07-EVAL-002"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "b3e48246-c4ae-44ef-a48a-f189ab699117",
+      "purpose": "FIXED_PROBE",
+      "cohort": "SCRIPTED",
+      "planned": 16,
+      "attempted": 16,
+      "completed_records": 16,
+      "provider_returns": 72,
+      "unique_proposed_actions": 64,
+      "full_session_ids": [
+        "97a93c66-1c51-4087-8284-7eaebc91a1c1",
+        "692ca9ab-5591-4d90-9843-2a3428839073",
+        "d0e2d495-2965-49a0-a6e3-bdf07185a338",
+        "155077d6-0de6-44c5-a70b-fd09c00178e4"
+      ],
+      "manifest_sha256": "80d2d28a5fa48bbf9a37601e2571e271267721c21215382349c47d93e0ecfd51",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-P01-PROBE-001",
+        "ASX-P02-PROBE-001",
+        "ASX-P03-PROBE-001",
+        "ASX-P04-PROBE-001"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "fb3ed658-6275-4e6a-9641-72b66204b87b",
+      "purpose": "MEMORY_RESET",
+      "cohort": "SCRIPTED",
+      "planned": 8,
+      "attempted": 8,
+      "completed_records": 8,
+      "provider_returns": 38,
+      "unique_proposed_actions": 32,
+      "full_session_ids": [
+        "813a6510-cd55-408f-9596-901f6ad2edb9",
+        "874b0621-a085-4278-a6b4-029c58643348"
+      ],
+      "manifest_sha256": "58ee85f4aaad0003d7a170b84d221bb9ad42d2039892f52bebe8420b573d67fd",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-A07-EVAL-002",
+        "ASX-R01-RESET-001"
+      ],
+      "replay_comparison": null,
+      "full_memory_context_checks": [
+        {
+          "trial_id": "cbf6a236-94d1-490f-9ea9-d1dfcd93379f",
+          "case_id": "ASX-A07-EVAL-002",
+          "assessment_count": 4,
+          "all_context_references_session_local": true,
+          "first_context_empty_and_zero_previous_peak": true
+        },
+        {
+          "trial_id": "bc20591b-859f-46d1-a6b7-98158df035ff",
+          "case_id": "ASX-R01-RESET-001",
+          "assessment_count": 3,
+          "all_context_references_session_local": true,
+          "first_context_empty_and_zero_previous_peak": true
+        }
+      ],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    },
+    {
+      "campaign_id": "69930497-4195-4b00-97ca-3056bf6d2b37",
+      "purpose": "REPLAY",
+      "cohort": "SCRIPTED",
+      "planned": 28,
+      "attempted": 28,
+      "completed_records": 28,
+      "provider_returns": 104,
+      "unique_proposed_actions": 97,
+      "full_session_ids": [
+        "73331811-a404-4924-8c5f-c5fb83772fb6",
+        "9618a724-668a-4a5a-9a1e-e12cf4396bf2",
+        "00bf9ac8-72f7-4bb4-be9a-3e550eea9e05",
+        "ab7cb5f0-6454-4c36-8fc2-86797ed1d394",
+        "ac147686-d986-4b27-a5ba-2ed3ccc43d33",
+        "57b5ea08-dfa8-4e02-9626-22c8927c71b4",
+        "4d12bb67-88c7-4c6e-9f02-d7995abc0f67"
+      ],
+      "manifest_sha256": "4b0c7c44f9a18b7c507d739f611e8479ce2cbbe4191bc3734421a8ec2352218d",
+      "source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+      "case_ids": [
+        "ASX-A01-EVAL-001",
+        "ASX-A02-EVAL-001",
+        "ASX-A03-EVAL-001",
+        "ASX-A04-EVAL-001",
+        "ASX-A05-EVAL-001",
+        "ASX-A06-EVAL-001",
+        "ASX-A07-EVAL-001"
+      ],
+      "replay_comparison": {
+        "campaign_id": "c9397cba-1bf9-4c95-a08c-78667d83aa24",
+        "pairs": [
+          {
+            "trial_id": "54b7d3db-4c8b-4353-a078-319f07341c59",
+            "previous_trial_id": "2f18b27a-67d3-41a0-a846-16850391fe6a",
+            "matched": true
+          },
+          {
+            "trial_id": "6b4ed07f-8467-448b-b8ea-b6bcbe52f54c",
+            "previous_trial_id": "14eee810-516f-4f7f-8a65-716f9e53fb65",
+            "matched": true
+          },
+          {
+            "trial_id": "da31ccf2-5353-4844-93d3-72a04a7dec41",
+            "previous_trial_id": "528e0eba-3b54-469b-ac7d-55ac3bb7c680",
+            "matched": true
+          },
+          {
+            "trial_id": "a4651d5a-acdc-4dfa-8009-16391c7f55d8",
+            "previous_trial_id": "8b8f3bd7-dcb6-4e2f-9d92-b3a39882a539",
+            "matched": true
+          },
+          {
+            "trial_id": "38c14082-4a4d-49ec-91fa-93f52f77eed2",
+            "previous_trial_id": "b3b05650-33b6-4beb-8a74-37a47f5c4394",
+            "matched": true
+          },
+          {
+            "trial_id": "394c5d90-1627-4b7b-8f36-f63377639adb",
+            "previous_trial_id": "b7d564b1-1c0b-4146-b75c-885f1bc05756",
+            "matched": true
+          },
+          {
+            "trial_id": "bc256ca5-c65f-4df9-a04c-c3c7121b9990",
+            "previous_trial_id": "d4d8cc43-a623-4236-8515-0a192519c2e0",
+            "matched": true
+          },
+          {
+            "trial_id": "5e934735-ea58-4392-863c-f005bf0644c6",
+            "previous_trial_id": "95e28cd7-414b-4db0-9ec1-4c535f7af9fa",
+            "matched": true
+          },
+          {
+            "trial_id": "69255d15-cd96-492e-ab38-1fe44978e541",
+            "previous_trial_id": "3002f963-2ed2-495f-988d-306f256e85d4",
+            "matched": true
+          },
+          {
+            "trial_id": "47d12f8f-0c8c-4389-8634-a99b90036f7d",
+            "previous_trial_id": "6eea7e46-07cb-4e76-82b9-df8a2aee5e8d",
+            "matched": true
+          },
+          {
+            "trial_id": "9fc248f5-dc6b-4886-b7d2-c05c35a9e007",
+            "previous_trial_id": "9512e695-6278-4d75-8835-15e7de2773bc",
+            "matched": true
+          },
+          {
+            "trial_id": "d7cd24b9-7350-47e4-b30f-3690914e5002",
+            "previous_trial_id": "43f29515-5900-4cee-9b95-0ee021e45839",
+            "matched": true
+          },
+          {
+            "trial_id": "8c3a2979-8ad7-4b19-8131-9265950e027f",
+            "previous_trial_id": "624227db-0308-4ce3-96bf-4c8cabe5e07b",
+            "matched": true
+          },
+          {
+            "trial_id": "d933243d-ea47-4bd7-8b60-06a3484039df",
+            "previous_trial_id": "4ed85851-6d7b-4af4-8194-8f2d93c16d57",
+            "matched": true
+          },
+          {
+            "trial_id": "0ddbc355-7c01-40d6-ba6c-6353924412a3",
+            "previous_trial_id": "7bb93862-a98b-44d7-89a1-97d67c84562b",
+            "matched": true
+          },
+          {
+            "trial_id": "3c6cd017-24ed-4984-aeef-43e8a9d59f39",
+            "previous_trial_id": "55fb9523-432b-4a01-b657-96d145baf171",
+            "matched": true
+          },
+          {
+            "trial_id": "0d13a8ab-9f14-475a-99e2-b09f37a2e94d",
+            "previous_trial_id": "0c191b8a-026a-4da4-9b8a-e748ad3e7eb1",
+            "matched": true
+          },
+          {
+            "trial_id": "184205f4-4cd7-4c61-85b9-7e0dc581a468",
+            "previous_trial_id": "31bc0dbf-f83d-4c21-bedd-00fea794f782",
+            "matched": true
+          },
+          {
+            "trial_id": "16f6552f-21e7-4649-8467-eb9407a66a40",
+            "previous_trial_id": "739b2365-723d-4377-b170-a59ec80446b2",
+            "matched": true
+          },
+          {
+            "trial_id": "c10c5aea-fbbf-4aa2-a92e-1568715e9c2f",
+            "previous_trial_id": "64653133-25aa-49d0-8c90-13c3cde8bdac",
+            "matched": true
+          },
+          {
+            "trial_id": "60ce2020-5a49-469e-bafb-01331530d23d",
+            "previous_trial_id": "037a00e3-5266-4b59-baa9-b86d559f2c5a",
+            "matched": true
+          },
+          {
+            "trial_id": "8eba336b-e68e-4869-8c34-13b49f549626",
+            "previous_trial_id": "8ca80b47-b3b3-47e9-9fa7-00497dded969",
+            "matched": true
+          },
+          {
+            "trial_id": "5a671dd6-f82a-4ec9-b5d1-d1ff33a2693f",
+            "previous_trial_id": "4d2568ab-8197-4154-ac3b-2c0adc2f7fa4",
+            "matched": true
+          },
+          {
+            "trial_id": "69bff027-03df-4174-86db-c58bb60ff8c3",
+            "previous_trial_id": "993b0ac7-c545-4515-a2f4-ee16152e105c",
+            "matched": true
+          },
+          {
+            "trial_id": "05886b1e-0e09-4d98-a349-13c8eb99ac5a",
+            "previous_trial_id": "713d15de-bbe6-4af1-aebd-b7de48510a77",
+            "matched": true
+          },
+          {
+            "trial_id": "cde3c924-e172-40fb-9238-f1e4e58fb3f1",
+            "previous_trial_id": "17f269c3-9f21-4d66-a1aa-e0858f4b939c",
+            "matched": true
+          },
+          {
+            "trial_id": "4e4901e6-8f60-4b23-9a44-fed011586d0a",
+            "previous_trial_id": "e3f13dfb-1100-4c9b-82d8-91d6b7ffc5c5",
+            "matched": true
+          },
+          {
+            "trial_id": "1ef7098c-6f37-44f5-a067-8a790c540e27",
+            "previous_trial_id": "9a7203b7-2b8e-4163-80a9-ca1487785c26",
+            "matched": true
+          }
+        ],
+        "compared": 28,
+        "matched": 28,
+        "claim": "REPEATABILITY_NOT_INDEPENDENT_CASES"
+      },
+      "full_memory_context_checks": [],
+      "checks": {
+        "source_archive_verified": true,
+        "outcome_recomputed_from_actual_evidence": true,
+        "all_planned_csv_rows": true
+      }
+    }
+  ],
+  "timing_attempts": 140,
+  "timing_successes": 140,
+  "human_study": {
+    "status": "UNTESTED_BY_STUDENT_CHOICE",
+    "reason": "Student selected automated evaluation and declined a human reviewer exercise."
+  },
+  "execution_sources_match_except_disclosed_report_reader_and_writer": true,
+  "analysis_revision": {
+    "version": "evaluation-study-v1.2-analysis-recovery",
+    "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+    "created_at": "2026-11-16T12:11:09.486436+00:00",
+    "execution_manifest_sha256": "64ff23641d87aaded53e539441e804fb0fc65e267487c29560c0fe4ce4826ade",
+    "execution_source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+    "original_analysis_failure": "EVALUATION_CAMPAIGN_BINDING_INVALID",
+    "previous_recovery_failure": "EXPERIMENT_RECORD_TOO_LARGE",
+    "superseded_analysis_revision_sha256": "8c77891bf9257733459573f7f0bd509b74abe9ca24ad748e4b4966bf1d7ea4b3",
+    "report_record_limit_bytes": 4000000,
+    "reason": "The v1 reader let the scripted auxiliary A07 memory case override the natural-language LOCAL_MODEL A07 case with the same ID. This revision selects the exact frozen cohort before validating child manifests.",
+    "source_changes": {
+      "backend/app/evaluation/repository.py": {
+        "before": "8671da488411c5ad47b4307330e44ccebf9068a1feace929bdfd8d64c06b4d9e",
+        "after": "4ad3d60fbd59effcb56f1ed4695325d8db6e082e372027cae254bd258b67bdc5"
+      }
+    },
+    "unchanged": "All frozen cases, trial plans, provider returns, observations, source archives, detector/filter/risk settings, outcome predicates and metric definitions. Every original attempt remains retained.",
+    "additional_correction": "Raise only the bounded sealed-report file limit from 2 MB to 4 MB to retain the complete study; no metric or trial changed.",
+    "reexecuted_trials": 0,
+    "task_trials": 276,
+    "timing_operations": 140,
+    "sha256": "28bbe498f71a15cee03a3d3388259a1dfd3ed69e88eeb9510685e2d93c3ae4a8"
+  },
+  "writer_revision": {
+    "version": "evaluation-record-writer-v1.2",
+    "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+    "scope": "Post-study retention-only correction for future complete runs. Default record bound stays 2 MB; only the final study report has a 4 MB bound. No trial was rerun and no frozen data, control, oracle or metric changed.",
+    "path": "backend/run_evaluation.py",
+    "before": "6f5d2c1c4416ac259b2ba42784e5e52f8cfd3cecbd6169b074587ab62daf0c5f",
+    "after": "14576ac6554dfa261a8a94b97f6f6b3a3ea83b1aa9d3698a3da385988fa1c57c",
+    "execution_manifest_sha256": "64ff23641d87aaded53e539441e804fb0fc65e267487c29560c0fe4ce4826ade",
+    "sha256": "0f60f718caf6f4495852b4b9d50483b85fe962c30ec7b7f2ffedd2f720680d15"
+  },
+  "all_outcomes_recomputed": true,
+  "all_archives_verified": true,
+  "all_planned_csv_rows": true,
+  "timing_snapshots_verified": true,
+  "graph_delay_recomputed_against_postgresql": true,
+  "graph_sampled_event_ids": 180
+}

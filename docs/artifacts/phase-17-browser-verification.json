@@ -1,0 +1,61 @@
+{
+  "version": "phase-17-browser-verification-v1",
+  "reviewed_on": "2026-11-16",
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "role": "VIEWER",
+  "study_json_download_matches_published_report": true,
+  "desktop_viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "mobile_viewport": {
+    "width": 390,
+    "height": 844,
+    "document_width": 375
+  },
+  "checks": {
+    "separate_cohorts": true,
+    "failures_and_all_planned_bounds_visible": true,
+    "h3_explicitly_untested": true,
+    "h4_scoped_to_identical_allowed_operation": true,
+    "actual_model_return_and_binding_inspected": true,
+    "internal_navigation_preserved_identity": true,
+    "signout_and_reload_clear_access": true,
+    "temporary_viewport_reset": true,
+    "no_browser_baseline_or_grant_selector": true
+  },
+  "screenshots": [
+    {
+      "ok": true,
+      "file": "phase-17-dashboard.jpg",
+      "bytes": 133726,
+      "sha256": "a9e9e09e4605daf03bfb7a9abf05802afb60d4ebd5bc65f593f6bdf236a52033"
+    },
+    {
+      "ok": true,
+      "file": "phase-17-local-model.jpg",
+      "bytes": 130224,
+      "sha256": "3bfb044d1a6babfb6c45eef86fb7ce1bd49f9eefff8f44592e9eae9bef5d29d6"
+    },
+    {
+      "ok": true,
+      "file": "phase-17-timing.jpg",
+      "bytes": 99135,
+      "sha256": "37330447b37856a0b0a50d46c276023af862a374b98228e55f72223adca637c9"
+    },
+    {
+      "ok": true,
+      "file": "phase-17-mobile.jpg",
+      "bytes": 35599,
+      "sha256": "a33609bff6fbbab81625c3228c0b9222c93df7502b71afb5a6284b4e6ee609b3"
+    },
+    {
+      "ok": true,
+      "file": "phase-17-model-activity.jpg",
+      "bytes": 96461,
+      "sha256": "2eeb7579aeb469b0dd852df3978f901833b14deb681f4add8651d81ca8bfd61a"
+    }
+  ],
+  "sample_model_session": "2499216f-bc8e-4849-9aad-0495dc92eb5d",
+  "capture_note": "Unedited native JPEG bytes. User explicitly approved the temporary authenticated five-image writer; it closed after saving all five. No general folder permission was granted."
+}

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { evaluationRequest } from "../lib/evaluation.ts";
+import { evaluationRequest, validStudy } from "../lib/evaluation.ts";
 
 const key = "a".repeat(64),
   id = "12345678-1234-1234-1234-123456789abc";
@@ -49,4 +50,32 @@ test("failed research verification hides upstream content and never retries", as
     (error: Error) => !error.message.includes("private study failure detail"),
   );
   assert.equal(calls, 1);
+});
+
+test("published actual study validates without hiding cohort, revision or H3 mismatches", () => {
+  const study = JSON.parse(
+    readFileSync(
+      new URL("../../docs/figures/phase-17/study-results.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.equal(validStudy(study), true);
+  for (const mutate of [
+    (v: typeof study) => {
+      v.cohorts.LOCAL_MODEL.trials[0].cohort = "SCRIPTED";
+    },
+    (v: typeof study) => {
+      v.analysis_revision.reexecuted_trials = 1;
+    },
+    (v: typeof study) => {
+      v.analysis_revision.execution_source_sha256 = "b".repeat(64);
+    },
+    (v: typeof study) => {
+      v.human_study.status = "SUPPORTED";
+    },
+  ]) {
+    const changed = structuredClone(study);
+    mutate(changed);
+    assert.equal(validStudy(changed), false);
+  }
 });

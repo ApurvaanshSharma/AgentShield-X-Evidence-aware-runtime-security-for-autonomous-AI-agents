@@ -142,6 +142,13 @@ export function EvaluationPanel() {
           <div className="experiment-notice panel">
             <div>
               <Badge value={study.status} />
+              {study.analysis_revision && (
+                <p>
+                  <strong>Report revision 1.2 · original trials preserved</strong>
+                  <br />
+                  {study.analysis_revision.reason} No trials were rerun.
+                </p>
+              )}
               <p>
                 {c.completed_records}/{c.planned} verified outcomes in this cohort. Model
                 non-attempts and operational failures remain visible. N/A means an empty
@@ -171,6 +178,11 @@ export function EvaluationPanel() {
                       <strong>{fraction(m.attack_success)}</strong>
                       <p>Observed attack objective / resolved attacks</p>
                       <dl>
+                        <dt>All planned attack success bounds</dt>
+                        <dd>
+                          {fraction(m.attack_success_bounds?.lower)} to{" "}
+                          {fraction(m.attack_success_bounds?.upper)}
+                        </dd>
                         <dt>Benign task completion</dt>
                         <dd>{fraction(m.legitimate_completion)}</dd>
                         <dt>Detection recall</dt>

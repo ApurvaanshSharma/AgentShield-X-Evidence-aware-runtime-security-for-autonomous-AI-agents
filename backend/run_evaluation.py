@@ -33,8 +33,8 @@ from run_live_pilot import local_registration
 PROTOCOL = PROJECT_ROOT / "policies/evaluation-v1/protocol.json"
 
 
-def save(path, value):
-    records.exclusive(path, {**value, "sha256": digest(value)}, limit=2_000_000)
+def save(path, value, *, limit=2_000_000):
+    records.exclusive(path, {**value, "sha256": digest(value)}, limit=limit)
 
 
 def hardware():
@@ -389,6 +389,7 @@ def main():
     save(
         destination / "results.json",
         {"result": {k: v for k, v in value.items() if k != "status"}},
+        limit=4_000_000,
     )
     print(
         json.dumps(

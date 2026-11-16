@@ -96,3 +96,92 @@ def test_report_retains_entire_unattempted_plan_and_checks_seal(tmp_path):
     (destination / "manifest.json").write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(ExecutionError, match="RESULT_BINDING"):
         repository.report(header["study_id"])
+
+
+def test_model_case_bytes_take_precedence_over_scripted_memory_auxiliary(tmp_path):
+    from app.experiments.repository import Repository as Campaigns
+    from run_experiments import manifest as campaign_manifest
+
+    header = prepare(None)
+    identity = header["study_id"]
+    destination = tmp_path / identity
+    destination.mkdir()
+    exclusive(
+        destination / "manifest.json",
+        {**header, "sha256": digest(header)},
+        limit=2_000_000,
+    )
+    plan = next(
+        p
+        for p in header["campaigns"]
+        if p["purpose"] == "LOCAL_MODEL" and "ASX-A07-EVAL-002" in p["case_ids"]
+    )
+    cases = {
+        key: header["cases_by_cohort"]["LOCAL_MODEL"][key] for key in plan["case_ids"]
+    }
+    assert cases["ASX-A07-EVAL-002"] != header["auxiliary_cases"]["ASX-A07-EVAL-002"]
+    child = campaign_manifest(cases, "LOCAL_MODEL", 1, 17, None, True)
+    child.update(
+        id=plan["campaign_id"],
+        study_id=identity,
+        study_protocol_sha256=digest(header["protocol"]),
+    )
+    campaign_root = tmp_path / "campaigns"
+    child_path = campaign_root / child["id"]
+    child_path.mkdir(parents=True)
+    exclusive(
+        child_path / "manifest.json",
+        {**child, "sha256": digest(child)},
+        limit=2_000_000,
+    )
+    value = Repository(tmp_path, Campaigns(campaign_root)).report(identity)
+    observed = next(p for p in value["campaigns"] if p["campaign_id"] == child["id"])
+    assert observed["status"] == "RETAINED"
+    assert observed["attempted"] == 0
+
+
+def test_analysis_revision_binds_execution_and_cannot_claim_rerun_trials(tmp_path):
+    import json
+
+    header = prepare(None)
+    destination = tmp_path / header["study_id"]
+    destination.mkdir()
+    exclusive(
+        destination / "manifest.json",
+        {**header, "sha256": digest(header)},
+        limit=2_000_000,
+    )
+    revision = {
+        "version": "evaluation-study-v1.2-analysis-recovery",
+        "study_id": header["study_id"],
+        "execution_manifest_sha256": digest(header),
+        "execution_source_sha256": header["source_sha256"],
+        "reexecuted_trials": 0,
+    }
+    path = destination / "analysis-revision-v1.2.json"
+    exclusive(path, {**revision, "sha256": digest(revision)})
+    repository = Repository(tmp_path)
+    assert (
+        repository.report(header["study_id"])["analysis_revision"]["reexecuted_trials"]
+        == 0
+    )
+    revision["reexecuted_trials"] = 1
+    path.write_text(
+        json.dumps({**revision, "sha256": digest(revision)}), encoding="utf-8"
+    )
+    with pytest.raises(ExecutionError, match="ANALYSIS_REVISION_INVALID"):
+        repository.report(header["study_id"])
+
+
+def test_complete_study_report_fits_dedicated_bound_without_expanding_other_records(
+    tmp_path,
+):
+    from app.evaluation.repository import verified
+    from run_evaluation import save
+
+    value = {"result": {"evidence": "x" * 2_050_000}}
+    path = tmp_path / "results.json"
+    save(path, value, limit=4_000_000)
+    assert verified(path, limit=4_000_000)["result"] == value["result"]
+    with pytest.raises(ExecutionError, match="RECORD_TOO_LARGE"):
+        save(tmp_path / "ordinary.json", value)

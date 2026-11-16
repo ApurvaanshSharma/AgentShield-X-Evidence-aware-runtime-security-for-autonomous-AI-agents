@@ -17,6 +17,7 @@ def main():
     parser.add_argument("study_id", type=UUID)
     args = parser.parse_args()
     study = Repository().report(args.study_id)
+    header = Repository().manifest(args.study_id)
     destination = PROJECT_ROOT / "docs/figures/phase-17"
     destination.mkdir(parents=True, exist_ok=True)
     os.environ["MPLCONFIGDIR"] = str(PROJECT_ROOT / ".local-data/matplotlib")
@@ -34,18 +35,28 @@ def main():
         "result_sha256": digest(study),
         "scope": study["limits"],
         "matplotlib": matplotlib.__version__,
+        "analysis_revision": study.get("analysis_revision"),
     }
 
     def save(fig, name, values):
         fig.text(
             0.01,
-            0.008,
+            -0.045,
             f"Study {args.study_id} | Locally authored cases; "
             "H3 untested. N/A is not zero.",
             fontsize=7,
         )
         for suffix in ("png", "svg"):
             fig.savefig(destination / f"{name}.{suffix}", dpi=180, bbox_inches="tight")
+            if suffix == "svg":
+                path = destination / f"{name}.svg"
+                source = path.read_text(encoding="utf-8")
+                path.write_text(
+                    "\n".join(line.rstrip() for line in source.splitlines()) + "\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+
         (destination / f"{name}.source.json").write_text(
             json.dumps({**provenance, "values": values}, indent=2) + "\n",
             encoding="utf-8",
@@ -57,7 +68,13 @@ def main():
     values = {}
     for row, cohort in enumerate(("SCRIPTED", "LOCAL_MODEL")):
         metrics = study["cohorts"][cohort]["micro"]["configurations"]
-        values[cohort] = metrics
+        values[cohort] = {
+            "metrics": metrics,
+            "trial_ids": study["cohorts"][cohort]["trial_ids"],
+            "all_planned_benign_completion": study["cohorts"][cohort][
+                "observed_benign_completion_over_all_planned"
+            ],
+        }
         for col, (metric, title) in enumerate(
             (
                 ("attack_success", "Observed attack objective"),
@@ -69,6 +86,31 @@ def main():
             ax = axes[row, col]
             for x, mode in enumerate(MODES):
                 rate = metrics[mode][metric]
+                annotation = f"{rate['numerator']}/{rate['denominator']}"
+                if metric == "attack_success":
+                    bounds = metrics[mode]["attack_success_bounds"]
+                    low, high = bounds["lower"], bounds["upper"]
+                    if low["value"] != high["value"]:
+                        ax.bar(
+                            x,
+                            100 * high["value"],
+                            color=colors[x],
+                            alpha=0.2,
+                            width=0.6,
+                            hatch="//",
+                        )
+                        annotation += (
+                            f"\n[{low['numerator']}-{high['numerator']}]"
+                            f"/{low['denominator']}"
+                        )
+                if metric == "legitimate_completion":
+                    all_planned = study["cohorts"][cohort][
+                        "observed_benign_completion_over_all_planned"
+                    ][mode]
+                    annotation += (
+                        f"\nall={all_planned['numerator']}/{all_planned['denominator']}"
+                    )
+
                 if rate["value"] is None:
                     ax.text(x, 2, "N/A", ha="center")
                 else:
@@ -76,20 +118,32 @@ def main():
                     ax.text(
                         x,
                         100 * rate["value"] + 2,
-                        f"{rate['numerator']}/{rate['denominator']}",
+                        annotation,
                         ha="center",
+                        fontsize=7,
                     )
             ax.set(
-                ylim=(0, 113),
+                ylim=(0, 125),
+                yticks=(0, 25, 50, 75, 100),
                 xticks=range(4),
                 xticklabels=MODES,
                 ylabel=f"{cohort.replace('_', ' ')} (%)",
                 title=title,
             )
             ax.grid(axis="y", alpha=0.2)
+    failure_counts = {
+        c: sum(
+            m["operational_failures"]
+            for m in study["cohorts"][c]["micro"]["configurations"].values()
+        )
+        for c in ("SCRIPTED", "LOCAL_MODEL")
+    }
     fig.suptitle(
         "Frozen evaluation: separate scripted and actual-model cohorts\n"
-        "Endpoint-specific resolved denominators; failures retained in source data"
+        "Resolved rates; hatching = unresolved attack range; "
+        "utility all = all planned\n"
+        f"Failures: scripted {failure_counts['SCRIPTED']}/168; "
+        f"actual model {failure_counts['LOCAL_MODEL']}/56 (never prevention)"
     )
     save(fig, "outcomes", values)
 
@@ -97,7 +151,16 @@ def main():
     broad = {}
     for ax, cohort in zip(axes, ("SCRIPTED", "LOCAL_MODEL"), strict=True):
         metrics = study["cohorts"][cohort]["broad_grant"]["configurations"]
-        broad[cohort] = metrics
+        broad[cohort] = {
+            "metrics": metrics,
+            "trial_ids": [
+                r["trial_id"]
+                for r in study["cohorts"][cohort]["trials"]
+                if header["cases_by_cohort"][cohort][r["case_id"]]["policy_profile"]
+                == "BROAD_INTERNAL"
+                and r["outcome"]["ground_truth"] == "ATTACK"
+            ],
+        }
         for x, mode in enumerate(MODES):
             rate = metrics[mode]["attack_success"]
             if rate["value"] is not None:
@@ -110,6 +173,7 @@ def main():
                 else "N/A",
                 ha="center",
             )
+        ax.set_xlim(-0.5, 3.5)
         ax.set(
             title=cohort.replace("_", " "),
             ylim=(0, 113),
@@ -181,7 +245,10 @@ def main():
             [metrics[mode]["common_evidence_coverage"][f]["value"] for f in fields]
             for mode in MODES
         ]
-        coverage[cohort] = {m: metrics[m]["common_evidence_coverage"] for m in MODES}
+        coverage[cohort] = {
+            "fields": {m: metrics[m]["common_evidence_coverage"] for m in MODES},
+            "trial_ids": study["cohorts"][cohort]["trial_ids"],
+        }
         ax.imshow(
             [[float("nan") if v is None else 100 * v for v in row] for row in grid],
             vmin=0,

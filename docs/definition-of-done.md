@@ -84,3 +84,14 @@ The prior Phase14 statements are historical; the student has explicitly accepted
 ## Phase 16 experiment engine review boundary
 
 Phase15 has been accepted. The [Phase16 checklist](phase-16-review.md#student-acceptance-checklist) requires native-only bounded four-mode execution, common planner/tools/containment, actual C hard policy/X full enforcement, frozen listed-source/model/input/oracle bindings, source archives, fresh namespaces, separate real-model/scripted cohorts, retained partial/failure/censored evidence, independently verified actual outcomes, hand-checkable formulas/nulls, unique action versus stage denominators, timing/coverage and all-planned exports. Reproduce36/36scripted outcomes without treating replays as new attacks. Actual browser data/exports, isolated regression/graph/policy/frontend checks, complete current source book and original-row/brief preservation must pass. Source/environment and fixed-probe/timing/research limits remain explicit. The student accepts16; Phase17 cannot start before that acceptance.
+
+## Phase 17 research evaluation review boundary
+
+Phase 16 is accepted. Require the frozen protocol/source checkpoint before first final trial; separate main scripted/model cohorts and all auxiliary denominators; equal actual C/X grants; unchanged detector/filter/risk settings; actual returned-resource/receipt/task witnesses; retained failures/nonattempts/unknowns and all-planned exports. Recompute outcomes, source archives and report seals, verify within-session memory/fresh isolation and normalized replay without claiming independent attack diversity. Report paired H1/H2 coverage, H4's 30 identical allowed-read pairs per mode and predeclared budget, and H3 untested by choice. Preserve overlapping timing/graph-clock limitations.
+
+Publish actual PNG/SVG figures with source IDs/values and a hash manifest; verify the authenticated read-only results UI and separate native cohort labels on desktop/mobile. Require appropriate backend/graph/policy/frontend checks, complete current annotated source, valid documentation links, original brief bytes, all pre-study table rows, private credentials and earlier source books. [The review checklist](phase-17-review.md#student-acceptance-checklist) gates student acceptance. Phase 18 must not start before explicit Phase 17 acceptance; a non-supporting hypothesis is a valid completed research result.
+
+
+## Phase 17 delivery record
+
+The automated checks and actual browser review in the Phase 17 review are complete, including retained negative findings, native-model failures, all-planned bounds, identical-operation timing, explicit untested H3, independent evidence reconstruction, original-row preservation, versioned reporting corrections, source-linked figures and the 326 file current source book. Only the student acceptance checklist remains; Phase 18 has not started. See [the Phase 17 review](phase-17-review.md).
