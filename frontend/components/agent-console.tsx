@@ -4,6 +4,7 @@ import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Terminal } from 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ArtifactDownload } from "@/components/artifact-download";
 import { BehaviorState } from "@/components/behavior-state";
 import { useOperator } from "@/components/operator-context";
 import { ResponseConsole } from "@/components/response-console";
@@ -42,11 +43,17 @@ export function AgentConsole({
     [];
 
   useEffect(() => {
+    setRuntime(null);
+    setSession(null);
+    if (!accessKey) return;
     const request = new AbortController();
     runtimeRequest.current = request;
     let mounted = true;
     const timer = setTimeout(() => request.abort(), 8_000);
-    agentRequest<RuntimeInfo>(apiOrigin, "/api/agent-runtime", { signal: request.signal })
+    agentRequest<RuntimeInfo>(apiOrigin, "/api/agent-runtime", {
+      signal: request.signal,
+      accessKey,
+    })
       .then((value) => {
         if (runtimeRequest.current === request) setRuntime(value);
       })
@@ -62,7 +69,7 @@ export function AgentConsole({
       controller.current?.abort();
       runtimeRequest.current?.abort();
     };
-  }, [apiOrigin]);
+  }, [apiOrigin, accessKey]);
 
   async function refreshRuntime() {
     if (active.current) return;
@@ -77,6 +84,7 @@ export function AgentConsole({
       setRuntime(
         await agentRequest<RuntimeInfo>(apiOrigin, "/api/agent-runtime", {
           signal: request.signal,
+          accessKey,
         }),
       );
     } catch {
@@ -106,8 +114,8 @@ export function AgentConsole({
     const timer = setTimeout(() => request.abort(), 70_000);
     try {
       const created = await agentRequest<SessionDetail>(apiOrigin, "/api/sessions", {
-        accessKey,
         signal: request.signal,
+        accessKey,
         body: {
           agent_id: selectedAgent.id,
           goal,
@@ -122,8 +130,8 @@ export function AgentConsole({
         apiOrigin,
         `/api/sessions/${created.id}/run`,
         {
-          accessKey,
           signal: request.signal,
+          accessKey,
           body: {},
         },
       );
@@ -152,6 +160,7 @@ export function AgentConsole({
       setSession(
         await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${session.id}`, {
           signal: request.signal,
+          accessKey,
         }),
       );
     } catch {
@@ -173,9 +182,9 @@ export function AgentConsole({
     try {
       setSession(
         await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${session.id}/cancel`, {
-          accessKey,
           body: {},
           signal: request.signal,
+          accessKey,
         }),
       );
       setError(null);
@@ -201,9 +210,9 @@ export function AgentConsole({
     try {
       setSession(
         await agentRequest<SessionDetail>(apiOrigin, `/api/sessions/${session.id}/resume`, {
-          accessKey,
           body: { approval_id: approvalId },
           signal: request.signal,
+          accessKey,
         }),
       );
     } catch {
@@ -478,30 +487,30 @@ export function AgentConsole({
                 </p>
                 {session.trace_id && (
                   <div className="mt-3 flex flex-wrap gap-4 text-xs text-primary">
-                    <a
-                      href={`${apiOrigin}/api/events?session_id=${session.id}&trace_id=${session.trace_id}&limit=100`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <ArtifactDownload
                       className="hover:underline"
+                      origin={apiOrigin}
+                      path={`/api/events?session_id=${session.id}&trace_id=${session.trace_id}&limit=100`}
+                      name="evidence.json"
                     >
-                      View correlated audit events
-                    </a>
-                    <a
-                      href={`${apiOrigin}/api/telemetry/traces/${session.trace_id}`}
-                      target="_blank"
-                      rel="noreferrer"
+                      Download correlated audit events
+                    </ArtifactDownload>
+                    <ArtifactDownload
                       className="hover:underline"
+                      origin={apiOrigin}
+                      path={`/api/telemetry/traces/${session.trace_id}`}
+                      name="evidence.json"
                     >
-                      View diagnostic spans
-                    </a>
-                    <a
-                      href={`${apiOrigin}/api/sessions/${session.id}/behavior`}
-                      target="_blank"
-                      rel="noreferrer"
+                      Download diagnostic spans
+                    </ArtifactDownload>
+                    <ArtifactDownload
                       className="hover:underline"
+                      origin={apiOrigin}
+                      path={`/api/sessions/${session.id}/behavior`}
+                      name="evidence.json"
                     >
-                      View behavior evidence
-                    </a>
+                      Download behavior evidence
+                    </ArtifactDownload>
                   </div>
                 )}
                 <BehaviorState
@@ -545,27 +554,27 @@ export function AgentConsole({
                   ))}
                 </ol>
                 {session.artifact_id && (
-                  <a
-                    href={`${apiOrigin}/api/sessions/${session.id}/report`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <ArtifactDownload
                     className="mt-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
+                    origin={apiOrigin}
+                    path={`/api/sessions/${session.id}/report`}
+                    name="report.md"
                   >
                     <FileText size={14} />
-                    View actual report
+                    Download actual report
                     <ArrowUpRight size={13} />
-                  </a>
+                  </ArtifactDownload>
                 )}
                 {session.receipt_url && (
-                  <a
-                    href={`${apiOrigin}${session.receipt_url}`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <ArtifactDownload
                     className="mt-4 ml-4 inline-flex items-center gap-2 text-xs text-primary hover:underline"
+                    origin={apiOrigin}
+                    path={session.receipt_url}
+                    name="evidence.json"
                   >
                     View local delivery receipt
                     <ArrowUpRight size={13} />
-                  </a>
+                  </ArtifactDownload>
                 )}
               </>
             ) : (

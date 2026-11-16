@@ -27,7 +27,7 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 17;
+  phase: 18;
   gateway: {
     version: "gateway-v9";
     mandatory: true;
@@ -600,7 +600,7 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 17 &&
+      value.phase === 18 &&
       record(value.gateway) &&
       value.gateway.version === "gateway-v9" &&
       value.gateway.mandatory === true &&
@@ -716,10 +716,13 @@ export function validSessionDetail(value: unknown): value is SessionDetail {
 export async function agentRequest<T>(
   origin: string,
   path: string,
-  options: { body?: object; signal?: AbortSignal; fetcher?: typeof fetch; accessKey?: string } = {},
+  options: { body?: object; signal?: AbortSignal; fetcher?: typeof fetch; accessKey: string },
 ): Promise<T> {
   if (!path.startsWith("/api/") || path.includes("..") || path.includes("?")) {
     throw new Error("Invalid local API path.");
+  }
+  if (!/^[0-9a-f]{64}$/.test(options.accessKey)) {
+    throw new Error("Sign in to read or change a stored session.");
   }
   const response = await (options.fetcher ?? fetch)(`${getApiOrigin(origin)}${path}`, {
     method: options.body === undefined ? "GET" : "POST",
@@ -730,6 +733,8 @@ export async function agentRequest<T>(
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
     cache: "no-store",
+    credentials: "omit",
+    redirect: "error",
   });
   if (!response.ok) {
     if (response.status === 403)

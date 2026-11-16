@@ -10,7 +10,12 @@ class LocalWriteBoundary:
         self.max_bytes = max_bytes
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST":
+        if scope["type"] != "http" or scope["method"] not in {
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+        }:
             return await self.app(scope, receive, send)
         headers = Headers(scope=scope)
         code, status = None, 400

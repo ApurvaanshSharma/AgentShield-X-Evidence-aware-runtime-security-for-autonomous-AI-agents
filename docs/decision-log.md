@@ -350,3 +350,9 @@ All 276 task trials and 140 timing operations finished before the original repor
 ## Phase 17 acceptance record
 
 On 16 November 2026 the student explicitly stated **“Phase 17 complete.”** after supplying both dashboard cohort views. Phase 17 is accepted and Phase 18 testing and hardening is authorized. Preserve the frozen study, versioned report recovery, 32 actual-model failures, two broad-grant misses and explicit untested H3. Hardening changes are a new implementation version and must not rewrite or improve the accepted research results. Phase 19 remains gated.
+
+## Phase 18 — Default HTTP authentication and measured regression hardening
+
+16 November 2026. After explicit Phase 17 acceptance, review found legacy data reads and graph/telemetry maintenance relying on trusted local access. Apply a shared API boundary: active identity for stored data, ADMIN/ANALYST for mutations, ADMIN for graph rebuild; retain route/service ownership and exact-action guards. Keep only nine exact GET health endpoints public and retain usable API docs. Reject ambiguous/nonlocal Host and duplicate credentials; extend JSON/origin/body limits to all mutation verbs. Replace raw evidence/report links with bounded header-authenticated downloads and carry identity in legacy clients. No migration, grant/rule tuning, model inference or research rerun.
+
+Use optional hash-pinned coverage measurement with all app files in scope, preserving unmeasured child-worker code in the denominator. First full run retained eight failures: six stopped native CAL OPA fixtures and two obsolete viewer 405 expectations. Start only verified owned fixtures; assert viewer 403 and ADMIN 405 for nonexistent write handlers, then rerun the full opted-in suite. Preserve earlier results/source books byte-for-byte. Delivery, actual counts, limits and acceptance gate are in [the Phase 18 review](phase-18-review.md).

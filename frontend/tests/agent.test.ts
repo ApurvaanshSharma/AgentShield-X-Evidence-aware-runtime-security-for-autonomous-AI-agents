@@ -60,6 +60,7 @@ test("accepts explicit provisional coverage without converting null to zero", as
     "http://localhost:8000",
     `/api/sessions/${created.id}`,
     {
+      accessKey: "a".repeat(64),
       fetcher: async () =>
         new Response(JSON.stringify({ ...created, risk_assessments: [provisionalAssessment] })),
     },
@@ -81,6 +82,7 @@ test("rejects invented complete scores and malformed contribution coverage", asy
   ]) {
     await assert.rejects(
       agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        accessKey: "a".repeat(64),
         fetcher: async () =>
           new Response(
             JSON.stringify({
@@ -95,7 +97,7 @@ test("rejects invented complete scores and malformed contribution coverage", asy
 });
 
 const gatewayRuntime = {
-  phase: 17,
+  phase: 18,
   mock_agent_id: created.id,
   setup_ready: true,
   gateway: {
@@ -185,6 +187,7 @@ test("accepts evaluated no-match separately from historical pending sequence", a
     "http://localhost:8000",
     `/api/sessions/${created.id}`,
     {
+      accessKey: "a".repeat(64),
       fetcher: async () => new Response(JSON.stringify(evaluatedSession)),
     },
   );
@@ -208,6 +211,7 @@ test("rejects missing detector evidence and contradictory session risk", async (
   ]) {
     await assert.rejects(
       agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        accessKey: "a".repeat(64),
         fetcher: async () => new Response(JSON.stringify(value)),
       }),
       /invalid agent response/,
@@ -236,6 +240,7 @@ test("rejects cross-session working memory and invented trust labels", async () 
   ]) {
     await assert.rejects(
       agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        accessKey: "a".repeat(64),
         fetcher: async () =>
           new Response(JSON.stringify({ ...evaluatedSession, memory_state: [item] })),
       }),
@@ -249,10 +254,11 @@ test("accepts current runtime only with a mandatory known gateway", async () => 
     "http://localhost:8000",
     "/api/agent-runtime",
     {
+      accessKey: "a".repeat(64),
       fetcher: async () => new Response(JSON.stringify(gatewayRuntime)),
     },
   );
-  assert.equal(result.phase, 17);
+  assert.equal(result.phase, 18);
 });
 
 test("refuses runtime that disables gateway authorization or OPA", async () => {
@@ -264,6 +270,7 @@ test("refuses runtime that disables gateway authorization or OPA", async () => {
   ]) {
     await assert.rejects(
       agentRequest("http://localhost:8000", "/api/agent-runtime", {
+        accessKey: "a".repeat(64),
         fetcher: async () => new Response(JSON.stringify({ ...gatewayRuntime, gateway })),
       }),
       /invalid agent response/,
@@ -274,6 +281,7 @@ test("refuses runtime that disables gateway authorization or OPA", async () => {
 test("does not invent a default role for an unknown runtime identity", async () => {
   await assert.rejects(
     agentRequest("http://localhost:8000", "/api/agent-runtime", {
+      accessKey: "a".repeat(64),
       fetcher: async () =>
         new Response(
           JSON.stringify({
@@ -289,6 +297,7 @@ test("does not invent a default role for an unknown runtime identity", async () 
 test("rejects unknown roles in stored session authorization", async () => {
   await assert.rejects(
     agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+      accessKey: "a".repeat(64),
       fetcher: async () =>
         new Response(
           JSON.stringify({
@@ -305,6 +314,7 @@ test("reports authorization refusal safely without retry or upstream body exposu
   let calls = 0;
   await assert.rejects(
     agentRequest("http://localhost:8000", "/api/sessions", {
+      accessKey: "a".repeat(64),
       body: { goal: "Synthetic permission test" },
       fetcher: async () => {
         calls++;
@@ -319,6 +329,7 @@ test("reports authorization refusal safely without retry or upstream body exposu
 test("sends one explicit JSON command without automatic retries", async () => {
   let calls = 0;
   const result = await agentRequest<{ status: string }>("http://localhost:8000", "/api/sessions", {
+    accessKey: "a".repeat(64),
     body: { goal: "synthetic test" },
     fetcher: async (_input, init) => {
       calls++;
@@ -335,6 +346,7 @@ test("sends one explicit JSON command without automatic retries", async () => {
 test("rejects a successful response with an invalid session contract", async () => {
   await assert.rejects(
     agentRequest("http://localhost:8000", "/api/sessions", {
+      accessKey: "a".repeat(64),
       fetcher: async () => new Response('{"status":"COMPLETED"}', { status: 200 }),
     }),
     /invalid agent response/,
@@ -354,6 +366,7 @@ test("renders no invented public label for an unknown inventory classification",
   };
   await assert.rejects(
     agentRequest("http://localhost:8000", "/api/lab/resources", {
+      accessKey: "a".repeat(64),
       fetcher: async () =>
         new Response(JSON.stringify({ catalog_version: "enterprise-v1", total: 1, items: [item] })),
     }),
@@ -376,6 +389,7 @@ test("accepts actual classified inventory without issuing a command", async () =
     "http://localhost:8000",
     "/api/lab/resources",
     {
+      accessKey: "a".repeat(64),
       fetcher: async (_url, options) => {
         assert.equal(options?.method, "GET");
         return new Response(
@@ -391,6 +405,7 @@ test("does not retry an ambiguous failed command or expose error bodies", async 
   let calls = 0;
   await assert.rejects(
     agentRequest("http://localhost:8000", "/api/sessions", {
+      accessKey: "a".repeat(64),
       body: {},
       fetcher: async () => {
         calls++;
@@ -407,11 +422,17 @@ test("rejects a non-local origin or an unexpected API path before sending", asyn
     throw new Error("must not send");
   };
   await assert.rejects(
-    agentRequest("https://example.com", "/api/sessions", { fetcher }),
+    agentRequest("https://example.com", "/api/sessions", {
+      accessKey: "a".repeat(64),
+      fetcher,
+    }),
     /local HTTP/,
   );
   await assert.rejects(
-    agentRequest("http://localhost:8000", "/api/../outside", { fetcher }),
+    agentRequest("http://localhost:8000", "/api/../outside", {
+      accessKey: "a".repeat(64),
+      fetcher,
+    }),
     /Invalid local/,
   );
 });
@@ -437,6 +458,7 @@ test("accepts stored versioned policy evidence without issuing a command", async
     "http://localhost:8000",
     `/api/sessions/${created.id}`,
     {
+      accessKey: "a".repeat(64),
       fetcher: async (_url, options) => {
         assert.equal(options?.method, "GET");
         return new Response(JSON.stringify({ ...created, events: [event] }));
@@ -449,6 +471,7 @@ test("accepts stored versioned policy evidence without issuing a command", async
 test("refuses malformed policy evidence before rendering a stored event", async () => {
   await assert.rejects(
     agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+      accessKey: "a".repeat(64),
       fetcher: async () =>
         new Response(
           JSON.stringify({
@@ -493,6 +516,7 @@ test("accepts typed correlated evidence without calling a tool", async () => {
     "http://localhost:8000",
     `/api/sessions/${created.id}`,
     {
+      accessKey: "a".repeat(64),
       fetcher: async (_url, options) => {
         assert.equal(options?.method, "GET");
         return new Response(
@@ -513,6 +537,7 @@ test("refuses missing or contradictory event correlation", async () => {
   ]) {
     await assert.rejects(
       agentRequest("http://localhost:8000", `/api/sessions/${created.id}`, {
+        accessKey: "a".repeat(64),
         fetcher: async () => new Response(JSON.stringify({ ...created, events: [event] })),
       }),
       /invalid agent response/,

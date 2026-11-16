@@ -30,6 +30,7 @@ from app.controlled.contracts import ExecutionError
 from app.controlled.sessions import SessionError, SessionManager
 from app.core.config import Settings, get_settings
 from app.core.database import Database, DatabaseUnavailable
+from app.core.http_boundary import LocalHTTPBoundary
 from app.core.local_writes import LocalWriteBoundary
 from app.dashboard.service import Dashboard
 from app.evaluation.repository import Repository as EvaluationRepository
@@ -63,7 +64,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase17 frozen research evaluation and authenticated stored results. "
+            "Phase18 tested local security boundaries and authenticated evidence. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,
@@ -82,6 +83,9 @@ def create_app(
     application.state.experiments = Repository()
     application.state.evaluation = EvaluationRepository()
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
+    application.add_middleware(
+        LocalHTTPBoundary, accounts=application.state.authentication
+    )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
@@ -212,6 +216,12 @@ def create_app(
         logger.error("An unexpected API error occurred: %s", type(_error).__name__)
         return JSONResponse(
             status_code=500,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Referrer-Policy": "no-referrer",
+            },
             content={
                 "error": {
                     "code": "INTERNAL_ERROR",

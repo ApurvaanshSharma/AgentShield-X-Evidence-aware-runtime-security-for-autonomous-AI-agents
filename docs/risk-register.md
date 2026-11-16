@@ -124,3 +124,9 @@ Resolved denominators can exclude operationally unresolved attacks; all-attack b
 ## Phase 17 measured residual risks
 
 Both static and full controls miss the same two broad-grant attacks. The actual 3 Bmodel has 32/56 failures (27 step limits, five deadlines), and all-planned benign completion is 1/7 in A/C/X and 0/7 in B. Report bindings and export bounds also need explicit validation; versioned recovery retains the original execution after those reporting defects. No rule/filter/threshold tuning was used to force supporting results. Human usefulness, cross-session import, ablations, external validity and production performance remain untested/out of scope. See [the Phase 17 review](phase-17-review.md).
+
+## Phase 18 hardening residual risks
+
+Legacy stored-data reads and local maintenance commands now require active application identity and appropriate roles. Literal Host validation and bounded authenticated downloads close the reviewed HTTP gaps. This remains a single-user-machine development system: the account file, database and host administrator are trusted, readiness metadata is public, there is no remote TLS/SSO/multi-tenant isolation or OS security sandbox, and finite local storage/compute can be exhausted. Keep credentials out of URLs and external logs. Native host scripts remain trusted administration, not an exposed API.
+
+Coverage is measured across all app Python files, including untraced child-worker code, and is not a proof of attack coverage. Browser checks and contained-worker effects supplement it. Phase 17's two broad-grant misses and 32 model failures remain accepted research limitations. Closing HTTP access gaps does not claim to repair contextual intent detection. See [the hardening review](phase-18-review.md).

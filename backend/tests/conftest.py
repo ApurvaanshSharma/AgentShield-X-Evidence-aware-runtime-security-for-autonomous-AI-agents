@@ -37,6 +37,7 @@ def isolated_local_accounts(monkeypatch, tmp_path):
     original_client = TestClient.__init__
 
     def client_init(self, *args, **kwargs):
+        kwargs.setdefault("base_url", "http://127.0.0.1:8000")
         kwargs["headers"] = {
             "Authorization": "Bearer " + keys["operator"],
             **kwargs.get("headers", {}),
@@ -58,6 +59,7 @@ def legacy_normal_review_harness(request, monkeypatch, isolated_local_accounts):
             "test_pilot",
             "test_experiment",
             "test_evaluation",
+            "test_hardening",
         )
     ):
         return

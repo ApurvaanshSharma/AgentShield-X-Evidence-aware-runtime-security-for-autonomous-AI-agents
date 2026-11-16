@@ -95,8 +95,9 @@ def test_evaluation_http_is_authenticated_read_only(
     assert client.get("/api/evaluation/studies", headers=viewer).json()["items"] == []
     assert (
         client.post("/api/evaluation/studies", headers=viewer, json={}).status_code
-        == 405
+        == 403
     )
+    assert client.post("/api/evaluation/studies", json={}).status_code == 405
     assert client.post(
         "/api/sessions",
         headers=viewer,

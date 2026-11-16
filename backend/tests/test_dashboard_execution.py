@@ -52,8 +52,9 @@ def test_authentication_viewer_read_and_no_dashboard_write_routes(
     assert result.json()["metrics"]["average_decision_latency_ms"] is None
     assert (
         client.post("/api/dashboard/overview", headers=viewer, json={}).status_code
-        == 405
+        == 403
     )
+    assert client.post("/api/dashboard/overview", json={}).status_code == 405
 
 
 @pytest.mark.parametrize(

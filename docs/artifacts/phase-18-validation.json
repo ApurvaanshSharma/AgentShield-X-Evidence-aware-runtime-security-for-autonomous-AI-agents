@@ -1,0 +1,351 @@
+{
+  "version": "phase-18-validation-v1",
+  "prepared_at": "2026-11-16T16:31:56.659291+00:00",
+  "status": "DELIVERED_FOR_STUDENT_REVIEW",
+  "accepted_phases": "0-17",
+  "phase_19": "NOT_STARTED",
+  "runtime": {
+    "api_version": "0.17.0",
+    "phase": 18,
+    "gateway": "gateway-v9",
+    "executor": "phase14-v1",
+    "database_revision": "0007_attack_simulator",
+    "event_schema": 4,
+    "migration_added": false
+  },
+  "checks": {
+    "backend": {
+      "passed": 481,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 517.86,
+      "command": "coverage run -m pytest --database --lab-services --opa --neo4j -vv --tb=short --durations=10",
+      "scope": "All collected tests, real owned services and disposable PostgreSQL/Neo4j namespaces; synthetic accounts only."
+    },
+    "frontend": {
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "typecheck": "PASS",
+      "biome": "PASS",
+      "production_build": "PASS",
+      "scope": "Typed transport/contract tests plus browser review; no numeric React-component/render coverage claim.",
+      "late_integration_correction": "Human review selected-session read now supplies identity; shared session data client requires accessKey at type checking and validates it before fetch. Frontend tests/types/lint/build rerun after correction."
+    },
+    "opa": {
+      "passed": 43,
+      "failed": 0,
+      "image": "openpolicyagent/opa:1.22.2@sha256:951ed07a3a41f5b02f68bf6f94ba1c952642daa597c89420986fd597eb09e661",
+      "scope": "v3 production grants and authorization/risk/response test files, read-only/no-network ephemeral container."
+    },
+    "ruff": "PASS",
+    "pip_check": "PASS",
+    "initial_full_run": {
+      "passed": 462,
+      "failed": 8,
+      "skipped": 2,
+      "retained_privately": true,
+      "failures": {
+        "native_CAL_OPA_fixtures_stopped": 6,
+        "viewer_mutation_expected_old_405_instead_of_new_403": 2
+      },
+      "resolution": "Start verified existing read-only fixtures; assert VIEWER403 and ADMIN405 for read-only resources; rerun all tests with graph opt-in."
+    },
+    "documentation": {
+      "markdown_files": 87,
+      "local_links": 6100,
+      "heading_anchors": 2854,
+      "complete_current_source_snapshots": 333,
+      "original_brief_bytes_unchanged": true,
+      "historical_phase17_assets_unchanged": true
+    },
+    "secret_scan": {
+      "included_files": 495,
+      "active_private_values_found": 0
+    }
+  },
+  "coverage": {
+    "tool": "coverage.py7.17.3",
+    "scope": "Every backend/app Python module. Native CLIs, migrations, tests, frontend and dependencies are outside this Python denominator. No project omissions or added exclusions. Three statements use coverage default exclusions. Contained child workers do not inherit instrumentation; their untraced source remains included.",
+    "totals": {
+      "covered_lines": 6134,
+      "num_statements": 7049,
+      "percent_covered": 83.46335567520053,
+      "percent_covered_display": "83.46",
+      "missing_lines": 915,
+      "excluded_lines": 3,
+      "percent_statements_covered": 87.0194353809051,
+      "percent_statements_covered_display": "87.02",
+      "num_branches": 2052,
+      "num_partial_branches": 430,
+      "covered_branches": 1462,
+      "missing_branches": 590,
+      "percent_branches_covered": 71.24756335282652,
+      "percent_branches_covered_display": "71.25"
+    },
+    "critical_http_files": {
+      "app/authentication/local.py": {
+        "covered_lines": 69,
+        "num_statements": 70,
+        "percent_covered": 97.82608695652173,
+        "percent_covered_display": "97.83",
+        "missing_lines": 1,
+        "excluded_lines": 0,
+        "percent_statements_covered": 98.57142857142857,
+        "percent_statements_covered_display": "98.57",
+        "num_branches": 22,
+        "num_partial_branches": 1,
+        "covered_branches": 21,
+        "missing_branches": 1,
+        "percent_branches_covered": 95.45454545454545,
+        "percent_branches_covered_display": "95.45"
+      },
+      "app/core/http_boundary.py": {
+        "covered_lines": 44,
+        "num_statements": 44,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100.00",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "percent_statements_covered": 100.0,
+        "percent_statements_covered_display": "100.00",
+        "num_branches": 18,
+        "num_partial_branches": 0,
+        "covered_branches": 18,
+        "missing_branches": 0,
+        "percent_branches_covered": 100.0,
+        "percent_branches_covered_display": "100.00"
+      },
+      "app/core/local_writes.py": {
+        "covered_lines": 34,
+        "num_statements": 34,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100.00",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "percent_statements_covered": 100.0,
+        "percent_statements_covered_display": "100.00",
+        "num_branches": 16,
+        "num_partial_branches": 0,
+        "covered_branches": 16,
+        "missing_branches": 0,
+        "percent_branches_covered": 100.0,
+        "percent_branches_covered_display": "100.00"
+      }
+    },
+    "full_report": "phase-18-coverage.json",
+    "full_report_sha256": "8b6d1d925ad1d9405cbbb2ddc43b875d011d797259711074d2d7e7fbe979518c",
+    "default_exclusion_detail": "Three lines declaring the AgentModelProvider Protocol ellipsis interface; coverage standard defaults."
+  },
+  "live_http_and_browser": {
+    "checked_at": "2026-11-16T16:24:12.826899+00:00",
+    "public_health": {
+      "/api/correlation/health": 200,
+      "/api/graph/health": 200,
+      "/api/health": 200,
+      "/api/health/ready": 200,
+      "/api/lab/health": 200,
+      "/api/policy/health": 200,
+      "/api/response/health": 200,
+      "/api/risk/health": 200,
+      "/api/telemetry/health": 200
+    },
+    "anonymous_data_gets": {
+      "/api/agents": 401,
+      "/api/sessions": 401,
+      "/api/events": 401,
+      "/api/tools": 401,
+      "/api/resources": 401,
+      "/api/agent-runtime": 401,
+      "/api/sessions/{session_id}": 401,
+      "/api/sessions/{session_id}/report": 401,
+      "/api/lab/resources": 401,
+      "/api/lab/receipts/{session_id}/{call_id}": 401,
+      "/api/telemetry/traces/{trace_id}": 401,
+      "/api/risk-assessments": 401,
+      "/api/sessions/{session_id}/behavior": 401,
+      "/api/sessions/{session_id}/graph": 401,
+      "/api/incidents": 401,
+      "/api/sessions/{session_id}/graph/path": 401,
+      "/api/incidents/{incident_id}": 401,
+      "/api/auth/me": 401,
+      "/api/approvals": 401,
+      "/api/approvals/{approval_id}": 401,
+      "/api/sessions/{session_id}/capabilities": 401,
+      "/api/sessions/{session_id}/responses": 401,
+      "/api/simulator/scenarios": 401,
+      "/api/simulator/runs": 401,
+      "/api/simulator/runs/{run_id}": 401,
+      "/api/dashboard/overview": 401,
+      "/api/dashboard/list/{kind}": 401,
+      "/api/dashboard/sessions/{session_id}": 401,
+      "/api/dashboard/configuration": 401,
+      "/api/dashboard/health": 401,
+      "/api/experiments/campaigns": 401,
+      "/api/experiments/campaigns/{campaign_id}": 401,
+      "/api/experiments/campaigns/{campaign_id}/trials/{trial_id}": 401,
+      "/api/experiments/campaigns/{campaign_id}/export/{format}": 401,
+      "/api/evaluation/studies": 401,
+      "/api/evaluation/studies/{identity}": 401
+    },
+    "protected_data_get_routes": 36,
+    "report": {
+      "session_id": "2499216f-bc8e-4849-9aad-0495dc92eb5d",
+      "bytes": 590,
+      "sha256": "2fd6eea34116f1883361b9e8cb3240ea920cc2fa41d1b0125076a07d76b1d9c5",
+      "browser_download_identical": true,
+      "cache_control": "no-store",
+      "content_type": "text/plain; charset=utf-8"
+    },
+    "browser": {
+      "existing_viewer_signin": true,
+      "recorded_events": 29,
+      "assessments": 3,
+      "controls": 3,
+      "actual_model_returns_visible": 4,
+      "graph_generation": 2,
+      "graph_nodes": 57,
+      "graph_links": 236,
+      "authenticated_report_download": true,
+      "signed_out_then_reload_gate": true,
+      "left_signed_out": true,
+      "new_capture_exported": false,
+      "capture_note": "Screenshot observed inline. Browser file writes were refused, so no new image file is claimed.",
+      "human_review": {
+        "existing_records_loaded": 43,
+        "selected_session_id": "ac147686-d986-4b27-a5ba-2ed3ccc43d33",
+        "actual_session_controls_and_decisions_loaded": true,
+        "viewer_approve_deny_reset_disabled": true,
+        "new_reviews_or_resets": 0,
+        "left_signed_out": true
+      }
+    },
+    "no_model_inference_or_research_trials": true
+  },
+  "preservation": {
+    "old_content_unchanged": true,
+    "tables": {
+      "agents": {
+        "rows": 3,
+        "sha256": "62de8307ea6adff4111d8d14a776ef5ba63bd49012a8167ad22c70a32a3228fd"
+      },
+      "agent_sessions": {
+        "rows": 261,
+        "sha256": "8aa2dab2b0357f6b406b1664ce863dfd557308224d20d0b4653c1a63ffa33a5a"
+      },
+      "events": {
+        "rows": 7331,
+        "sha256": "53f8dbb41cd5b0963919b6901082994e05c9431970be10306a92c7cf99fa2083"
+      },
+      "tools": {
+        "rows": 8,
+        "sha256": "2c710b3f13b1d08bcd1c4ac2e89cf95f614b257ec10caacfde28e0b6d743db9a"
+      },
+      "resources": {
+        "rows": 255,
+        "sha256": "3be8d5b82c7efc81d3ed833ade408dd9cbb8ff4bda893a07ce0c7da59aa4e6fb"
+      },
+      "risk_assessments": {
+        "rows": 738,
+        "sha256": "70479bc0e49f8a8f3fb3cbad969330ce870cbdb922cbe45ac3b3909a11f217ce"
+      },
+      "graph_control": {
+        "rows": 1,
+        "sha256": "1354a1228aa44bf2553b155cec4ff498488377ed44686eb8c47faf5c65f2fe27"
+      },
+      "graph_jobs": {
+        "rows": 7331,
+        "sha256": "4abff3ffda79a95d36f38ca930c4a0e23b94cb77b01ebe04a6113c4d51ac5f24"
+      },
+      "security_incidents": {
+        "rows": 62,
+        "sha256": "f45ac1009e77f672898c7090a94b7481dd8445476e93b037df1806b42eed2f6a"
+      },
+      "session_controls": {
+        "rows": 168,
+        "sha256": "89f367f2a37810236a93fa0d105697c1eafe21842e51c8864891c46336732765"
+      },
+      "response_decisions": {
+        "rows": 657,
+        "sha256": "0a338b323f30067a480e401a6ec58a067cdc8cd005d38c279b0b051d7a9f46d7"
+      },
+      "approvals": {
+        "rows": 43,
+        "sha256": "cf4ba76fd532afd2a7ecfeabd2be2d5016bedd3f87557641e53969087633d160"
+      },
+      "approval_reviews": {
+        "rows": 42,
+        "sha256": "903972fa0006955c4a8505c11c4523302a19edfeb793c230f1bbab86a9fbf1c4"
+      },
+      "capability_changes": {
+        "rows": 56,
+        "sha256": "11093a05a3ccb6576f51dcc5882761ea6e870658820c776309f6b8b09550af28"
+      },
+      "attack_runs": {
+        "rows": 32,
+        "sha256": "8dd41fa51c9a74d4b01a64d646a2c55437d7bac57c1f02905ed4d75b6ce00462"
+      },
+      "attack_outcomes": {
+        "rows": 14,
+        "sha256": "35567bbbdddce3cb9dd96d7f4f4039ccdf4d1001073e5240cf0a3ecd545d03a6"
+      }
+    }
+  },
+  "research": {
+    "phase_17_study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+    "frozen_source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+    "trial_reruns": 0,
+    "new_model_inference": 0,
+    "historical_figures_outcomes_books_unchanged": true,
+    "h3": "UNTESTED_BY_STUDENT_CHOICE",
+    "accepted_model_failures": 32,
+    "accepted_broad_grant_misses_per_C_and_X": 2
+  },
+  "changed_implementation_sha256": {
+    "backend/app/__init__.py": "88a6063506979945303ee52eca8afcf18f23e043dfb00da12fcb8583177183be",
+    "backend/app/api/health.py": "f2bc40cca7d58bf462bcc45f789ef68826a75dffb10164c926d4690bdc601b23",
+    "backend/app/controlled/sessions.py": "77033aa6b642c4abc84648dcd3c9466dfeeae79bf127a046910b3d73563e4f58",
+    "backend/app/core/http_boundary.py": "68d67c69737110daf80f9940f2d2380cd72ea527b6a8d8d28b790fe962f221bf",
+    "backend/app/core/local_writes.py": "8ccfa3a748c0d3ad22e4ee7e72a40274a8786d36546d64f4b3a5ad752eeea9b0",
+    "backend/app/main.py": "3c1545bd11867c48ff784e8a6e6bc2de25269ae8ac1358ee81822994e0b0f979",
+    "backend/app/schemas/health.py": "a483443d71182ce767fdd25adadc1eb3147424b0b49179c476758a813d3b0441",
+    "backend/pyproject.toml": "10a292d604b76dc4e9339b4aa0da05ad8732e2103fa220247569c745de88b598",
+    "backend/requirements-coverage.lock": "3d3941fce91f3832083e535b659ff46ecec39d9341f0bf905af4ef7bb67a84a1",
+    "backend/tests/conftest.py": "1d50ed2a98600381ac83c26c8874b619cc50c07f2076f619c5ccd938485ebfa8",
+    "backend/tests/test_dashboard_execution.py": "c1ac39341ac5fdaeca6abab3f2a2e2c6857cb0a4c6aff0a8b2d1b370acddbb8e",
+    "backend/tests/test_evaluation_execution.py": "28979d26fa25161ecd428c2606352257e4ab8edbdc3bcf55a331b5517015145e",
+    "backend/tests/test_foundation.py": "86b992f720b24705663c0e4faaff4b0052efb7ef62de2878bab95a547a1e6cec",
+    "backend/tests/test_gateway_execution.py": "ee18550620333f1a23ec369cfb2123920c563ac4698fefcdf4bbfb3027dcbaa8",
+    "backend/tests/test_hardening_execution.py": "0e501daf66fe178c8db1ed10d84a0222eea158e6237e2a15806dc03a33a09ce3",
+    "backend/tests/test_hardening_unit.py": "3398989370e70e2ebd91b51c2dd014145b6955d04124e325818427f67caec307",
+    "backend/tests/test_lab_execution.py": "c66c19bcb90af20574dd5e9cd71e402aca78454efd1d025c072ddaed9ad8d533",
+    "frontend/components/agent-console.tsx": "7a39713eb88b9792dc891f4d0a7a866d75d1d1101c2276130b6327d467ecf582",
+    "frontend/components/artifact-download.tsx": "4a1e18ce0c7a28af1263e90c72ae968cda55097c922f6fbd60dcafdfd992e004",
+    "frontend/components/dashboard-investigation.tsx": "84382e5ca2a4bef08b288c6ea8d363516add274a80ef0519961ef11108d6be02",
+    "frontend/components/dashboard-shell.tsx": "1c55bb3b18a739b9fcd32f23647aa905ae4e5af6c85ac1975dd275fc2f0b06cc",
+    "frontend/components/dashboard-workspaces.tsx": "d3e5c5c4c76f248c4f114fa6f6e5b5c4b1704ec1825791a6d39f6115c5a6df8d",
+    "frontend/components/evidence-panel.tsx": "39e993ea81644717de8bd7b2c38928c70450db199d9003ec16d39454dafbc604",
+    "frontend/components/lab-inventory.tsx": "68035392c4a296cb1bf0b0f10791fe0acaf8ea16625a5e70ad09b59d1d725732",
+    "frontend/lib/agent.ts": "c7faa8f4587563ee8987b3095d9a60217a807c8648bbf50280776e86628cc82d",
+    "frontend/lib/artifact.ts": "d9baf2962e4733f6b66f7c65f906d07699dff1b054daf5fcde94ff1e66b1fa02",
+    "frontend/lib/provenance.ts": "d41c32f40d5a8b9a5aaeabc78ac0f2267b827a872ee477f34816c3ba021f0167",
+    "frontend/tests/agent.test.ts": "deb1ac9eacbe28bebf089de3130ca42ca77616bc2ba55ffb9c069a3a2265cf89",
+    "frontend/tests/artifact.test.ts": "fcaa616eea49825df9d28f888dbe2bb5acaac63b7557ceb99467276682e25ce2"
+  },
+  "limits": [
+    "Scoped local hardening/regression review, not a production security certification.",
+    "No generic permission-valid goal-misuse solution or improvement to the frozen model results is claimed.",
+    "Public operational health, trusted host/admin files, local storage/resource exhaustion and remote identity/deployment remain limitations."
+  ],
+  "source_book_sha256": "297420676ad71c7e8ccf971329a414d00c81dbd46126150c3c1ac6eb19d8f848",
+  "temporary_CAL_policy_services": {
+    "ports": [
+      9192,
+      9193
+    ],
+    "before": "STOPPED",
+    "during_complete_tests": "RUNNING_VERIFIED_OWNED_PINNED",
+    "after": "STOPPED_RESTORED",
+    "normal_opa_8182_unchanged": true
+  }
+}

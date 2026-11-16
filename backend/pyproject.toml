@@ -15,3 +15,14 @@ line-length = 88
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+data_file = "../.local-data/phase-18.coverage"
+# Contained child workers deliberately do not inherit coverage hooks or secrets.
+# Keep their unmeasured code in this denominator; integration tests check effects.
+
+[tool.coverage.report]
+show_missing = true
+precision = 2

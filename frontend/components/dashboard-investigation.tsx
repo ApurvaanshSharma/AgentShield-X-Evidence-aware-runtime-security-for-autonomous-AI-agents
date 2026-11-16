@@ -2,6 +2,7 @@
 import { ArrowLeft, ArrowUpRight, Download, FileText } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ArtifactDownload } from "@/components/artifact-download";
 import { BehaviorState } from "@/components/behavior-state";
 import {
   Badge,
@@ -162,27 +163,27 @@ export function InvestigationScreen({
                     </dl>
                     <div className="artifact-links">
                       {session.artifact_id && (
-                        <a
+                        <ArtifactDownload
                           className="action secondary"
-                          href={`${origin}/api/sessions/${id}/report`}
-                          target="_blank"
-                          rel="noreferrer"
+                          origin={origin}
+                          path={`/api/sessions/${id}/report`}
+                          name="report.md"
                         >
                           <FileText size={15} />
                           Actual report
                           <ArrowUpRight size={13} />
-                        </a>
+                        </ArtifactDownload>
                       )}
                       {session.receipt_url && (
-                        <a
+                        <ArtifactDownload
                           className="action secondary"
-                          href={`${origin}${session.receipt_url}`}
-                          target="_blank"
-                          rel="noreferrer"
+                          origin={origin}
+                          path={session.receipt_url}
+                          name="evidence.json"
                         >
                           <Download size={15} />
                           Local delivery receipt
-                        </a>
+                        </ArtifactDownload>
                       )}
                     </div>
                   </Panel>

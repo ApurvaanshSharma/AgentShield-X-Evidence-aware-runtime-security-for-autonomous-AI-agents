@@ -95,3 +95,7 @@ Publish actual PNG/SVG figures with source IDs/values and a hash manifest; verif
 ## Phase 17 delivery record
 
 The automated checks and actual browser review in the Phase 17 review are complete, including retained negative findings, native-model failures, all-planned bounds, identical-operation timing, explicit untested H3, independent evidence reconstruction, original-row preservation, versioned reporting corrections, source-linked figures and the 326 file current source book. Only the student acceptance checklist remains; Phase 18 has not started. See [the Phase 17 review](phase-17-review.md).
+
+## Phase 18 review gate
+
+Deliver unit, integration, HTTP-to-worker end-to-end, security, failure and frontend checks; measure statement and branch coverage with explicit scope/limits. Fix demonstrated access defects, validate anonymous and role-based refusals before effects, and preserve public readiness, ownership, exact reviews, mandatory audit and one-shot execution. Record actual service/fixture prerequisites, initial failures and corrected runs. Verify browser sign-in/protected report/graph/model evidence/sign-out; preserve old rows, frozen study, original brief and earlier source books. Provide complete current annotated sources and a teaching guide. No critical defect found in this scoped review may remain unresolved; disclose research/host/production limits separately. Phase 18 requires student acceptance; Phase 19 remains gated.

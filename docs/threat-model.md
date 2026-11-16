@@ -101,3 +101,11 @@ Use the [failure contract](architecture-principles.md#failure-contract). Do not 
 ## Review triggers
 
 Review this model before adding a new tool, real network path, provider, resource class, role, policy exception, evidence consumer, or persistent memory behavior. Link newly discovered threats to requirements and tests, and record scope changes in the decision log.
+
+## Phase 18 HTTP boundary review
+
+TH-12/TB2 now covers all stored-data API routes through a default authentication boundary. The former trusted-local legacy reads are protected too. Mutation authority defaults to ADMIN/ANALYST, with ADMIN required for graph rebuild; existing ownership and exact-review guards remain in the services. Nine exact GET health routes and API documentation remain public operational metadata. OPTIONS preflight grants no data access or command authority.
+
+Literal local Host validation addresses remote-domain/DNS-rebinding requests (TH-12); body/origin limits extend to all mutating methods (TH-13). API responses use no-store and content/frame protections. Authenticated downloads retain header-only credentials, refuse redirects/cookies/HTML, and bound time and streamed size. Stored source text is downloaded without rendering it as active content.
+
+Regression coverage includes every registered data route without identity, every registered mutation as VIEWER, future-route inheritance, malformed/duplicate authority or credentials, disabled/corrupt account registries, chunked/disconnected bodies and actual HTTP-to-worker report execution. See [actual validation and remaining limits](phase-18-review.md). Host compromise, malicious administrators, remote/multi-tenant identity and generic permission-valid goal misuse remain outside this local boundary's guarantees.

@@ -2,6 +2,8 @@
 
 import { Background, Controls, type Edge, MarkerType, type Node, ReactFlow } from "@xyflow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ArtifactDownload } from "@/components/artifact-download";
+import { useOperator } from "@/components/operator-context";
 import { Button } from "@/components/ui/button";
 import {
   type EvidenceGraph,
@@ -39,6 +41,7 @@ export function EvidencePanel({
   sessionId: string | null;
   initialIncidentId?: string;
 }) {
+  const { accessKey } = useOperator();
   const [findings, setFindings] = useState<Finding[]>([]);
   const [selected, setSelected] = useState<Reconstruction | null>(null);
   const [graph, setGraph] = useState<EvidenceGraph | null>(null);
@@ -55,6 +58,8 @@ export function EvidencePanel({
       apiOrigin,
       `/api/incidents/${initialIncidentId}`,
       controller.signal,
+      undefined,
+      accessKey,
     )
       .then((value) => {
         if (!controller.signal.aborted) setSelected(value);
@@ -63,7 +68,7 @@ export function EvidencePanel({
         if (!controller.signal.aborted) setError("Linked finding could not be verified.");
       });
     return () => controller.abort();
-  }, [apiOrigin, initialIncidentId]);
+  }, [apiOrigin, initialIncidentId, accessKey]);
   useEffect(() => {
     void revision; // An explicit refresh reruns this request.
     const controller = new AbortController();
@@ -76,6 +81,8 @@ export function EvidencePanel({
       apiOrigin,
       `/api/incidents${sessionId ? `?session_id=${sessionId}` : ""}`,
       controller.signal,
+      undefined,
+      accessKey,
     )
       .then((value) => setFindings(value.items))
       .catch(() => {
@@ -86,7 +93,7 @@ export function EvidencePanel({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [apiOrigin, sessionId, revision]);
+  }, [apiOrigin, sessionId, revision, accessKey]);
   useEffect(() => {
     void revision; // An explicit refresh reruns this request.
     setGraph(null);
@@ -97,7 +104,13 @@ export function EvidencePanel({
       setError("Evidence request timed out. Refresh evidence to retry.");
       controller.abort();
     }, 8000);
-    evidenceRequest<EvidenceGraph>(apiOrigin, `/api/sessions/${target}/graph`, controller.signal)
+    evidenceRequest<EvidenceGraph>(
+      apiOrigin,
+      `/api/sessions/${target}/graph`,
+      controller.signal,
+      undefined,
+      accessKey,
+    )
       .then(setGraph)
       .catch(() => {
         if (!controller.signal.aborted)
@@ -108,7 +121,7 @@ export function EvidencePanel({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [apiOrigin, target, revision]);
+  }, [apiOrigin, target, revision, accessKey]);
   useEffect(() => {
     if (graph?.status !== "catching_up" || polls.current >= 5) return;
     polls.current += 1;
@@ -122,6 +135,8 @@ export function EvidencePanel({
         apiOrigin,
         `/api/incidents/${finding.id}`,
         AbortSignal.timeout(8000),
+        undefined,
+        accessKey,
       );
       setSelected(result);
     } catch {
@@ -381,14 +396,14 @@ export function EvidencePanel({
                   </li>
                 ))}
               </ol>
-              <a
+              <ArtifactDownload
                 className="mt-3 block text-primary hover:underline"
-                href={`${apiOrigin}/api/incidents/${selected.id}`}
-                target="_blank"
-                rel="noreferrer"
+                origin={apiOrigin}
+                path={`/api/incidents/${selected.id}`}
+                name="evidence.json"
               >
                 Open complete reconstruction ↗
-              </a>
+              </ArtifactDownload>
               <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
                 {selected.recommended_response}
               </p>

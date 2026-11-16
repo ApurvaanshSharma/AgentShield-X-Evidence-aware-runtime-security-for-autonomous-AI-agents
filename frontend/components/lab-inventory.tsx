@@ -2,22 +2,32 @@
 
 import { Database, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useOperator } from "@/components/operator-context";
 import { Button } from "@/components/ui/button";
 import { agentRequest, type LabInventory } from "@/lib/agent";
 
 export function LabInventoryView({ apiOrigin }: { apiOrigin: string }) {
+  const { accessKey } = useOperator();
   const [data, setData] = useState<LabInventory | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const active = useRef<AbortController | null>(null);
   const load = useCallback(() => {
     active.current?.abort();
+    setData(null);
+    if (!accessKey) {
+      setLoading(false);
+      return;
+    }
     const request = new AbortController();
     active.current = request;
     setLoading(true);
     setError(false);
     const timer = setTimeout(() => request.abort(), 8_000);
-    agentRequest<LabInventory>(apiOrigin, "/api/lab/resources", { signal: request.signal })
+    agentRequest<LabInventory>(apiOrigin, "/api/lab/resources", {
+      signal: request.signal,
+      accessKey,
+    })
       .then((value) => {
         if (active.current === request) setData(value);
       })
@@ -31,7 +41,7 @@ export function LabInventoryView({ apiOrigin }: { apiOrigin: string }) {
         clearTimeout(timer);
         if (active.current === request) setLoading(false);
       });
-  }, [apiOrigin]);
+  }, [apiOrigin, accessKey]);
   useEffect(() => {
     load();
     return () => {

@@ -137,6 +137,7 @@ export async function evidenceRequest<T>(
   path: string,
   signal?: AbortSignal,
   fetcher = fetch,
+  accessKey = "",
 ): Promise<T> {
   const match = /^\/api\/sessions\/([0-9a-f-]{36})\/graph$/.exec(path);
   const incident = /^\/api\/incidents\/([0-9a-f-]{36})$/.exec(path);
@@ -146,7 +147,13 @@ export async function evidenceRequest<T>(
     [match?.[1], incident?.[1], list?.[1]].some((v) => v !== undefined && !uuid.test(v))
   )
     throw new Error("Invalid evidence path.");
-  const response = await fetcher(`${getApiOrigin(origin)}${path}`, { signal, cache: "no-store" });
+  const response = await fetcher(`${getApiOrigin(origin)}${path}`, {
+    signal,
+    cache: "no-store",
+    credentials: "omit",
+    redirect: "error",
+    headers: accessKey ? { Authorization: `Bearer ${accessKey}` } : {},
+  });
   if (!response.ok) throw new Error("Evidence is unavailable. Check database and graph health.");
   const value: unknown = await response.json();
   const valid = match

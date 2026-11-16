@@ -166,6 +166,7 @@ export function ReviewScreen({ initialSession = "" }: { initialSession?: string 
     setBusy(true);
     void agentRequest<SessionDetail>(getApiOrigin(), `/api/sessions/${selected}`, {
       signal: controller.signal,
+      accessKey: access.accessKey,
     })
       .then((v) => {
         if (mounted) {
@@ -184,7 +185,7 @@ export function ReviewScreen({ initialSession = "" }: { initialSession?: string 
       mounted = false;
       controller.abort();
     };
-  }, [selected, access.principal, revision]);
+  }, [selected, access.principal, access.accessKey, revision]);
   async function resume(approval: string) {
     if (!session) return;
     setBusy(true);
