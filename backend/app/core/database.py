@@ -28,7 +28,7 @@ from app.models import (
     Tool,
 )
 
-SCHEMA_REVISION = "0007_attack_simulator"
+SCHEMA_REVISION = "0008_pipeline_budget"
 logger = logging.getLogger(__name__)
 
 

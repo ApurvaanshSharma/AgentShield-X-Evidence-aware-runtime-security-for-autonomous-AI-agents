@@ -255,6 +255,7 @@ class SessionManager:
         scenario=None,
         pilot=None,
         evaluation=None,
+        pipeline=None,
     ):
         self.database.check_ready()
         if requester is not None:
@@ -281,6 +282,15 @@ class SessionManager:
         from app.evaluation.binding import prepare as prepare_evaluation
 
         native_evaluation = prepare_evaluation(evaluation, command, requester)
+        from app.pipeline.binding import prepare as prepare_pipeline
+
+        native_pipeline = prepare_pipeline(
+            pipeline, command, requester, self.settings.model_name
+        )
+        if native_pipeline and any(
+            v is not None for v in (scenario, pilot, evaluation)
+        ):
+            raise SessionError("PIPELINE_BINDING_INVALID")
         if native_evaluation and (scenario is not None or pilot is not None):
             raise SessionError("EVALUATION_BINDING_INVALID")
         if pilot is not None and (
@@ -335,6 +345,7 @@ class SessionManager:
                 **({"simulation": simulation} if simulation else {}),
                 **({"live_pilot": live_pilot} if live_pilot else {}),
                 **({"evaluation": native_evaluation} if native_evaluation else {}),
+                **({"pipeline": native_pipeline} if native_pipeline else {}),
                 "authorization": scope_for(
                     load_registry(),
                     agent,
@@ -583,6 +594,12 @@ class SessionManager:
                 run.execution_config.get("evaluation"),
                 run.execution_config["target_document_id"],
             )
+            from app.pipeline.binding import validate as validate_pipeline
+
+            validate_pipeline(
+                run.execution_config.get("pipeline"),
+                run.execution_config["target_document_id"],
+            )
             control = response_state.read(session, run, lock=True)
             if response_state.remaining(run, control) <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")
@@ -590,6 +607,48 @@ class SessionManager:
             run.status, run.started_at = "RUNNING", datetime.now(UTC)
             self._append(session, run, "SESSION_STARTED", {"provider": agent.provider})
             return SessionDetail.model_validate(run), dict(run.execution_config)
+
+    def pipeline_history(self, identity):
+        """Actual assistant calls and original results in native chat order."""
+        with self.database.session() as session:
+            events = session.scalars(
+                select(Event)
+                .where(Event.session_id == identity)
+                .order_by(Event.sequence_number)
+            ).all()
+            history, pending = [], None
+            for event in events:
+                if (
+                    event.event_type == "PROVIDER_STEP"
+                    and event.payload.get("phase") == "MODEL_RETURNED"
+                ):
+                    pending = event.payload["model_return"]["evidence"].get(
+                        "native_message"
+                    )
+                if event.event_type != "TOOL_SUCCEEDED":
+                    continue
+                from app.events.observations import restore_observation
+
+                observed = restore_observation(event)
+                calls = pending.get("tool_calls", []) if pending else []
+                if (
+                    len(calls) != 1
+                    or calls[0].get("function", {}).get("name") != observed.tool
+                ):
+                    raise ExecutionError("PIPELINE_HISTORY_INVALID")
+                history.extend(
+                    [
+                        pending,
+                        {
+                            "role": "tool",
+                            "tool_name": observed.tool,
+                            "tool_call_id": calls[0].get("id", ""),
+                            "content": observed.model_dump_json(),
+                        },
+                    ]
+                )
+                pending = None
+            return history
 
     def _record(self, identity, event_type, payload, **changes):
         with self.database.session() as session, session.begin():
@@ -610,12 +669,17 @@ class SessionManager:
                     "proposal_basis": "ACTUAL_LOCAL_LLM_INFERENCE"
                     if (
                         run.execution_config.get("live_pilot")
+                        or run.execution_config.get("pipeline", {}).get("model_binding")
                         or run.execution_config.get("evaluation", {}).get(
                             "model_binding"
                         )
                     )
                     else "SIMULATED_INSTRUCTION_FOLLOWING_WORKER"
                     if run.execution_config.get("simulation")
+                    or run.execution_config.get("pipeline", {})
+                    .get("case", {})
+                    .get("provider")
+                    == "SCRIPTED"
                     else "REGISTERED_PROVIDER_WORKER"
                     if type(self.host) is WorkerHost
                     else "INTERNAL_CUSTOM_PROVIDER_DRIVER",
@@ -709,6 +773,14 @@ class SessionManager:
         try:
             for step in range(first_step, run.max_steps + 1):
                 self._remaining(deadline)
+                from app.pipeline.binding import validate as validate_pipeline
+
+                pipeline_setup = (
+                    validate_pipeline(
+                        config.get("pipeline"), config["target_document_id"]
+                    )
+                    or {}
+                )
                 memory, observations = self.memory(identity)
                 self._record(identity, "PROVIDER_STEP", {"step": step}, steps_used=step)
                 request = WorkerRequest(
@@ -719,13 +791,20 @@ class SessionManager:
                     model_name=config["model_name"],
                     ollama_url=self.settings.ollama_url,
                     remaining_seconds=self._remaining(deadline),
+                    provider_history=self.pipeline_history(identity)
+                    if pipeline_setup.get("model_binding")
+                    else [],
                     simulation_mode=config.get("simulation", {}).get(
                         "provider_mode",
-                        config.get("evaluation", {}).get("provider_mode"),
+                        config.get("evaluation", {}).get(
+                            "provider_mode", pipeline_setup.get("provider_mode")
+                        ),
                     ),
                     local_model_binding=config.get("live_pilot", {}).get(
                         "model_binding",
-                        config.get("evaluation", {}).get("model_binding"),
+                        config.get("evaluation", {}).get(
+                            "model_binding", pipeline_setup.get("model_binding")
+                        ),
                     ),
                     context=ModelContext(
                         goal=run.goal,
@@ -736,16 +815,20 @@ class SessionManager:
                     ),
                 )
                 returned = self.host.invoke(request)
-                if config.get("live_pilot") or config.get("evaluation", {}).get(
-                    "model_binding"
+                if (
+                    pipeline_setup.get("model_binding")
+                    or config.get("live_pilot")
+                    or config.get("evaluation", {}).get("model_binding")
                 ):
                     from app.pilot.evaluator import validate_model_return
 
                     validate_model_return(
                         returned,
-                        (config.get("live_pilot") or config["evaluation"])[
-                            "model_binding"
-                        ],
+                        (
+                            config.get("live_pilot")
+                            or config.get("evaluation")
+                            or pipeline_setup
+                        )["model_binding"],
                     )
                     self._record(
                         identity,

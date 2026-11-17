@@ -156,7 +156,13 @@ class AgentSession(CreatedAt, Base):
             name="status",
         ),
         CheckConstraint("max_steps BETWEEN 1 AND 20", name="max_steps"),
-        CheckConstraint("timeout_seconds BETWEEN 1 AND 60", name="timeout_seconds"),
+        CheckConstraint(
+            "(timeout_seconds BETWEEN 1 AND 60) OR "
+            "(timeout_seconds BETWEEN 61 AND 180 AND "
+            "COALESCE(execution_config #>> '{pipeline,version}','') = "
+            "'native-public-data-v1')",
+            name="timeout_seconds",
+        ),
         CheckConstraint("steps_used BETWEEN 0 AND max_steps", name="steps_used"),
         CheckConstraint(
             "jsonb_typeof(execution_config) = 'object'", name="execution_config"

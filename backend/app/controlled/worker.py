@@ -24,7 +24,10 @@ def dispatch(request: WorkerRequest) -> dict:
     if request.local_model_binding is not None:
         if request.provider != "local_llm" or request.simulation_mode is not None:
             raise ExecutionError("LOCAL_MODEL_BINDING_INVALID")
-        from app.pilot.provider import infer
+        if request.local_model_binding.get("version", "").startswith("pipeline-local-"):
+            from app.pipeline.provider import infer
+        else:
+            from app.pilot.provider import infer
 
         return infer(request)
     if request.simulation_mode is not None:

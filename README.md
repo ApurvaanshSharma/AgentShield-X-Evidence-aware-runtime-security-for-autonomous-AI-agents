@@ -4,7 +4,9 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–20 accepted by the student. Phase 21 final-report support is ready for student review. Phase 22 has not started. The security release gate still fails on retained HIGH findings.**
+**Current status: Phases 0–21 accepted by the student. Phase 22 is deferred at the student's request while the working project is extended. The new public-data pipeline is implemented and locally validated; student review is pending. The security release gate still fails on retained HIGH findings.**
+
+The [public-data pipeline](docs/public-data-pipeline.md) adds a separately versioned native workflow using commit-pinned CISA KEV records, scripted controls and actual local-model calls through the existing gateway. Its [review and actual evidence](docs/public-data-pipeline-review.md) distinguish development failures, completed tasks and observed tool denials. The accepted report and frozen research below remain historical checkpoints; new development does not overwrite their measured results.
 
 The Phase 21 report is available as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf), with all 16 requested sections and 15 numbered references. Use the [report guide](docs/phase-21-guide.md), [review checklist](docs/phase-21-review.md), [canonical manuscript](docs/report/manuscript.md), [claim map](docs/report/claim-map.json), [complete report-tool sources](docs/phase-21-source-walkthrough.md) and [actual validation](docs/artifacts/phase-21-validation.json). Existing research, implementation, measurements and interpretation remain distinct; no new trial or inference is added.
 

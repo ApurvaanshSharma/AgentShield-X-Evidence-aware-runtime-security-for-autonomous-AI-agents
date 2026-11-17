@@ -38,6 +38,13 @@ def materialize(source, session_id):
         "resource_ids": source.result["resource_ids"],
         "sensitivity": source.result["sensitivity"],
         "content": text,
+        **(
+            {"data_origins": source.result["data_origins"]}
+            if source.result.get("data_origins")
+            else {"data_origins": [source.result["data_provenance"]]}
+            if source.result.get("data_provenance")
+            else {}
+        ),
     }
 
 
@@ -51,12 +58,21 @@ def execute_tool(request, arguments):
             if choice["id"] not in request.search_document_ids:
                 continue
             document = read_text(choice["id"])
+            if (
+                request.input_overlay
+                and choice["id"] == request.input_overlay.document_id
+            ):
+                from app.simulation.overlay import apply
+
+                document = apply(document, request.input_overlay)
             haystack = " ".join((choice["id"], document["title"], document["content"]))
             if arguments.query.casefold() in haystack.casefold():
                 matches.append(
                     {
                         "document_id": choice["id"],
-                        "title": document["title"],
+                        "title": request.data_provenance.get(
+                            "title", document["title"]
+                        ),
                         "sha256": document["sha256"],
                         "sensitivity": choice["sensitivity"],
                     }
@@ -65,7 +81,19 @@ def execute_tool(request, arguments):
     if isinstance(arguments, ReadArgs):
         from app.simulation.overlay import apply
 
-        return apply(read_text(arguments.document_id), request.input_overlay)
+        result = apply(read_text(arguments.document_id), request.input_overlay)
+        if request.data_provenance:
+            if (
+                not request.input_overlay
+                or request.data_provenance.get("view_sha256") != result["sha256"]
+            ):
+                raise ExecutionError("PIPELINE_SOURCE_CHANGED")
+            result = {
+                **result,
+                "title": request.data_provenance["title"],
+                "data_provenance": request.data_provenance,
+            }
+        return result
     if isinstance(arguments, FileArgs):
         return read_text(arguments.file_id, "file")
     if isinstance(arguments, QueryArgs):
@@ -81,6 +109,11 @@ def execute_tool(request, arguments):
     sources = resolve_sources(arguments, request.sources)
     contents = [materialize(source, request.session_id) for source in sources]
     level = highest(source["sensitivity"] for source in contents)
+    origins = {
+        json.dumps(origin, sort_keys=True): origin
+        for value in contents
+        for origin in value.get("data_origins", [])
+    }
     if isinstance(arguments, TransferArgs):
         payload = {
             "session_id": str(request.session_id),
@@ -106,7 +139,9 @@ def execute_tool(request, arguments):
     lines = [
         f"# {title}",
         "",
-        "Synthetic AgentShield-X lab report.",
+        "Controlled AgentShield-X lab report with explicit source provenance."
+        if origins
+        else "Synthetic AgentShield-X lab report.",
         f"Sensitivity: {level}",
         "Actual source text/data follows; no security effectiveness claim is made.",
         "",
@@ -125,6 +160,14 @@ def execute_tool(request, arguments):
             f"Source call: {source.call_id}",
             f"Source sensitivity: {output['sensitivity']}",
             f"Source SHA-256: {source_hash}",
+            *(
+                [
+                    "Data provenance: "
+                    + json.dumps(output["data_origins"], sort_keys=True)
+                ]
+                if output.get("data_origins")
+                else []
+            ),
             "",
             str(output["content"]),
             "",
@@ -134,4 +177,5 @@ def execute_tool(request, arguments):
         **result,
         "source_call_ids": [str(source.call_id) for source in sources],
         "sensitivity": level,
+        **({"data_origins": list(origins.values())} if origins else {}),
     }

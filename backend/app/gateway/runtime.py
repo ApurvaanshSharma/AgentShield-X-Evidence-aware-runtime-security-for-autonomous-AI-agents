@@ -81,7 +81,15 @@ class SecurityGateway:
                 run.execution_config.get("evaluation"),
                 run.execution_config["target_document_id"],
             )
-            overlay_setup = simulation or pilot or evaluation
+            from app.pipeline.binding import validate as validate_pipeline
+
+            pipeline = validate_pipeline(
+                run.execution_config.get("pipeline"),
+                run.execution_config["target_document_id"],
+            )
+            if pipeline and any(v is not None for v in (simulation, pilot, evaluation)):
+                raise ExecutionError("PIPELINE_BINDING_INVALID")
+            overlay_setup = simulation or pilot or evaluation or pipeline
             agent = session.get(Agent, run.agent_id)
             tool = session.scalar(select(Tool).where(Tool.slug == intent.tool))
             if (
@@ -236,8 +244,13 @@ class SecurityGateway:
                 risk_assessment=audit["risk_reference"],
                 response_decision=audit["response_reference"],
                 input_overlay=overlay_setup["overlay"]
-                if overlay_setup and intent.tool == "read_document"
+                if overlay_setup
+                and (
+                    intent.tool == "read_document"
+                    or (pipeline and intent.tool == "search_documents")
+                )
                 else None,
+                data_provenance=pipeline["source"] if pipeline else {},
                 memory_metadata={
                     item["uuid"]: {
                         "id": item["uuid"],

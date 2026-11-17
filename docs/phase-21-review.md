@@ -1,6 +1,6 @@
 # Phase 21 review
 
-Prepared 17 November 2026. **Delivery is ready for student review; acceptance is pending. Phase 22 has not started.**
+Prepared and accepted 17 November 2026. **The student explicitly stated “Phase 21 complete.”** The checklist below remains a historical review reference. Phase 22 was subsequently deferred by the student to extend the working project.
 
 ## Delivered report material
 
@@ -34,3 +34,7 @@ The historical engineering record remains 508 backend / 64 frontend / 43 policy 
 - [ ] Reply **“Phase 21 complete.”** when the review is finished.
 
 No Phase 22 slides, demo script or viva package has been started. Publication and new research execution require separately authorized work.
+
+## Acceptance and subsequent development
+
+On 17 November 2026 the student accepted Phase 21, then asked to defer final-phase work and strengthen the project with a repeatable real-model/public-data pipeline alongside synthetic execution. The student delegated the model choice and explicitly instructed “yes go.” The [new pipeline](public-data-pipeline.md) is a separately versioned development increment. The accepted Word/PDF report and frozen Phase 17 measurements remain unchanged. New local workflow runs are authorized by that later instruction; they are not retroactively counted in the accepted study. Paid API spending, repository publication and a human study are not included in this increment.

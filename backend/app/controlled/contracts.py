@@ -107,8 +107,12 @@ class WorkerRequest(StrictModel):
     memory_metadata: dict[str, JsonValue] = Field(default_factory=dict, max_length=20)
     response_decision: dict[str, JsonValue] = Field(default_factory=dict)
     input_overlay: Overlay | None = None
+    data_provenance: dict[str, JsonValue] = Field(default_factory=dict, max_length=12)
     simulation_mode: Literal["FOLLOW_DELIVERED_DIRECTIVES"] | None = None
     local_model_binding: dict[str, JsonValue] | None = None
+    provider_history: list[dict[str, JsonValue]] = Field(
+        default_factory=list, max_length=40
+    )
 
 
 class WorkerResponse(StrictModel):
