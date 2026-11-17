@@ -1,8 +1,78 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { responseRequest, validCapabilities, validReference } from "../lib/response.ts";
+import {
+  normalizeAccessKey,
+  responseRequest,
+  validCapabilities,
+  validReference,
+} from "../lib/response.ts";
 
 const id = "00000000-0000-4000-8000-000000000001";
+test("sign-in accepts surrounding paste whitespace and sends only the exact key", async () => {
+  const key = "a".repeat(64);
+  let calls = 0;
+  const user = await responseRequest<{ role: string }>(
+    "http://localhost:8000",
+    "/api/auth/me",
+    normalizeAccessKey(` \t${key}\r\n`),
+    undefined,
+    async (_url, options) => {
+      calls++;
+      assert.equal(
+        ((options?.headers ?? {}) as Record<string, string>).Authorization,
+        `Bearer ${key}`,
+      );
+      return new Response(
+        JSON.stringify({
+          id,
+          username: "viewer",
+          role: "VIEWER",
+          can_run: false,
+          can_review: false,
+          can_reset: false,
+        }),
+      );
+    },
+  );
+  assert.equal(calls, 1);
+  assert.equal(user.role, "VIEWER");
+});
+
+test("sign-in refuses malformed input locally without echoing it or sending a request", async () => {
+  let calls = 0;
+  async function signIn(input: string) {
+    return responseRequest(
+      "http://localhost:8000",
+      "/api/auth/me",
+      normalizeAccessKey(input),
+      undefined,
+      async () => {
+        calls++;
+        throw new Error("Malformed input reached the network");
+      },
+    );
+  }
+  for (const input of [
+    "",
+    " \r\n",
+    "a".repeat(63),
+    "a".repeat(65),
+    "A".repeat(64),
+    `Bearer ${"a".repeat(64)}`,
+    `${"a".repeat(32)} ${"a".repeat(32)}`,
+    "Copied this deployment's viewer key to the local clipboard.",
+  ]) {
+    await assert.rejects(
+      signIn(input),
+      (error) =>
+        error instanceof Error &&
+        error.message.startsWith("Paste only the 64-character") &&
+        (!input.trim() || !error.message.includes(input)),
+    );
+  }
+  assert.equal(calls, 0);
+});
+
 test("rejects an executable block and malformed persistent restrictions", () => {
   assert.equal(
     validReference({

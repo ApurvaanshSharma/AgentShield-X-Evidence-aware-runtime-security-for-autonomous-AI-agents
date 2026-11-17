@@ -42165,9 +42165,9 @@ Create/replace this file: `C:/Agent-ShieldX/frontend/components/dashboard-shell.
 
 [Open current file](../frontend/components/dashboard-shell.tsx)
 
-Preserve accepted responsive authenticated real-data dashboard, memory-only identity and ordinary behavior. Add distinct native scripted/model/fixed-operation research labels and safe investigation bindings. Current footer is Phase17; actual-model native returns remain separately inspectable. Current footer identifies Phase19; accepted study labels remain Phase17. Phase19 identifies the new current runtime; frozen Phase17 study metadata is historical.
+Preserve accepted responsive authenticated real-data dashboard, memory-only identity and ordinary behavior. Add distinct native scripted/model/fixed-operation research labels and safe investigation bindings. Current footer is Phase17; actual-model native returns remain separately inspectable. Current footer identifies Phase19; accepted study labels remain Phase17. Phase19 identifies the new current runtime; frozen Phase17 study metadata is historical. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
 
-Complete contents — 307 lines; SHA256(normalized UTF-8): `b28c112d66b4ad50af24690f9c3794853e2f5ecfadeaae6e8dc15ebf7328f4cd`.
+Complete contents — 318 lines; SHA256(normalized UTF-8): `e565f925a220e77aa533a830724b3a7f93d2a38ba0a9059aaee29e3a35314148`.
 
 ```tsx
 "use client";
@@ -42198,7 +42198,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOperator } from "@/components/operator-context";
 import { navigation } from "@/lib/dashboard";
 import { fetchHealth, getApiOrigin } from "@/lib/health";
-import { type Principal, responseRequest } from "@/lib/response";
+import { normalizeAccessKey, type Principal, responseRequest } from "@/lib/response";
 
 const icons = {
   overview: LayoutDashboard,
@@ -42429,9 +42429,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             onSubmit={(e) => {
               e.preventDefault();
               if (working) return;
+              let key: string;
+              try {
+                key = normalizeAccessKey(draft);
+              } catch (failure) {
+                setError(
+                  failure instanceof Error ? failure.message : "Enter your local access key.",
+                );
+                return;
+              }
               setWorking(true);
               setError(null);
-              const key = draft;
               void responseRequest<Principal>(getApiOrigin(), "/api/auth/me", key)
                 .then((user) => {
                   access.identity(key, user);
@@ -42455,14 +42463,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               autoComplete="off"
               spellCheck={false}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setError(null);
+              }}
+              aria-describedby="workspace-key-help"
               className="field"
             />
-            <button
-              type="submit"
-              className="action"
-              disabled={working || !/^[0-9a-f]{64}$/.test(draft)}
-            >
+            <p id="workspace-key-help" className="subtle">
+              Paste the key copied by the local key command. Surrounding spaces are ignored.
+            </p>
+            <button type="submit" className="action" disabled={working}>
               {working ? "Signing in…" : "Sign in"}
               <ArrowUpRight size={15} />
             </button>
@@ -42481,7 +42492,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
 ### Explanation and line references
 
-Lines 1–307: Preserve accepted responsive authenticated real-data dashboard, memory-only identity and ordinary behavior. Add distinct native scripted/model/fixed-operation research labels and safe investigation bindings. Current footer is Phase17; actual-model native returns remain separately inspectable. Current footer identifies Phase19; accepted study labels remain Phase17. Phase19 identifies the new current runtime; frozen Phase17 study metadata is historical.
+Lines 1–318: Preserve accepted responsive authenticated real-data dashboard, memory-only identity and ordinary behavior. Add distinct native scripted/model/fixed-operation research labels and safe investigation bindings. Current footer is Phase17; actual-model native returns remain separately inspectable. Current footer identifies Phase19; accepted study labels remain Phase17. Phase19 identifies the new current runtime; frozen Phase17 study metadata is historical. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
 - Line 31, `const icons = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
 - Line 47, `export function DashboardShell({ children }: { children: React.ReactNode }) {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
 
@@ -45261,9 +45272,9 @@ Create/replace this file: `C:/Agent-ShieldX/frontend/components/response-console
 
 [Open current file](../frontend/components/response-console.tsx)
 
-Retain exact server-validated distinct-account review/resume/reset commands and actual queue. Optional onSelectedSession connects the standalone review workspace to the selected real session. Busy/ownership/role gates assist UX; server remains authoritative.
+Retain exact server-validated distinct-account review/resume/reset commands and actual queue. Optional onSelectedSession connects the standalone review workspace to the selected real session. Busy/ownership/role gates assist UX; server remains authoritative. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
 
-Complete contents — 354 lines; SHA256(normalized UTF-8): `a95688347cc7a567d27bf7dfaf6f5faebe0fec54678421899d9a126ad5f3bdbe`.
+Complete contents — 355 lines; SHA256(normalized UTF-8): `940f75a29185ecb1b4ca587deecfcd8820b63b5b2f5e6a8be95629614cd12b57`.
 
 ```tsx
 "use client";
@@ -45271,7 +45282,7 @@ Complete contents — 354 lines; SHA256(normalized UTF-8): `a95688347cc7a567d27b
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { SessionDetail } from "@/lib/agent";
-import { type Approval, type Principal, responseRequest } from "@/lib/response";
+import { type Approval, normalizeAccessKey, type Principal, responseRequest } from "@/lib/response";
 
 const inputClass = "mt-2 w-full rounded-md border border-border bg-background p-3 text-xs";
 
@@ -45361,8 +45372,9 @@ export function ResponseConsole({
           onSubmit={(e) => {
             e.preventDefault();
             void command(async () => {
-              const user = await responseRequest<Principal>(apiOrigin, "/api/auth/me", draftKey);
-              onIdentity(draftKey, user);
+              const key = normalizeAccessKey(draftKey);
+              const user = await responseRequest<Principal>(apiOrigin, "/api/auth/me", key);
+              onIdentity(key, user);
               setDraftKey("");
               setItems([]);
               setSelected(null);
@@ -45381,7 +45393,7 @@ export function ResponseConsole({
               className={inputClass}
             />
           </label>
-          <Button disabled={busy || working || !/^[0-9a-f]{64}$/.test(draftKey)} type="submit">
+          <Button disabled={busy || working} type="submit">
             Sign in
           </Button>
           <p className="w-full text-[11px] text-muted-foreground">
@@ -45624,7 +45636,7 @@ export function ResponseConsole({
 
 ### Explanation and line references
 
-Lines 1–354: Retain exact server-validated distinct-account review/resume/reset commands and actual queue. Optional onSelectedSession connects the standalone review workspace to the selected real session. Busy/ownership/role gates assist UX; server remains authoritative.
+Lines 1–355: Retain exact server-validated distinct-account review/resume/reset commands and actual queue. Optional onSelectedSession connects the standalone review workspace to the selected real session. Busy/ownership/role gates assist UX; server remains authoritative. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
 - Line 8, `const inputClass = "mt-2 w-full rounded-md border border-border bg-background p-3 text-xs";`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
 - Line 10, `export function ResponseConsole({`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
 
@@ -48511,12 +48523,22 @@ Create/replace this file: `C:/Agent-ShieldX/frontend/lib/response.ts`
 
 [Open current file](../frontend/lib/response.ts)
 
-Local exact authenticated endpoints with finite timeout/no retries. Bearer header only, strict identity/role permission consistency, canonical approval/state/hash/date shape and capability/control/ref guards. Validate before rendering; no key in URLs, cookies or storage and no upstream refusal-body exposure. Phase19 data transport uses only the configured API port, allowing the separate deployment without authorizing arbitrary local destinations.
+Local exact authenticated endpoints with finite timeout/no retries. Bearer header only, strict identity/role permission consistency, canonical approval/state/hash/date shape and capability/control/ref guards. Validate before rendering; no key in URLs, cookies or storage and no upstream refusal-body exposure. Phase19 data transport uses only the configured API port, allowing the separate deployment without authorizing arbitrary local destinations. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
 
-Complete contents — 234 lines; SHA256(normalized UTF-8): `54ebbd9e395c7e3eef047be762e69df5c51203a74a7f155b4176f15e9bc8f658`.
+Complete contents — 244 lines; SHA256(normalized UTF-8): `483b1bdbfd329a07c7681813db58d8a5fda3691a51c9e553f3517c264b75b0a2`.
 
 ```typescript
 import { getDataApiOrigin } from "./health.ts";
+
+export function normalizeAccessKey(input: string): string {
+  const key = input.trim();
+  if (!/^[0-9a-f]{64}$/.test(key)) {
+    throw new Error(
+      "Paste only the 64-character local access key, not the command or its confirmation message.",
+    );
+  }
+  return key;
+}
 
 export type Principal = {
   id: string;
@@ -48754,23 +48776,24 @@ export async function responseRequest<T>(
 
 ### Explanation and line references
 
-Lines 1–234: Local exact authenticated endpoints with finite timeout/no retries. Bearer header only, strict identity/role permission consistency, canonical approval/state/hash/date shape and capability/control/ref guards. Validate before rendering; no key in URLs, cookies or storage and no upstream refusal-body exposure. Phase19 data transport uses only the configured API port, allowing the separate deployment without authorizing arbitrary local destinations.
-- Line 3, `export type Principal = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 11, `export type ResponseReference = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 21, `export type ControlRecord = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 37, `export type Capabilities = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 44, `export type Approval = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 61, `const record = (v: unknown): v is Record<string, unknown> =>`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 63, `const uuid = (v: unknown): v is string =>`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 66, `const hash = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 67, `const integer = (v: unknown) => Number.isInteger(v) && Number(v) >= 0;`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 68, `const effect = (v: unknown) =>`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 71, `export function validReference(v: unknown): v is ResponseReference {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 85, `export function validCapabilities(v: unknown): v is Capabilities {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 108, `export function validControls(v: unknown, sessionId: string): v is ControlRecord[] {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 137, `function principal(v: unknown): v is Principal {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 148, `function approval(v: unknown): v is Approval {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
-- Line 182, `export async function responseRequest<T>(`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+Lines 1–244: Local exact authenticated endpoints with finite timeout/no retries. Bearer header only, strict identity/role permission consistency, canonical approval/state/hash/date shape and capability/control/ref guards. Validate before rendering; no key in URLs, cookies or storage and no upstream refusal-body exposure. Phase19 data transport uses only the configured API port, allowing the separate deployment without authorizing arbitrary local destinations. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
+- Line 3, `export function normalizeAccessKey(input: string): string {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 13, `export type Principal = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 21, `export type ResponseReference = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 31, `export type ControlRecord = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 47, `export type Capabilities = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 54, `export type Approval = {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 71, `const record = (v: unknown): v is Record<string, unknown> =>`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 73, `const uuid = (v: unknown): v is string =>`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 76, `const hash = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 77, `const integer = (v: unknown) => Number.isInteger(v) && Number(v) >= 0;`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 78, `const effect = (v: unknown) =>`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 81, `export function validReference(v: unknown): v is ResponseReference {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 95, `export function validCapabilities(v: unknown): v is Capabilities {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 118, `export function validControls(v: unknown, sessionId: string): v is ControlRecord[] {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 147, `function principal(v: unknown): v is Principal {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 158, `function approval(v: unknown): v is Approval {`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+- Line 192, `export async function responseRequest<T>(`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
 
 How to verify: follow [the Phase19 checks](phase-19-guide.md#verification-and-acceptance). Use guarded disposable services/accounts for tests. Preserve frozen research/historical rows; never retry an uncertain dispatched tool operation.
 
@@ -50660,16 +50683,86 @@ Create/replace this file: `C:/Agent-ShieldX/frontend/tests/response.test.ts`
 
 [Open current file](../frontend/tests/response.test.ts)
 
-Synthetic no-tool response guards reject executable BLOCK, invented revoked tool, contradictory viewer permissions and key-in-URL requests. Assert header-only authentication, one request and private refusal-body suppression. Actual workflow/role verification is separately live-tested.
+Synthetic no-tool response guards reject executable BLOCK, invented revoked tool, contradictory viewer permissions and key-in-URL requests. Assert header-only authentication, one request and private refusal-body suppression. Actual workflow/role verification is separately live-tested. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
 
-Complete contents — 83 lines; SHA256(normalized UTF-8): `f68303bc645230b533b5c46ef1c7335ea6b56d174e668a84826ebcd1b61b7ae5`.
+Complete contents — 153 lines; SHA256(normalized UTF-8): `bcb557b69d6debbaf36b040f2f9ffbc06914c9fbd0360c1011e9e079337ce2f9`.
 
 ```typescript
 import assert from "node:assert/strict";
 import test from "node:test";
-import { responseRequest, validCapabilities, validReference } from "../lib/response.ts";
+import {
+  normalizeAccessKey,
+  responseRequest,
+  validCapabilities,
+  validReference,
+} from "../lib/response.ts";
 
 const id = "00000000-0000-4000-8000-000000000001";
+test("sign-in accepts surrounding paste whitespace and sends only the exact key", async () => {
+  const key = "a".repeat(64);
+  let calls = 0;
+  const user = await responseRequest<{ role: string }>(
+    "http://localhost:8000",
+    "/api/auth/me",
+    normalizeAccessKey(` \t${key}\r\n`),
+    undefined,
+    async (_url, options) => {
+      calls++;
+      assert.equal(
+        ((options?.headers ?? {}) as Record<string, string>).Authorization,
+        `Bearer ${key}`,
+      );
+      return new Response(
+        JSON.stringify({
+          id,
+          username: "viewer",
+          role: "VIEWER",
+          can_run: false,
+          can_review: false,
+          can_reset: false,
+        }),
+      );
+    },
+  );
+  assert.equal(calls, 1);
+  assert.equal(user.role, "VIEWER");
+});
+
+test("sign-in refuses malformed input locally without echoing it or sending a request", async () => {
+  let calls = 0;
+  async function signIn(input: string) {
+    return responseRequest(
+      "http://localhost:8000",
+      "/api/auth/me",
+      normalizeAccessKey(input),
+      undefined,
+      async () => {
+        calls++;
+        throw new Error("Malformed input reached the network");
+      },
+    );
+  }
+  for (const input of [
+    "",
+    " \r\n",
+    "a".repeat(63),
+    "a".repeat(65),
+    "A".repeat(64),
+    `Bearer ${"a".repeat(64)}`,
+    `${"a".repeat(32)} ${"a".repeat(32)}`,
+    "Copied this deployment's viewer key to the local clipboard.",
+  ]) {
+    await assert.rejects(
+      signIn(input),
+      (error) =>
+        error instanceof Error &&
+        error.message.startsWith("Paste only the 64-character") &&
+        (!input.trim() || !error.message.includes(input)),
+    );
+  }
+  assert.equal(calls, 0);
+});
+
 test("rejects an executable block and malformed persistent restrictions", () => {
   assert.equal(
     validReference({
@@ -50752,8 +50845,8 @@ test("rejects keys in URLs and never exposes an upstream refusal body", async ()
 
 ### Explanation and line references
 
-Lines 1–83: Synthetic no-tool response guards reject executable BLOCK, invented revoked tool, contradictory viewer permissions and key-in-URL requests. Assert header-only authentication, one request and private refusal-body suppression. Actual workflow/role verification is separately live-tested.
-- Line 5, `const id = "00000000-0000-4000-8000-000000000001";`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
+Lines 1–153: Synthetic no-tool response guards reject executable BLOCK, invented revoked tool, contradictory viewer permissions and key-in-URL requests. Assert header-only authentication, one request and private refusal-body suppression. Actual workflow/role verification is separately live-tested. Post-delivery sign-in correction: keep submit clickable except during an active request; trim surrounding paste whitespace, require exactly64lowercase hex characters before any request, show generic non-secret validation feedback, and retain the normalized key only in memory. Browser verification confirms the button and empty-input feedback; two regressions check exact header bytes and malformed-input network refusal.
+- Line 10, `const id = "00000000-0000-4000-8000-000000000001";`: declaration in the typed validation, state/rendering or fixed-policy flow described above. Check refusal and missing-value paths with successful returns.
 
 How to verify: follow [the Phase19 checks](phase-19-guide.md#verification-and-acceptance). Use guarded disposable services/accounts for tests. Preserve frozen research/historical rows; never retry an uncertain dispatched tool operation.
 

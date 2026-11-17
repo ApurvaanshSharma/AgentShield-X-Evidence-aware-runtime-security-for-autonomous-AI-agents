@@ -1,5 +1,15 @@
 import { getDataApiOrigin } from "./health.ts";
 
+export function normalizeAccessKey(input: string): string {
+  const key = input.trim();
+  if (!/^[0-9a-f]{64}$/.test(key)) {
+    throw new Error(
+      "Paste only the 64-character local access key, not the command or its confirmation message.",
+    );
+  }
+  return key;
+}
+
 export type Principal = {
   id: string;
   username: string;

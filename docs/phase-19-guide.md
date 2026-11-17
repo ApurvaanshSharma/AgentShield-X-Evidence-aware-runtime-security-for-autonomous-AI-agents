@@ -164,6 +164,8 @@ Run the individually explained **up** and **verify** commands again. Verificatio
 
 **WHAT IT DOES:** Reads only the selected key from the owned API container and copies it to the Windows clipboard through standard input, with no key in a process argument or console output. It changes no account. Expected: viewer key copied. Open [the new workspace](http://localhost:3300), sign in with Ctrl+V, inspect the functional sessions/report/receipt and verify viewer restrictions. Native keys belong to the native workspace; each deployment has its own private account bundle. Clipboard failure stops without displaying the key.
 
+If Sign in reports an invalid entry, paste only the key placed on the clipboard, not the command or the confirmation message. Surrounding whitespace is ignored; the key must still contain exactly 64 lowercase hexadecimal characters. Missing or malformed input produces a clear message before any API request.
+
 ## Verification and acceptance
 
 Review [the actual Phase 19 results and acceptance checklist](phase-19-review.md). Reply **“Phase 19 complete.”** when satisfied. Phase 20 remains unstarted until that acceptance.

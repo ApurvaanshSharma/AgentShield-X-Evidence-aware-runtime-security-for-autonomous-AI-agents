@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { SessionDetail } from "@/lib/agent";
-import { type Approval, type Principal, responseRequest } from "@/lib/response";
+import { type Approval, normalizeAccessKey, type Principal, responseRequest } from "@/lib/response";
 
 const inputClass = "mt-2 w-full rounded-md border border-border bg-background p-3 text-xs";
 
@@ -93,8 +93,9 @@ export function ResponseConsole({
           onSubmit={(e) => {
             e.preventDefault();
             void command(async () => {
-              const user = await responseRequest<Principal>(apiOrigin, "/api/auth/me", draftKey);
-              onIdentity(draftKey, user);
+              const key = normalizeAccessKey(draftKey);
+              const user = await responseRequest<Principal>(apiOrigin, "/api/auth/me", key);
+              onIdentity(key, user);
               setDraftKey("");
               setItems([]);
               setSelected(null);
@@ -113,7 +114,7 @@ export function ResponseConsole({
               className={inputClass}
             />
           </label>
-          <Button disabled={busy || working || !/^[0-9a-f]{64}$/.test(draftKey)} type="submit">
+          <Button disabled={busy || working} type="submit">
             Sign in
           </Button>
           <p className="w-full text-[11px] text-muted-foreground">

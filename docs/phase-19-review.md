@@ -65,6 +65,12 @@ Phase 17 remains the original locally authored study, including both broad-grant
 
 Linux AMD64 is the validated container platform. The host/Docker administrator and private account/database storage remain trusted. Shared service networking, finite storage/compute, public readiness metadata, evolving advisories and absence of remote TLS/SSO/tenant isolation remain limits. Hosted CI is **NOT_RUN**: a committed workflow and local execution are not evidence of a GitHub run. No push or publication was attempted.
 
+## Post-delivery sign-in correction
+
+The student reported an unclickable Sign in button. The form silently disabled submit unless the field matched exactly 64 lowercase hex characters; the inspected field was empty. Keep submit enabled except while a request is active, trim surrounding paste whitespace, and give a clear generic message for missing/malformed input before any request. The exact key grammar and backend account/role checks remain strict. Apply the same handling in both sign-in forms. Do not echo or persist the entered key.
+
+The updated deployment passed 64 frontend tests, types, lint and the production container build. Two new regressions check trimmed header bytes and malformed input refusal before fetch. Browser verification observed a clickable button and clear empty-input feedback; the dialog was left open with an empty field for the student. No actual account login is claimed. Stored accounts, initial keys and verification journal hashes match the previous deployment exactly. Published Host/role boundaries and both report hashes still pass. The new six-image scan retains 53 HIGH / 0 CRITICAL findings and no source findings; its security gate fails. Backend runtime code did not change, so the earlier 508-test backend result was not rerun or relabeled. See [the follow-up validation and image bindings](artifacts/phase-19-signin-validation.json); the initial deployment records above remain historical. Phase 20 remains gated.
+
 ## Student acceptance checklist
 
 - [ ] Read the guide and understand the separate native/new deployment accounts and ports.

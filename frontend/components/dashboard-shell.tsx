@@ -26,7 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOperator } from "@/components/operator-context";
 import { navigation } from "@/lib/dashboard";
 import { fetchHealth, getApiOrigin } from "@/lib/health";
-import { type Principal, responseRequest } from "@/lib/response";
+import { normalizeAccessKey, type Principal, responseRequest } from "@/lib/response";
 
 const icons = {
   overview: LayoutDashboard,
@@ -257,9 +257,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             onSubmit={(e) => {
               e.preventDefault();
               if (working) return;
+              let key: string;
+              try {
+                key = normalizeAccessKey(draft);
+              } catch (failure) {
+                setError(
+                  failure instanceof Error ? failure.message : "Enter your local access key.",
+                );
+                return;
+              }
               setWorking(true);
               setError(null);
-              const key = draft;
               void responseRequest<Principal>(getApiOrigin(), "/api/auth/me", key)
                 .then((user) => {
                   access.identity(key, user);
@@ -283,14 +291,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               autoComplete="off"
               spellCheck={false}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setError(null);
+              }}
+              aria-describedby="workspace-key-help"
               className="field"
             />
-            <button
-              type="submit"
-              className="action"
-              disabled={working || !/^[0-9a-f]{64}$/.test(draft)}
-            >
+            <p id="workspace-key-help" className="subtle">
+              Paste the key copied by the local key command. Surrounding spaces are ignored.
+            </p>
+            <button type="submit" className="action" disabled={working}>
               {working ? "Signing in…" : "Sign in"}
               <ArrowUpRight size={15} />
             </button>
