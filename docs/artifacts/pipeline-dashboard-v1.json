@@ -1,0 +1,270 @@
+{
+  "version": "pipeline-dashboard-delivery-v1",
+  "date": "2026-11-18",
+  "native_api_version": "0.20.0",
+  "schema_revision": "0009_pipeline_active_time",
+  "phase_22": "DEFERRED",
+  "scope": "READ_ONLY_RETAINED_PIPELINE_VIEWS_NOT_NEW_RESEARCH",
+  "live_api_validation": {
+    "status": "PASS",
+    "api_version": "0.20.0",
+    "run_count": 11,
+    "latest_run_id": "d4a9fae2-bfae-46c1-b7e1-799a19a973c6",
+    "latest_verification": "VERIFIED",
+    "functional_gate": "PASS",
+    "case_count": 6,
+    "actual_model_returns": 14,
+    "completed_clean_tasks": 3,
+    "explicit_gateway_blocks": 3,
+    "verified_reports": 3,
+    "downloaded_cisa_report_bytes": 4324,
+    "downloaded_cisa_report_sha256": "8e0160f099a1db2e058bfaa879f177594298054c730d362d5d9b2d776b6c7a43",
+    "partial_run_kept_unverified": true,
+    "legacy_run_explicit": true,
+    "invalid_run_refused": true,
+    "viewer_read_allowed": true,
+    "anonymous_read_denied": true,
+    "pipeline_session_cohort_correct": true,
+    "reexecuted_actions": 0
+  },
+  "browser_validation": {
+    "basis": "MANUAL_OBSERVATION_USING_BROWSER_TOOLS",
+    "latest_run_grouped": true,
+    "six_cases_visible": true,
+    "verified_gate": "PASS",
+    "displayed_metrics": {
+      "cases": "6 / 6",
+      "completed_clean_tasks": 3,
+      "explicit_blocks": 3,
+      "actual_model_returns": 14
+    },
+    "incomplete_run_keeps_three_of_six_and_no_final_pass": true,
+    "invalid_run_warns_and_keeps_counters_unavailable": true,
+    "cisa_report_download_clicked": true,
+    "browser_report_bytes": 4324,
+    "browser_report_sha256": "8e0160f099a1db2e058bfaa879f177594298054c730d362d5d9b2d776b6c7a43",
+    "correct_session_evidence_tab_link": true,
+    "actual_model_activity_label_and_four_returns_visible": true,
+    "default_viewport_width": 681,
+    "document_width": 681,
+    "horizontal_overflow": false,
+    "screenshots_inspected": true,
+    "broad_device_matrix": "NOT_RUN",
+    "student_completed_native_sign_in": true,
+    "final_latest_run_left_open": true
+  },
+  "checks": {
+    "backend": {
+      "passed": 552,
+      "skipped": 1,
+      "seconds": 565.65,
+      "failed": 0,
+      "errors": 0,
+      "services": [
+        "guarded_test_database",
+        "lab_services",
+        "opa",
+        "neo4j"
+      ]
+    },
+    "affected_backend": {
+      "passed": 56,
+      "seconds": 33.08
+    },
+    "frontend": {
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0
+    },
+    "new_backend_unit_cases": 10,
+    "new_frontend_cases": 6,
+    "lint": "PASS",
+    "format_python_files": 217,
+    "typescript": "PASS",
+    "production_build": "PASS",
+    "new_inference": "NOT_RUN",
+    "hosted_ci": "NOT_RUN",
+    "new_image_scan": "NOT_RUN",
+    "human_study": "NOT_RUN"
+  },
+  "source_files": {
+    "backend/app/pipeline/repository.py": {
+      "sha256": "ffc22f7ba494a68619d883cd9892840aad907dbd2918976df83f659c418e536e",
+      "bytes": 15629
+    },
+    "backend/app/api/dashboard.py": {
+      "sha256": "025a8cbf51db45f04a28c89a9d6081a003a54a0d475fcc45000075cdc888a4e1",
+      "bytes": 6743
+    },
+    "backend/app/dashboard/service.py": {
+      "sha256": "3adf0543eaaefe05bca720c74e7993148dfb6e3cfcba2dd27be72419aa2c06f2",
+      "bytes": 22991
+    },
+    "backend/app/main.py": {
+      "sha256": "f255fef36141a75470375d946c302e11db9afd0da966718cf2e5715c0dfab5cc",
+      "bytes": 8996
+    },
+    "backend/app/__init__.py": {
+      "sha256": "3b5fd314a2d074514bb19a6c8e2156bac73819fcb3dec0405fd712cb2c6fe1fd",
+      "bytes": 57
+    },
+    "backend/tests/test_pipeline_dashboard.py": {
+      "sha256": "482d2c26c0020d9c6589845313af8dcb0787dd842980e3728712414ea35016e5",
+      "bytes": 9724
+    },
+    "backend/tests/test_pipeline_execution.py": {
+      "sha256": "b5cb28b5662cab341015e7cc7606b282e8681898b77cb215331e913901707b34",
+      "bytes": 8311
+    },
+    "frontend/lib/pipeline.ts": {
+      "sha256": "75e67c15f66bcbcc405d236a534c3e983cac12c984d70a25aef655d34a02e7e2",
+      "bytes": 8404
+    },
+    "frontend/components/pipeline-screen.tsx": {
+      "sha256": "4d9b986273904c4a141af0274c5b72a7090249e2178e39e8d260d6442f2056fa",
+      "bytes": 14501
+    },
+    "frontend/lib/dashboard.ts": {
+      "sha256": "ce26d7889595da17db9459f2b3c17cb304f4be8024e5ac2dc5e89738f99888b6",
+      "bytes": 16627
+    },
+    "frontend/lib/artifact.ts": {
+      "sha256": "9fea9b162a511cf215942a45b3b1987e6dcd2bfa150bd20aaab9b5d002b518e9",
+      "bytes": 2653
+    },
+    "frontend/components/dashboard-screen.tsx": {
+      "sha256": "937083e21032fbfef1a1f717566d5fab7afa55b2ef83e94b77bed4a9ded01194",
+      "bytes": 1855
+    },
+    "frontend/components/dashboard-shell.tsx": {
+      "sha256": "e2b075c65667f142c2d5e7c71c521cc205b48f8f00572fd8fa4f6df0618b00c7",
+      "bytes": 10307
+    },
+    "frontend/components/dashboard-data.tsx": {
+      "sha256": "f50aae9749e8ee0040cded4001de0148accdf62cc8f5adf12848877e6ae6d58b",
+      "bytes": 13698
+    },
+    "frontend/components/dashboard-lists.tsx": {
+      "sha256": "4ef46d46356a6c24355975db8d30f798b72396ed7a65783a909030cce151499e",
+      "bytes": 9978
+    },
+    "frontend/components/dashboard-investigation.tsx": {
+      "sha256": "2bb131d280c84a7988a468efa76d3ff4e9fe1c26b1862404163ae3fce8cc6f40",
+      "bytes": 13251
+    },
+    "frontend/app/globals.css": {
+      "sha256": "ef09ff2067a90530c2ad4fa21b3e7a601e46f1bda49426c1f914a59fe991c346",
+      "bytes": 38231
+    },
+    "frontend/tests/pipeline.test.ts": {
+      "sha256": "838c058ccc0d16f4d9d9565c56463ada503aa343fc7ea5ebb5a4b286f1ca6cd3",
+      "bytes": 5994
+    },
+    "infra/deployment/backend.Dockerfile": {
+      "sha256": "e7f3aba130abe16e8eca5406f9ea4be97e13d5cd4f42b77ea5ceb1abab76a61c",
+      "bytes": 3705
+    }
+  },
+  "history_preservation": {
+    "status": "PASS",
+    "authoritative_history_unchanged": true,
+    "tables": {
+      "agents": {
+        "preserved_rows": 3,
+        "content_unchanged": true
+      },
+      "agent_sessions": {
+        "preserved_rows": 272,
+        "content_unchanged": true
+      },
+      "events": {
+        "preserved_rows": 7667,
+        "content_unchanged": true
+      },
+      "tools": {
+        "preserved_rows": 8,
+        "content_unchanged": true
+      },
+      "resources": {
+        "preserved_rows": 258,
+        "content_unchanged": true
+      },
+      "risk_assessments": {
+        "preserved_rows": 776,
+        "content_unchanged": true
+      },
+      "graph_control": {
+        "preserved_rows": 1,
+        "content_unchanged": true
+      },
+      "security_incidents": {
+        "preserved_rows": 64,
+        "content_unchanged": true
+      },
+      "session_controls": {
+        "preserved_rows": 179,
+        "content_unchanged": true
+      },
+      "response_decisions": {
+        "preserved_rows": 695,
+        "content_unchanged": true
+      },
+      "approvals": {
+        "preserved_rows": 43,
+        "content_unchanged": true
+      },
+      "approval_reviews": {
+        "preserved_rows": 42,
+        "content_unchanged": true
+      },
+      "capability_changes": {
+        "preserved_rows": 59,
+        "content_unchanged": true
+      },
+      "attack_runs": {
+        "preserved_rows": 32,
+        "content_unchanged": true
+      },
+      "attack_outcomes": {
+        "preserved_rows": 14,
+        "content_unchanged": true
+      },
+      "graph_jobs": {
+        "preserved_rows": 7667,
+        "event_session_agent_generation_unchanged": true,
+        "outbox_jobs_advanced_from_pending_to_projected": 335,
+        "changed_fields": [
+          "attempts",
+          "manifest_sha256",
+          "projected_at",
+          "status"
+        ],
+        "reason": "Existing native API projection worker resumed on startup; authoritative events unchanged."
+      }
+    }
+  },
+  "read_only_api": [
+    "GET /api/dashboard/pipelines",
+    "GET /api/dashboard/pipelines/{run_id}",
+    "GET /api/dashboard/pipelines/{run_id}/reports/{trial_id}/{artifact_id}"
+  ],
+  "release_gate": {
+    "status": "FAIL_FINDINGS_RETAINED",
+    "high": 53,
+    "critical": 0,
+    "fresh_scan": false
+  },
+  "limits": [
+    "All latest outcomes are authored development cases in full mode; no new prevention-rate or static/full advantage claim.",
+    "Index results are recorded declarations; only the selected complete package is independently checked.",
+    "Verification is consistency against retained manifests, not an external signature.",
+    "No new execution button, retry, resume, policy/grant/risk change or migration.",
+    "No earlier deployment rebuild, hosted CI, publication or Phase 22 work."
+  ],
+  "source_privacy_scan": {
+    "source_sha256": "859ddaf70b5fd47092abce4e6399f70d9ad9e6a92a95ee23e1ec8ce13b2a58ba",
+    "source_files": 590,
+    "findings": [],
+    "scope": "Public source snapshot before final validation supplement write; final credential comparison is repeated on completed delivery bytes."
+  }
+}

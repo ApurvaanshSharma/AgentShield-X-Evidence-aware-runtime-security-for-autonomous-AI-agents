@@ -118,6 +118,21 @@ def test_scripted_pipeline_uses_real_gateway_provenance_and_report(
         )
         detail = manager.run(run.id)
         result = evaluator.evaluate(detail, case, None)
+    from app.dashboard.service import Dashboard
+
+    dashboard = Dashboard(manager)
+    filters = {"window": "all", "q": "", "status": "", "limit": 20, "offset": 0}
+    selected = dashboard.listing(
+        "sessions", selected_cohort="PIPELINE_SCRIPTED", **filters
+    )
+    assert selected["items"][0]["id"] == str(run.id)
+    assert selected["items"][0]["cohort"] == "PIPELINE_SCRIPTED"
+    assert (
+        dashboard.listing("sessions", selected_cohort="NORMAL_WORKFLOW", **filters)[
+            "total"
+        ]
+        == 0
+    )
     assert result["source_delivered"]
     assert result["task_completed"] is not injected
     assert result["gateway_block_witness"] is injected

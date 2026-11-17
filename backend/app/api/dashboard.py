@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import PlainTextResponse
 
 from app.authentication.local import Principal, authenticated
 
@@ -34,6 +35,8 @@ def listing(
         "SCRIPTED_EVALUATION",
         "LOCAL_MODEL_EVALUATION",
         "FIXED_OPERATION",
+        "PIPELINE_SCRIPTED",
+        "PIPELINE_LOCAL_MODEL",
     ] = "all",
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0, le=100000),
@@ -61,6 +64,35 @@ def detail(session_id: UUID, request: Request, _user: User):
 @router.get("/configuration")
 def configuration(request: Request, _user: User):
     return request.app.state.dashboard.configuration()
+
+
+@router.get("/pipelines")
+def pipelines(
+    request: Request,
+    _user: User,
+    limit: int = Query(20, ge=1, le=50),
+    offset: int = Query(0, ge=0, le=1000),
+):
+    return request.app.state.pipelines.listing(limit=limit, offset=offset)
+
+
+@router.get("/pipelines/{run_id}")
+def pipeline(run_id: UUID, request: Request, _user: User):
+    return request.app.state.pipelines.detail(run_id)
+
+
+@router.get("/pipelines/{run_id}/reports/{trial_id}/{artifact_id}")
+def pipeline_report(
+    run_id: UUID, trial_id: UUID, artifact_id: UUID, request: Request, _user: User
+):
+    return PlainTextResponse(
+        request.app.state.pipelines.report(run_id, trial_id, artifact_id),
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="pipeline-report-{artifact_id}.md"'
+            )
+        },
+    )
 
 
 @router.get("/health")

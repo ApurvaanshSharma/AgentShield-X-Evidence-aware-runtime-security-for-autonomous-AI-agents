@@ -26,6 +26,12 @@ RISK_LIMIT = 1000
 
 def cohort(run):
     config = run.execution_config or {}
+    if config.get("pipeline"):
+        return (
+            "PIPELINE_LOCAL_MODEL"
+            if config["pipeline"]["case"]["provider"] == "LOCAL_MODEL"
+            else "PIPELINE_SCRIPTED"
+        )
     if config.get("evaluation"):
         native = config["evaluation"]
         if native["case"]["definition"]["split"] == "TIMING":
@@ -57,6 +63,10 @@ def start_time(window):
 def cohort_clause(value):
     config = AgentSession.execution_config
     return {
+        "PIPELINE_SCRIPTED": config["pipeline"]["case"]["provider"].astext
+        == "SCRIPTED",
+        "PIPELINE_LOCAL_MODEL": config["pipeline"]["case"]["provider"].astext
+        == "LOCAL_MODEL",
         "SCRIPTED_SCENARIO": config.has_key("simulation"),
         "LOCAL_MODEL_PILOT": config.has_key("live_pilot"),
         "LOCAL_MODEL_EVALUATION": config["evaluation"]["cohort"].astext
@@ -69,7 +79,8 @@ def cohort_clause(value):
         & (config != {})
         & ~config.has_key("simulation")
         & ~config.has_key("live_pilot")
-        & ~config.has_key("evaluation"),
+        & ~config.has_key("evaluation")
+        & ~config.has_key("pipeline"),
         "LEGACY": or_(
             config.is_(None), func.jsonb_typeof(config) == "null", config == {}
         ),

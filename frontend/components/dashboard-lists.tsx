@@ -214,6 +214,8 @@ export function ListingScreen({
                 <option value="all">All execution modes</option>
                 <option value="LOCAL_MODEL_PILOT">Real model</option>
                 <option value="LOCAL_MODEL_EVALUATION">Real model evaluation</option>
+                <option value="PIPELINE_LOCAL_MODEL">Pipeline · real model</option>
+                <option value="PIPELINE_SCRIPTED">Pipeline · scripted control</option>
                 <option value="SCRIPTED_EVALUATION">Scripted evaluation</option>
                 <option value="FIXED_OPERATION">Fixed timing operation</option>
                 <option value="SCRIPTED_SCENARIO">Scripted scenario</option>

@@ -41,6 +41,7 @@ const icons = {
   policies: Shield,
   analytics: ChartNoAxesCombined,
   experiments: FlaskConical,
+  pipelines: Layers3,
   health: Server,
   settings: Settings,
 };

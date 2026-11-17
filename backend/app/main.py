@@ -35,6 +35,7 @@ from app.core.local_writes import LocalWriteBoundary
 from app.dashboard.service import Dashboard
 from app.evaluation.repository import Repository as EvaluationRepository
 from app.experiments.repository import Repository
+from app.pipeline.repository import Repository as PipelineRepository
 from app.provenance.service import Provenance
 from app.simulation.service import Simulator
 
@@ -80,6 +81,7 @@ def create_app(
     application.state.provenance = Provenance(application.state.sessions)
     application.state.simulator = Simulator(application.state.sessions)
     application.state.dashboard = Dashboard(application.state.sessions)
+    application.state.pipelines = PipelineRepository()
     application.state.experiments = Repository()
     application.state.evaluation = EvaluationRepository()
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)

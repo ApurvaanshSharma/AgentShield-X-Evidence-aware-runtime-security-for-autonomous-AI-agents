@@ -2,7 +2,7 @@ import { getDataApiOrigin } from "./health.ts";
 
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 const paths = new RegExp(
-  `^/api/(?:sessions/${uuid}/(?:report|behavior)|lab/receipts/${uuid}/${uuid}|incidents/${uuid}|telemetry/traces/[0-9a-f]{32}|events\\?session_id=${uuid}&trace_id=[0-9a-f]{32}&limit=100)$`,
+  `^/api/(?:dashboard/pipelines/${uuid}/reports/${uuid}/${uuid}|sessions/${uuid}/(?:report|behavior)|lab/receipts/${uuid}/${uuid}|incidents/${uuid}|telemetry/traces/[0-9a-f]{32}|events\\?session_id=${uuid}&trace_id=[0-9a-f]{32}&limit=100)$`,
 );
 const limit = 4_000_000;
 
@@ -32,7 +32,8 @@ export async function artifactRequest(
     });
     if (!response.ok || !response.body) throw new Error("Artifact unavailable.");
     const type = response.headers.get("content-type")?.split(";")[0];
-    const expected = path.endsWith("/report") ? "text/plain" : "application/json";
+    const expected =
+      path.endsWith("/report") || path.includes("/reports/") ? "text/plain" : "application/json";
     if (type !== expected || Number(response.headers.get("content-length") ?? 0) > limit) {
       await response.body.cancel();
       throw new Error("Invalid artifact.");

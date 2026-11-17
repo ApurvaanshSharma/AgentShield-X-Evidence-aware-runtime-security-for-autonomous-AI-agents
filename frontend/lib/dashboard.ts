@@ -1,5 +1,6 @@
 import { type SessionDetail, validSessionDetail } from "./agent.ts";
 import { getDataApiOrigin } from "./health.ts";
+import { validPipelineDetail, validPipelineIndex } from "./pipeline.ts";
 
 export const navigation = [
   { id: "dashboard", name: "Overview", group: "Monitor", path: "/", icon: "overview" },
@@ -55,6 +56,13 @@ export const navigation = [
     group: "Validate",
     path: "/experiments",
     icon: "experiments",
+  },
+  {
+    id: "pipelines",
+    name: "Pipeline runs",
+    group: "Validate",
+    path: "/pipelines",
+    icon: "pipelines",
   },
   { id: "health", name: "System health", group: "Workspace", path: "/health", icon: "health" },
   { id: "settings", name: "Settings", group: "Workspace", path: "/settings", icon: "settings" },
@@ -155,6 +163,8 @@ const sessionMetadata = (v: unknown) =>
   (v.started_at === null || date(v.started_at));
 const effects = ["ALLOW", "MONITOR", "APPROVAL_REQUIRED", "RESTRICT", "BLOCK"];
 const modes = [
+  "PIPELINE_SCRIPTED",
+  "PIPELINE_LOCAL_MODEL",
   "SCRIPTED_SCENARIO",
   "LOCAL_MODEL_PILOT",
   "NORMAL_WORKFLOW",
@@ -378,7 +388,7 @@ export async function dashboardRequest<T>(
     url.hash ||
     url.username ||
     url.password ||
-    !/^\/api\/dashboard\/(overview|configuration|health|list\/(agents|sessions|events|decisions|incidents)|sessions\/[0-9a-f-]{36})$/.test(
+    !/^\/api\/dashboard\/(overview|configuration|health|pipelines(?:\/[0-9a-f-]{36})?|list\/(agents|sessions|events|decisions|incidents)|sessions\/[0-9a-f-]{36})$/.test(
       url.pathname,
     ) ||
     !/^[0-9a-f]{64}$/.test(key) ||
@@ -412,47 +422,52 @@ export async function dashboardRequest<T>(
     const body = await response.text();
     if (body.length > 2_000_000) throw new Error("The dashboard response exceeds its limit.");
     const value: unknown = JSON.parse(body);
-    const valid = url.pathname.endsWith("health")
-      ? record(value) &&
-        value.version === "dashboard-v1" &&
-        date(value.generated_at) &&
-        Array.isArray(value.items) &&
-        value.items.length <= 12 &&
-        value.items.every(
-          (i) =>
-            record(i) &&
-            typeof i.name === "string" &&
-            typeof i.message === "string" &&
-            typeof i.required === "boolean" &&
-            ["ready", "degraded", "unavailable", "pending", "catching_up"].includes(
-              String(i.status),
-            ),
-        )
-      : url.pathname.endsWith("overview")
-        ? validOverview(value)
-        : url.pathname.endsWith("configuration")
-          ? validConfiguration(value)
-          : url.pathname.includes("/list/")
-            ? validListing(value) && value.kind === url.pathname.split("/").at(-1)
-            : record(value) &&
+    const valid =
+      url.pathname === "/api/dashboard/pipelines"
+        ? validPipelineIndex(value)
+        : url.pathname.startsWith("/api/dashboard/pipelines/")
+          ? validPipelineDetail(value) && value.run_id === url.pathname.split("/").at(-1)
+          : url.pathname.endsWith("health")
+            ? record(value) &&
               value.version === "dashboard-v1" &&
-              modes.includes(String(value.cohort)) &&
-              validSessionDetail(value.session) &&
-              sessionMetadata(value.session) &&
-              value.session.id === url.pathname.split("/").at(-1) &&
-              (!["SCRIPTED_EVALUATION", "LOCAL_MODEL_EVALUATION", "FIXED_OPERATION"].includes(
-                String(value.cohort),
-              ) ||
-                (record(value.research) &&
-                  uuid(value.research.campaign_id) &&
-                  hash(value.research.case_sha256) &&
-                  typeof value.research.case_id === "string" &&
-                  ["BASE", "BROAD_INTERNAL", "RESTRICTED_READ"].includes(
-                    String(value.research.policy_profile),
-                  ))) &&
-              (value.cohort === "LOCAL_MODEL_PILOT"
-                ? validPilot(value.pilot_outcome, value.session)
-                : value.pilot_outcome === null);
+              date(value.generated_at) &&
+              Array.isArray(value.items) &&
+              value.items.length <= 12 &&
+              value.items.every(
+                (i) =>
+                  record(i) &&
+                  typeof i.name === "string" &&
+                  typeof i.message === "string" &&
+                  typeof i.required === "boolean" &&
+                  ["ready", "degraded", "unavailable", "pending", "catching_up"].includes(
+                    String(i.status),
+                  ),
+              )
+            : url.pathname.endsWith("overview")
+              ? validOverview(value)
+              : url.pathname.endsWith("configuration")
+                ? validConfiguration(value)
+                : url.pathname.includes("/list/")
+                  ? validListing(value) && value.kind === url.pathname.split("/").at(-1)
+                  : record(value) &&
+                    value.version === "dashboard-v1" &&
+                    modes.includes(String(value.cohort)) &&
+                    validSessionDetail(value.session) &&
+                    sessionMetadata(value.session) &&
+                    value.session.id === url.pathname.split("/").at(-1) &&
+                    (!["SCRIPTED_EVALUATION", "LOCAL_MODEL_EVALUATION", "FIXED_OPERATION"].includes(
+                      String(value.cohort),
+                    ) ||
+                      (record(value.research) &&
+                        uuid(value.research.campaign_id) &&
+                        hash(value.research.case_sha256) &&
+                        typeof value.research.case_id === "string" &&
+                        ["BASE", "BROAD_INTERNAL", "RESTRICTED_READ"].includes(
+                          String(value.research.policy_profile),
+                        ))) &&
+                    (value.cohort === "LOCAL_MODEL_PILOT"
+                      ? validPilot(value.pilot_outcome, value.session)
+                      : value.pilot_outcome === null);
     if (!valid)
       throw new Error("The dashboard response failed validation. Refresh after checking the API.");
     return value as T;
