@@ -368,3 +368,8 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE19; STUDENT REVIEW PENDING. Keep nati
 ## ADR-069 — Keep security findings visible and the release gate failed
 
 Status: IMPLEMENTED WITHIN AUTHORIZED PHASE19; NO RELEASE APPROVAL. Pin official image digests, exact platform wheels/npm locks, scanner and CI actions. Build only selected public snapshot bytes; retain source/image identities. Scan current source and six runtime image categories with no source upload or Docker socket. Remove unused runtime installation/user-switching tools and adopt current minimal vendor images. Retain all remaining HIGH/CRITICAL findings, including unfixed issues; scanner errors cannot pass. The current scan has53HIGH/0CRITICAL findings:48in Python's Debian base, oneOPA dependency and fourNeo4j Java dependencies. Do not replace vendor JARs or invent vulnerability exceptions merely to get green CI. The project maintainer owns upstream-image/package review and rerunning tests/scans; local student acceptance of documented limits does not make this a passing release gate. Hosted CI/publication remain unperformed.
+
+
+## Phase 19 acceptance record
+
+On **17 November 2026**, the student explicitly stated **“Phase 19 complete.”** after the sign-in correction and verified 790-byte report download. Phase 19 local functional delivery is accepted; Phase 20 research documentation is authorized. The 53 HIGH / 0 CRITICAL scan and failed security release gate remain unchanged. Acceptance does not authorize publication, hosting, new inference, study reruns or a human study. Preserve native/deployment accounts, historical evidence, frozen Phase17 results and accepted source books. Phases 21–22 remain gated.

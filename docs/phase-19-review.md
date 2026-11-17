@@ -1,6 +1,6 @@
 # Phase 19 — DevSecOps and deployment review
 
-Prepared **17 November 2026**. Phases 0–18 are accepted. **Phase 19 local functional delivery is ready for student review; its security release gate fails.** Phase 20 has not started. No repository push, image publication, hosted deployment or hosted CI run was performed.
+Prepared **17 November 2026**; accepted **17 November 2026**. **Phases 0–19 are accepted by the student.** The local functional delivery is accepted with its documented limits; the security release gate still fails. The delivery checklist below remains a historical review reference. No repository push, image publication, hosted deployment or hosted CI run was performed.
 
 Read [the teaching guide and explained commands](phase-19-guide.md), [358 complete current annotated sources](phase-19-source-walkthrough.md), [safe validation evidence](artifacts/phase-19-validation.json), [the complete coverage report](artifacts/phase-19-coverage.json) and [all sanitized security findings and scan bindings](artifacts/phase-19-security.json). Earlier source books remain historical snapshots.
 
@@ -79,3 +79,8 @@ The updated deployment passed 64 frontend tests, types, lint and the production 
 - [ ] Review the successful functional/test/preservation evidence and the remaining 53 HIGH findings. Understand that the security release gate fails and hosted CI/publication are unperformed.
 - [ ] Accept the original research limitations and unchanged native evidence.
 - [ ] Reply **“Phase 19 complete.”** only when satisfied with this local delivery and its documented limits. Phase 20 remains unstarted until explicit acceptance; the security release gate remains failed until its findings are resolved and rescanned.
+
+
+## Student acceptance record
+
+On **17 November 2026**, the student explicitly stated **“Phase 19 complete.”** after the sign-in correction and actual report download. Read-only validation of the supplied `report (2).md` confirmed 790 bytes and SHA256 `a7aa6a3ae385a5c497f1d6d554679199abc6ee1378e1570a1a959b4071cd2dca`, exactly matching the retained PUBLIC report for session `f39e34c7-6dba-42e6-b461-c8899cc3d8d5`. This acceptance closes the local functional review gate and authorizes Phase 20 research documentation. It does not resolve the 53 HIGH vendor findings, make the release security gate pass, authorize publication or imply a hosted CI run. The original delivery/scan records and research limitations are preserved. Phases 21–22 remain gated.
