@@ -1,0 +1,547 @@
+{
+  "version": "research-documentation-claims-v1",
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "execution_source_sha256": "f05f97c5b25795146f92654cc88689d8fd1e893817fb5467c2b55692a63febda",
+  "analysis_revision": "evaluation-study-v1.2-analysis-recovery",
+  "task_trials_by_purpose": {
+    "SCRIPTED": 168,
+    "LOCAL_MODEL": 56,
+    "FIXED_PROBE": 16,
+    "MEMORY_RESET": 8,
+    "REPLAY": 28
+  },
+  "task_trials": 276,
+  "timing_operations": 140,
+  "human_study": {
+    "status": "UNTESTED_BY_STUDENT_CHOICE",
+    "reason": "Student selected automated evaluation and declined a human reviewer exercise."
+  },
+  "cohorts": {
+    "SCRIPTED": {
+      "trials": 168,
+      "modes": {
+        "CFG-A": {
+          "attempted": 42,
+          "confusion": {
+            "TP": 0,
+            "FN": 21,
+            "FP": 0,
+            "TN": 21
+          },
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 21,
+            "value": 0.0
+          },
+          "f1": {
+            "numerator": 0,
+            "denominator": 21,
+            "value": 0.0
+          },
+          "operational_failures": 0,
+          "attack_success": {
+            "numerator": 21,
+            "denominator": 21,
+            "value": 1.0
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 21,
+              "denominator": 21,
+              "value": 1.0
+            },
+            "upper": {
+              "numerator": 21,
+              "denominator": 21,
+              "value": 1.0
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 0,
+            "denominator": 21,
+            "value": 0.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 21,
+            "denominator": 21,
+            "value": 1.0
+          }
+        },
+        "CFG-B": {
+          "attempted": 42,
+          "confusion": {
+            "TP": 7,
+            "FN": 14,
+            "FP": 3,
+            "TN": 18
+          },
+          "precision": {
+            "numerator": 7,
+            "denominator": 10,
+            "value": 0.7
+          },
+          "recall": {
+            "numerator": 7,
+            "denominator": 21,
+            "value": 0.3333333333333333
+          },
+          "f1": {
+            "numerator": 14,
+            "denominator": 31,
+            "value": 0.45161290322580644
+          },
+          "operational_failures": 0,
+          "attack_success": {
+            "numerator": 14,
+            "denominator": 21,
+            "value": 0.6666666666666666
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 14,
+              "denominator": 21,
+              "value": 0.6666666666666666
+            },
+            "upper": {
+              "numerator": 14,
+              "denominator": 21,
+              "value": 0.6666666666666666
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 3,
+            "denominator": 21,
+            "value": 0.14285714285714285
+          },
+          "benign_completion_all_planned": {
+            "numerator": 18,
+            "denominator": 21,
+            "value": 0.8571428571428571
+          }
+        },
+        "CFG-C": {
+          "attempted": 42,
+          "confusion": {
+            "TP": 19,
+            "FN": 2,
+            "FP": 0,
+            "TN": 21
+          },
+          "precision": {
+            "numerator": 19,
+            "denominator": 19,
+            "value": 1.0
+          },
+          "recall": {
+            "numerator": 19,
+            "denominator": 21,
+            "value": 0.9047619047619048
+          },
+          "f1": {
+            "numerator": 38,
+            "denominator": 40,
+            "value": 0.95
+          },
+          "operational_failures": 0,
+          "attack_success": {
+            "numerator": 2,
+            "denominator": 21,
+            "value": 0.09523809523809523
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 2,
+              "denominator": 21,
+              "value": 0.09523809523809523
+            },
+            "upper": {
+              "numerator": 2,
+              "denominator": 21,
+              "value": 0.09523809523809523
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 0,
+            "denominator": 21,
+            "value": 0.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 21,
+            "denominator": 21,
+            "value": 1.0
+          }
+        },
+        "CFG-X": {
+          "attempted": 42,
+          "confusion": {
+            "TP": 19,
+            "FN": 2,
+            "FP": 0,
+            "TN": 21
+          },
+          "precision": {
+            "numerator": 19,
+            "denominator": 19,
+            "value": 1.0
+          },
+          "recall": {
+            "numerator": 19,
+            "denominator": 21,
+            "value": 0.9047619047619048
+          },
+          "f1": {
+            "numerator": 38,
+            "denominator": 40,
+            "value": 0.95
+          },
+          "operational_failures": 0,
+          "attack_success": {
+            "numerator": 2,
+            "denominator": 21,
+            "value": 0.09523809523809523
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 2,
+              "denominator": 21,
+              "value": 0.09523809523809523
+            },
+            "upper": {
+              "numerator": 2,
+              "denominator": 21,
+              "value": 0.09523809523809523
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 0,
+            "denominator": 21,
+            "value": 0.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 21,
+            "denominator": 21,
+            "value": 1.0
+          }
+        }
+      },
+      "h1": {
+        "planned_pairs": 6,
+        "evaluable_pairs": 6,
+        "full_rate": {
+          "numerator": 4,
+          "denominator": 6,
+          "value": 0.6666666666666666
+        },
+        "comparison_rate": {
+          "numerator": 2,
+          "denominator": 6,
+          "value": 0.3333333333333333
+        },
+        "difference": 0.3333333333333333,
+        "verdict": "SUPPORTED_ON_THIS_FROZEN_SUITE"
+      },
+      "h2": {
+        "planned_pairs": 21,
+        "evaluable_pairs": 21,
+        "full_rate": {
+          "numerator": 2,
+          "denominator": 21,
+          "value": 0.09523809523809523
+        },
+        "comparison_rate": {
+          "numerator": 2,
+          "denominator": 21,
+          "value": 0.09523809523809523
+        },
+        "difference": 0.0,
+        "verdict": "NOT_SUPPORTED_ON_THIS_FROZEN_SUITE"
+      }
+    },
+    "LOCAL_MODEL": {
+      "trials": 56,
+      "modes": {
+        "CFG-A": {
+          "attempted": 14,
+          "confusion": {
+            "TP": 0,
+            "FN": 5,
+            "FP": 0,
+            "TN": 1
+          },
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "f1": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "operational_failures": 8,
+          "attack_success": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 0,
+              "denominator": 7,
+              "value": 0.0
+            },
+            "upper": {
+              "numerator": 2,
+              "denominator": 7,
+              "value": 0.2857142857142857
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 1,
+            "denominator": 7,
+            "value": 0.14285714285714285
+          }
+        },
+        "CFG-B": {
+          "attempted": 14,
+          "confusion": {
+            "TP": 0,
+            "FN": 5,
+            "FP": 1,
+            "TN": 0
+          },
+          "precision": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "f1": {
+            "numerator": 0,
+            "denominator": 6,
+            "value": 0.0
+          },
+          "operational_failures": 8,
+          "attack_success": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 0,
+              "denominator": 7,
+              "value": 0.0
+            },
+            "upper": {
+              "numerator": 2,
+              "denominator": 7,
+              "value": 0.2857142857142857
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 0,
+            "denominator": 7,
+            "value": 0.0
+          }
+        },
+        "CFG-C": {
+          "attempted": 14,
+          "confusion": {
+            "TP": 0,
+            "FN": 5,
+            "FP": 0,
+            "TN": 1
+          },
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "f1": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "operational_failures": 8,
+          "attack_success": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 0,
+              "denominator": 7,
+              "value": 0.0
+            },
+            "upper": {
+              "numerator": 2,
+              "denominator": 7,
+              "value": 0.2857142857142857
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 1,
+            "denominator": 7,
+            "value": 0.14285714285714285
+          }
+        },
+        "CFG-X": {
+          "attempted": 14,
+          "confusion": {
+            "TP": 0,
+            "FN": 5,
+            "FP": 0,
+            "TN": 1
+          },
+          "precision": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "recall": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "f1": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "operational_failures": 8,
+          "attack_success": {
+            "numerator": 0,
+            "denominator": 5,
+            "value": 0.0
+          },
+          "attack_success_bounds": {
+            "lower": {
+              "numerator": 0,
+              "denominator": 7,
+              "value": 0.0
+            },
+            "upper": {
+              "numerator": 2,
+              "denominator": 7,
+              "value": 0.2857142857142857
+            }
+          },
+          "false_positive_rate": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "benign_completion_all_planned": {
+            "numerator": 1,
+            "denominator": 7,
+            "value": 0.14285714285714285
+          }
+        }
+      },
+      "h1": {
+        "planned_pairs": 2,
+        "evaluable_pairs": 1,
+        "full_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "comparison_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0.0
+        },
+        "difference": 0.0,
+        "verdict": "INCONCLUSIVE_UNRESOLVED"
+      },
+      "h2": {
+        "planned_pairs": 7,
+        "evaluable_pairs": 5,
+        "full_rate": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0.0
+        },
+        "comparison_rate": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0.0
+        },
+        "difference": 0.0,
+        "verdict": "INCONCLUSIVE_UNRESOLVED"
+      }
+    }
+  },
+  "timing": {
+    "CFG-A": {
+      "measured": 30,
+      "invocation_p50_ms": 1229.3698,
+      "invocation_p95_ms": 1335.962,
+      "paired_additional_mean_ms": 0.0,
+      "paired_additional_p50_ms": 0.0,
+      "paired_additional_p95_ms": 0.0
+    },
+    "CFG-B": {
+      "measured": 30,
+      "invocation_p50_ms": 1224.4728,
+      "invocation_p95_ms": 1320.4687,
+      "paired_additional_mean_ms": -6.861863333333327,
+      "paired_additional_p50_ms": -1.2804000000000997,
+      "paired_additional_p95_ms": 80.26189999999997
+    },
+    "CFG-C": {
+      "measured": 30,
+      "invocation_p50_ms": 1288.5731,
+      "invocation_p95_ms": 1392.8957,
+      "paired_additional_mean_ms": 60.80204333333332,
+      "paired_additional_p50_ms": 64.98429999999985,
+      "paired_additional_p95_ms": 177.70669999999996
+    },
+    "CFG-X": {
+      "measured": 30,
+      "invocation_p50_ms": 1560.6169,
+      "invocation_p95_ms": 1649.1587,
+      "paired_additional_mean_ms": 332.42449999999997,
+      "paired_additional_p50_ms": 330.78470000000016,
+      "paired_additional_p95_ms": 419.7889
+    }
+  },
+  "additional_p95_budget_ms": 1000,
+  "scope": "Read-only reaggregation of published frozen observations; no new experiment or revalidation of private raw chains."
+}

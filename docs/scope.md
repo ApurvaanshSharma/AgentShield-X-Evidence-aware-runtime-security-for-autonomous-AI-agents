@@ -90,3 +90,8 @@ H1/H2 use descriptive paired endpoints with explicit incomplete coverage; H4 is 
 ## Phase 19 local deployment scope
 
 Phase18 is accepted. Phase19 delivers a separately owned Linux AMD64 local Compose appliance, exact image/package identities, least-secret configuration, persistent volumes, health and actual host access checks, source/build validation, lint/format/tests, security scans and a pinned read-only CI workflow. Native accounts/services/data and frozen research remain separate. Actual model inference, old study import, remote hosting, publication, production TLS/identity/tenant isolation and Phase20 research writing are outside this delivery. Functional checks and scan findings have separate truthful outcomes; the HIGH-findings release gate remains failed. See [the deployment review](phase-19-review.md).
+
+
+## Phase 20 research documentation scope
+
+Phase 19 is accepted for its stated local functional scope. The eight current technical documents and read-only verification are in [the research documentation index](research/README.md). They describe current implementation and the unchanged frozen research separately; no runtime code, private credentials, study rows or experimental settings change. The source/claim/API/hash/GET checks are documentation validation, not new research trials or repeated private-chain verification. Final-report support (Phase 21), demo/viva support (Phase 22), new benchmarks/models/participants, hosted CI/publication and vendor remediation remain outside this delivery. The failed 53 HIGH / 0 CRITICAL gate and H3 UNTESTED_BY_STUDENT_CHOICE remain explicit.

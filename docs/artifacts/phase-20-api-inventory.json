@@ -1,0 +1,905 @@
+{
+  "version": "research-api-inventory-v1",
+  "api_version": "0.18.0",
+  "openapi_version": "3.1.0",
+  "paths": 57,
+  "schemas": 43,
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/",
+      "minimum_http_boundary": "PUBLIC_METADATA",
+      "additional_service_checks_apply": false,
+      "operation_id": "api_info__get",
+      "tags": [
+        "Foundation"
+      ],
+      "source": {
+        "file": "backend/app/api/health.py",
+        "function": "api_info",
+        "line": 14
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-runtime",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "runtime_api_agent_runtime_get",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "runtime",
+        "line": 17
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/agents",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "agents_api_agents_get",
+      "tags": [
+        "Stored catalog"
+      ],
+      "source": {
+        "file": "backend/app/api/catalog.py",
+        "function": "agents",
+        "line": 56
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/approvals",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "approvals_api_approvals_get",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "approvals",
+        "line": 36
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/approvals/{approval_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "approval_api_approvals__approval_id__get",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "approval",
+        "line": 47
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/approvals/{approval_id}/review",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "review_api_approvals__approval_id__review_post",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "review",
+        "line": 56
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "me_api_auth_me_get",
+      "tags": [
+        "Local application identity"
+      ],
+      "source": {
+        "file": "backend/app/api/authentication.py",
+        "function": "me",
+        "line": 13
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/correlation/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "correlation_health_api_correlation_health_get",
+      "tags": [
+        "Behavior correlation"
+      ],
+      "source": {
+        "file": "backend/app/api/correlation.py",
+        "function": "correlation_health",
+        "line": 13
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/configuration",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "configuration_api_dashboard_configuration_get",
+      "tags": [
+        "Security dashboard \u2014 Phase15"
+      ],
+      "source": {
+        "file": "backend/app/api/dashboard.py",
+        "function": "configuration",
+        "line": 62
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/health",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "component_health_api_dashboard_health_get",
+      "tags": [
+        "Security dashboard \u2014 Phase15"
+      ],
+      "source": {
+        "file": "backend/app/api/dashboard.py",
+        "function": "component_health",
+        "line": 67
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/list/{kind}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "listing_api_dashboard_list__kind__get",
+      "tags": [
+        "Security dashboard \u2014 Phase15"
+      ],
+      "source": {
+        "file": "backend/app/api/dashboard.py",
+        "function": "listing",
+        "line": 21
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/overview",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "overview_api_dashboard_overview_get",
+      "tags": [
+        "Security dashboard \u2014 Phase15"
+      ],
+      "source": {
+        "file": "backend/app/api/dashboard.py",
+        "function": "overview",
+        "line": 16
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/sessions/{session_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "detail_api_dashboard_sessions__session_id__get",
+      "tags": [
+        "Security dashboard \u2014 Phase15"
+      ],
+      "source": {
+        "file": "backend/app/api/dashboard.py",
+        "function": "detail",
+        "line": 57
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/evaluation/studies",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "listing_api_evaluation_studies_get",
+      "tags": [
+        "Research evaluation \u2014 Phase 17"
+      ],
+      "source": {
+        "file": "backend/app/api/evaluation.py",
+        "function": "listing",
+        "line": 16
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/evaluation/studies/{identity}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "report_api_evaluation_studies__identity__get",
+      "tags": [
+        "Research evaluation \u2014 Phase 17"
+      ],
+      "source": {
+        "file": "backend/app/api/evaluation.py",
+        "function": "report",
+        "line": 21
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/events",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "events_api_events_get",
+      "tags": [
+        "Stored catalog"
+      ],
+      "source": {
+        "file": "backend/app/api/catalog.py",
+        "function": "events",
+        "line": 68
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/experiments/campaigns",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "campaigns_api_experiments_campaigns_get",
+      "tags": [
+        "Controlled experiments \u2014 Phase 16"
+      ],
+      "source": {
+        "file": "backend/app/api/experiments.py",
+        "function": "campaigns",
+        "line": 30
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/experiments/campaigns/{campaign_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "report_api_experiments_campaigns__campaign_id__get",
+      "tags": [
+        "Controlled experiments \u2014 Phase 16"
+      ],
+      "source": {
+        "file": "backend/app/api/experiments.py",
+        "function": "report",
+        "line": 35
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/experiments/campaigns/{campaign_id}/export/{format}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "export_api_experiments_campaigns__campaign_id__export__format__get",
+      "tags": [
+        "Controlled experiments \u2014 Phase 16"
+      ],
+      "source": {
+        "file": "backend/app/api/experiments.py",
+        "function": "export",
+        "line": 61
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/experiments/campaigns/{campaign_id}/trials/{trial_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "trial_api_experiments_campaigns__campaign_id__trials__trial_id__get",
+      "tags": [
+        "Controlled experiments \u2014 Phase 16"
+      ],
+      "source": {
+        "file": "backend/app/api/experiments.py",
+        "function": "trial",
+        "line": 40
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/graph/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "health_api_graph_health_get",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "health",
+        "line": 13
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/graph/project",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "project_api_graph_project_post",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "project",
+        "line": 47
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/graph/rebuild",
+      "minimum_http_boundary": "ADMIN_ONLY",
+      "additional_service_checks_apply": true,
+      "operation_id": "rebuild_api_graph_rebuild_post",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "rebuild",
+        "line": 52
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "health_api_health_get",
+      "tags": [
+        "Foundation"
+      ],
+      "source": {
+        "file": "backend/app/api/health.py",
+        "function": "health",
+        "line": 25
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/health/ready",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "ready_api_health_ready_get",
+      "tags": [
+        "Foundation"
+      ],
+      "source": {
+        "file": "backend/app/api/health.py",
+        "function": "ready",
+        "line": 43
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/incidents",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "incidents_api_incidents_get",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "incidents",
+        "line": 23
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/incidents/{incident_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "incident_api_incidents__incident_id__get",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "incident",
+        "line": 42
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "health_api_lab_health_get",
+      "tags": [
+        "Synthetic resource lab \u2014 Phase 5"
+      ],
+      "source": {
+        "file": "backend/app/api/lab.py",
+        "function": "health",
+        "line": 49
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/receipts/{session_id}/{call_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "receipt_api_lab_receipts__session_id___call_id__get",
+      "tags": [
+        "Synthetic resource lab \u2014 Phase 5"
+      ],
+      "source": {
+        "file": "backend/app/api/lab.py",
+        "function": "receipt",
+        "line": 73
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/resources",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "inventory_api_lab_resources_get",
+      "tags": [
+        "Synthetic resource lab \u2014 Phase 5"
+      ],
+      "source": {
+        "file": "backend/app/api/lab.py",
+        "function": "inventory",
+        "line": 20
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/policy/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "policy_ready_api_policy_health_get",
+      "tags": [
+        "Foundation"
+      ],
+      "source": {
+        "file": "backend/app/api/health.py",
+        "function": "policy_ready",
+        "line": 36
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/resources",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "resources_api_resources_get",
+      "tags": [
+        "Stored catalog"
+      ],
+      "source": {
+        "file": "backend/app/api/catalog.py",
+        "function": "resources",
+        "line": 96
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/response/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "health_api_response_health_get",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "health",
+        "line": 16
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/risk-assessments",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "assessments_api_risk_assessments_get",
+      "tags": [
+        "Action risk"
+      ],
+      "source": {
+        "file": "backend/app/api/risk.py",
+        "function": "assessments",
+        "line": 19
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/risk/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "risk_health_api_risk_health_get",
+      "tags": [
+        "Action risk"
+      ],
+      "source": {
+        "file": "backend/app/api/risk.py",
+        "function": "risk_health",
+        "line": 14
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "sessions_api_sessions_get",
+      "tags": [
+        "Stored catalog"
+      ],
+      "source": {
+        "file": "backend/app/api/catalog.py",
+        "function": "sessions",
+        "line": 62
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "create_session_api_sessions_post",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "create_session",
+        "line": 22
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "session_detail_api_sessions__session_id__get",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "session_detail",
+        "line": 31
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/behavior",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "behavior_api_sessions__session_id__behavior_get",
+      "tags": [
+        "Behavior correlation"
+      ],
+      "source": {
+        "file": "backend/app/api/correlation.py",
+        "function": "behavior",
+        "line": 18
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/cancel",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "cancel_session_api_sessions__session_id__cancel_post",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "cancel_session",
+        "line": 47
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/capabilities",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "capabilities_api_sessions__session_id__capabilities_get",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "capabilities",
+        "line": 68
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/capabilities/reset",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "reset_api_sessions__session_id__capabilities_reset_post",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "reset",
+        "line": 89
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/graph",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "graph_api_sessions__session_id__graph_get",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "graph",
+        "line": 18
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/graph/path",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "path_api_sessions__session_id__graph_path_get",
+      "tags": [
+        "Provenance \u2014 Phase 12"
+      ],
+      "source": {
+        "file": "backend/app/api/provenance.py",
+        "function": "path",
+        "line": 35
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/recover",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "recover_session_api_sessions__session_id__recover_post",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "recover_session",
+        "line": 58
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/report",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "report_api_sessions__session_id__report_get",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "report",
+        "line": 81
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/responses",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "responses_api_sessions__session_id__responses_get",
+      "tags": [
+        "Response and human review \u2014 Phase 13"
+      ],
+      "source": {
+        "file": "backend/app/api/response.py",
+        "function": "responses",
+        "line": 77
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/resume",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "resume_session_api_sessions__session_id__resume_post",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "resume_session",
+        "line": 69
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/run",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "run_session_api_sessions__session_id__run_post",
+      "tags": [
+        "Controlled agent \u2014 Phase 4"
+      ],
+      "source": {
+        "file": "backend/app/api/execution.py",
+        "function": "run_session",
+        "line": 36
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulator/runs",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "runs_api_simulator_runs_get",
+      "tags": [
+        "Controlled attack simulator \u2014 Phase 14"
+      ],
+      "source": {
+        "file": "backend/app/api/simulation.py",
+        "function": "runs",
+        "line": 30
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulator/runs",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "create_api_simulator_runs_post",
+      "tags": [
+        "Controlled attack simulator \u2014 Phase 14"
+      ],
+      "source": {
+        "file": "backend/app/api/simulation.py",
+        "function": "create",
+        "line": 35
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulator/runs/{run_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "detail_api_simulator_runs__run_id__get",
+      "tags": [
+        "Controlled attack simulator \u2014 Phase 14"
+      ],
+      "source": {
+        "file": "backend/app/api/simulation.py",
+        "function": "detail",
+        "line": 40
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulator/runs/{run_id}/finalize",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "finalize_api_simulator_runs__run_id__finalize_post",
+      "tags": [
+        "Controlled attack simulator \u2014 Phase 14"
+      ],
+      "source": {
+        "file": "backend/app/api/simulation.py",
+        "function": "finalize",
+        "line": 50
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulator/runs/{run_id}/run",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "run_api_simulator_runs__run_id__run_post",
+      "tags": [
+        "Controlled attack simulator \u2014 Phase 14"
+      ],
+      "source": {
+        "file": "backend/app/api/simulation.py",
+        "function": "run",
+        "line": 45
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulator/scenarios",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "scenarios_api_simulator_scenarios_get",
+      "tags": [
+        "Controlled attack simulator \u2014 Phase 14"
+      ],
+      "source": {
+        "file": "backend/app/api/simulation.py",
+        "function": "scenarios",
+        "line": 25
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/telemetry/flush",
+      "minimum_http_boundary": "ADMIN_OR_ANALYST",
+      "additional_service_checks_apply": true,
+      "operation_id": "flush_api_telemetry_flush_post",
+      "tags": [
+        "Diagnostic telemetry"
+      ],
+      "source": {
+        "file": "backend/app/api/telemetry.py",
+        "function": "flush",
+        "line": 24
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/telemetry/health",
+      "minimum_http_boundary": "PUBLIC_HEALTH",
+      "additional_service_checks_apply": false,
+      "operation_id": "telemetry_health_api_telemetry_health_get",
+      "tags": [
+        "Diagnostic telemetry"
+      ],
+      "source": {
+        "file": "backend/app/api/telemetry.py",
+        "function": "telemetry_health",
+        "line": 18
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/telemetry/traces/{trace_id}",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "spans_api_telemetry_traces__trace_id__get",
+      "tags": [
+        "Diagnostic telemetry"
+      ],
+      "source": {
+        "file": "backend/app/api/telemetry.py",
+        "function": "spans",
+        "line": 31
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/tools",
+      "minimum_http_boundary": "AUTHENTICATED",
+      "additional_service_checks_apply": true,
+      "operation_id": "tools_api_tools_get",
+      "tags": [
+        "Stored catalog"
+      ],
+      "source": {
+        "file": "backend/app/api/catalog.py",
+        "function": "tools",
+        "line": 90
+      }
+    }
+  ],
+  "access_counts": {
+    "PUBLIC_METADATA": 1,
+    "PUBLIC_HEALTH": 9,
+    "AUTHENTICATED": 36,
+    "ADMIN_OR_ANALYST": 12,
+    "ADMIN_ONLY": 1
+  },
+  "openapi_declares_security_schemes": false,
+  "middleware_source_sha256": "68d67c69737110daf80f9940f2d2380cd72ea527b6a8d8d28b790fe962f221bf",
+  "source_hash_mode": "UTF8_LF_NORMALIZED_TEXT_OR_EXACT_BINARY",
+  "scope": "Minimum HTTP boundary only; ownership, independent review, policy, state and exact-action revalidation still apply."
+}

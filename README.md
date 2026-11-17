@@ -4,9 +4,11 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–19 accepted by the student. Phase 20 research documentation is in progress. Phases 21–22 have not started. The security release gate still fails on retained HIGH findings.**
+**Current status: Phases 0–19 accepted by the student. Phase 20 research documentation is delivered for review. Phases 21–22 have not started. The security release gate still fails on retained HIGH findings.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
+
+The [Phase 20 research documentation index](docs/research/README.md) links all eight current technical documents: architecture, API, threat model, attack/experiment/results methodology, limitations and future work. The [teaching guide](docs/phase-20-guide.md), [actual review](docs/phase-20-review.md), [reaggregated claims](docs/artifacts/phase-20-claims.json), [complete API/access inventory](docs/artifacts/phase-20-api-inventory.json) and [12 complete new documentation/validator sources](docs/phase-20-source-walkthrough.md) distinguish implementation from measured research. No new trial or model call is added; H3 remains untested and the original negative findings remain visible.
 
 Phase 19 adds a separate container workspace on **[localhost:3300](http://localhost:3300)**, with its own accounts and volumes; the accepted native workspace remains on 3000/8000. Read the [deployment guide](docs/phase-19-guide.md), [actual review and remaining security findings](docs/phase-19-review.md), [358 complete current annotated sources](docs/phase-19-source-walkthrough.md) and [validation record](docs/artifacts/phase-19-validation.json). The runtime scan retains **53 HIGH findings and zero CRITICAL findings**; its security gate fails. Hosted CI and publication are not claimed.
 

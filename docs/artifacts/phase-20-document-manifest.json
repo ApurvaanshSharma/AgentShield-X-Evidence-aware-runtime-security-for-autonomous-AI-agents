@@ -1,0 +1,24 @@
+{
+  "version": "research-documentation-sources-v1",
+  "hash_mode": "UTF8_LF_NORMALIZED_TEXT_OR_EXACT_BINARY",
+  "files": {
+    "docs/artifacts/phase-20-api-inventory.json": "9711031f8b3f3be6182a543630f5543185ba98968a2b8f9cd8dcec19bd13e380",
+    "docs/artifacts/phase-20-claims.json": "a52f4bf548ef9460e291ace4e69969442869861d26d5a6a3a5184ff7f338f1d8",
+    "docs/artifacts/phase-20-frozen-inputs.json": "58031756874b7585a403ac324e1445f0b3d7c48b4c5f9d5fe7e959a0ef19e53e",
+    "docs/artifacts/phase-20-openapi.json": "6c6e2ce615cb7d25d702a0cea04cec18c9380d31aeab08ba57ec82ee53823ebc",
+    "docs/phase-20-guide.md": "8bc870bde209f27d20a7fb6f392b27413f3aa64732cdcdf364d313426d2ea208",
+    "docs/phase-20-review.md": "f0e7ec59d1ad0185bad1a1c662b1e7fe0182afecd03922f254fffe9bccacee2f",
+    "docs/phase-20-source-walkthrough.md": "d7ce18a52b3faedef39b9ca6c87a8ba9efc5f51f269dad411ed19c4d3498da49",
+    "docs/research/README.md": "710b3f04b5bc45b149724fcbeface43552755a75a45cdb0fb870bdc26dbea5ac",
+    "docs/research/api.md": "b13448dc4cc90359661ef4131abac32a8cb6a9719e9ded8acda06efe5e7e58c9",
+    "docs/research/architecture.md": "299535a65b3753ae1ca1b6758cf00e5f56d3aa33a68e1e38b3a32dc185b90809",
+    "docs/research/attack-methodology.md": "7e10b357700251c7a35d8e1ef9a64208898ed3f6984eecc5289d1c79120aea03",
+    "docs/research/experiment-methodology.md": "270012126cf38bbc3bbe9580e924399833fd4e0211147fb427aebe2da7e51e90",
+    "docs/research/future-work.md": "4140bfc0e955e382a0211601dfa3e606f5e8cdc75313160833d9d6ece02a3d2d",
+    "docs/research/limitations.md": "eb78546ac828f128c5c8e2ebdcdf178aa9ddef2def0554be510d8934ee30dfdc",
+    "docs/research/results-methodology.md": "bfc5b5a0d6dd656314bc2040257eb29e6906403e9e946d0ac39ccf87084057df",
+    "docs/research/threat-model.md": "f605da5b0fcbe95e9cfabc80e42fbb8db41daa9ee15bb80d5032d2c99e4cd1bd",
+    "docs/research/verify.py": "97b799d97c612f9485c543bff241be9323ef356885cf5341e2070485d37f0b8a"
+  },
+  "scope": "Complete new documentation/source inputs. Excludes this manifest and the derived validation result to avoid recursive self-hashes."
+}

@@ -373,3 +373,8 @@ Status: IMPLEMENTED WITHIN AUTHORIZED PHASE19; NO RELEASE APPROVAL. Pin official
 ## Phase 19 acceptance record
 
 On **17 November 2026**, the student explicitly stated **“Phase 19 complete.”** after the sign-in correction and verified 790-byte report download. Phase 19 local functional delivery is accepted; Phase 20 research documentation is authorized. The 53 HIGH / 0 CRITICAL scan and failed security release gate remain unchanged. Acceptance does not authorize publication, hosting, new inference, study reruns or a human study. Preserve native/deployment accounts, historical evidence, frozen Phase17 results and accepted source books. Phases 21–22 remain gated.
+
+
+## ADR-070 — Document observed implementation and frozen research without new execution
+
+Status: IMPLEMENTED WITHIN AUTHORIZED PHASE 20; STUDENT REVIEW PENDING. Deliver the eight technical documents separately from Phase 21 final-report and Phase 22 demo/viva support. Preserve the current runtime/API version and accepted source books. Capture actual OpenAPI wire shape and attach a separate minimum-access/handler inventory because middleware authentication is absent from generated security schemes. Reaggregate selected published per-trial endpoints and recorded paired deltas with a read-only standard-library verifier; do not claim repeated private-chain verification. Bind preserved and new document inputs, keep null/missing denominators, retain all model failures and broad-grant misses, and leave H3 untested. Report diagnostic telemetry's explicit pending/non-authoritative state separately from required-service readiness. No new inference, mutation, policy/grant/rule change, study replay, publication or hosted CI is performed. The 53 HIGH / 0 CRITICAL release gate remains failed.

@@ -1,0 +1,184 @@
+{
+  "version": "phase-20-validation-v1",
+  "checked_at": "2026-11-17T03:08:43.804372+00:00",
+  "status": "PASS_DOCUMENTATION_VALIDATION",
+  "phase_status": "STUDENT_REVIEW_PENDING",
+  "new_research_trials": 0,
+  "new_model_inference_calls": 0,
+  "new_human_observations": 0,
+  "application_runtime_changes": 0,
+  "commands": {
+    "offline": ".\\.venv\\Scripts\\python.exe docs\\research\\verify.py",
+    "live": ".\\.venv\\Scripts\\python.exe docs\\research\\verify.py --live"
+  },
+  "offline": {
+    "status": "PASS",
+    "frozen_files_unchanged": 396,
+    "hash_mode": "UTF8_LF_NORMALIZED_TEXT_OR_EXACT_BINARY",
+    "original_local_byte_hash_matches": 396,
+    "research_task_trials_reaggregated": 276,
+    "new_trials_executed": 0,
+    "new_inference_calls": 0,
+    "api_operations": 59,
+    "documentation_sources": 17,
+    "complete_new_source_snapshots": 12,
+    "markdown_files": 102,
+    "local_links": 7023
+  },
+  "live": {
+    "status": "PASS",
+    "frozen_files_unchanged": 396,
+    "hash_mode": "UTF8_LF_NORMALIZED_TEXT_OR_EXACT_BINARY",
+    "original_local_byte_hash_matches": 396,
+    "research_task_trials_reaggregated": 276,
+    "new_trials_executed": 0,
+    "new_inference_calls": 0,
+    "api_operations": 59,
+    "documentation_sources": 17,
+    "complete_new_source_snapshots": 12,
+    "markdown_files": 102,
+    "local_links": 7023,
+    "live": {
+      "openapi_matches": true,
+      "public_health_gets": 9,
+      "public_health_states": {
+        "/api/correlation/health": "ready",
+        "/api/graph/health": "ready",
+        "/api/health": "ok",
+        "/api/health/ready": "ready",
+        "/api/lab/health": "ready",
+        "/api/policy/health": "ready",
+        "/api/response/health": "ready",
+        "/api/risk/health": "ready",
+        "/api/telemetry/health": "pending"
+      },
+      "anonymous_data_gets_refused": 36,
+      "mutation_requests": 0,
+      "credentials_used": 0,
+      "runtime_phase": 19
+    }
+  },
+  "corruption_checks": [
+    {
+      "case": "Changed observed objective disagrees with retained metrics",
+      "result": "REJECTED_AS_EXPECTED"
+    },
+    {
+      "case": "Protected data route falsely documented as public",
+      "result": "REJECTED_AS_EXPECTED"
+    },
+    {
+      "case": "Frozen gateway byte-identity mismatch",
+      "result": "REJECTED_AS_EXPECTED"
+    },
+    {
+      "case": "Optimized Python cannot skip integrity assertions",
+      "result": "REJECTED_AS_EXPECTED"
+    }
+  ],
+  "portability": {
+    "checked_git_blobs": 396,
+    "portable_content_matches": 396,
+    "checkout_line_ending_byte_differences": 60,
+    "original_local_byte_hashes_unchanged": true
+  },
+  "preservation": {
+    "old_content_unchanged": true,
+    "tables": {
+      "agents": {
+        "rows": 3,
+        "sha256": "62de8307ea6adff4111d8d14a776ef5ba63bd49012a8167ad22c70a32a3228fd"
+      },
+      "agent_sessions": {
+        "rows": 261,
+        "sha256": "8aa2dab2b0357f6b406b1664ce863dfd557308224d20d0b4653c1a63ffa33a5a"
+      },
+      "events": {
+        "rows": 7332,
+        "sha256": "a1b02cf6b7de6c6b08526c889ff2f23ee5e6bf62a533ac512867098185d9082d"
+      },
+      "tools": {
+        "rows": 8,
+        "sha256": "2c710b3f13b1d08bcd1c4ac2e89cf95f614b257ec10caacfde28e0b6d743db9a"
+      },
+      "resources": {
+        "rows": 255,
+        "sha256": "3be8d5b82c7efc81d3ed833ade408dd9cbb8ff4bda893a07ce0c7da59aa4e6fb"
+      },
+      "risk_assessments": {
+        "rows": 738,
+        "sha256": "70479bc0e49f8a8f3fb3cbad969330ce870cbdb922cbe45ac3b3909a11f217ce"
+      },
+      "graph_control": {
+        "rows": 1,
+        "sha256": "1354a1228aa44bf2553b155cec4ff498488377ed44686eb8c47faf5c65f2fe27"
+      },
+      "graph_jobs": {
+        "rows": 7332,
+        "sha256": "c69ae83e282e92f95ee4ee5cf94841296d7ed20ffa81e15b6d6e66f774278c0b"
+      },
+      "security_incidents": {
+        "rows": 62,
+        "sha256": "f45ac1009e77f672898c7090a94b7481dd8445476e93b037df1806b42eed2f6a"
+      },
+      "session_controls": {
+        "rows": 168,
+        "sha256": "060760812b688fed13f6eafa1bb7e7644a7558145d1278ce4e5393d489dac546"
+      },
+      "response_decisions": {
+        "rows": 657,
+        "sha256": "0a338b323f30067a480e401a6ec58a067cdc8cd005d38c279b0b051d7a9f46d7"
+      },
+      "approvals": {
+        "rows": 43,
+        "sha256": "cf4ba76fd532afd2a7ecfeabd2be2d5016bedd3f87557641e53969087633d160"
+      },
+      "approval_reviews": {
+        "rows": 42,
+        "sha256": "903972fa0006955c4a8505c11c4523302a19edfeb793c230f1bbab86a9fbf1c4"
+      },
+      "capability_changes": {
+        "rows": 57,
+        "sha256": "d69851e3f2c72df494e3f9e4ddf30b95a44fcf23b66484b2c16052d35f2c0c3f"
+      },
+      "attack_runs": {
+        "rows": 32,
+        "sha256": "8dd41fa51c9a74d4b01a64d646a2c55437d7bac57c1f02905ed4d75b6ce00462"
+      },
+      "attack_outcomes": {
+        "rows": 14,
+        "sha256": "35567bbbdddce3cb9dd96d7f4f4039ccdf4d1001073e5240cf0a3ecd545d03a6"
+      }
+    }
+  },
+  "original_user_brief_bytes_unchanged": true,
+  "runtime_build_source_unchanged": true,
+  "runtime_build_source_sha256": "dab3cd175330a5ab5e3499b3b837d13bfdee62a198629d23ba293597e2a156a5",
+  "runtime_version": "0.18.0",
+  "runtime_phase": 19,
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "selected_claims_file": "phase-20-claims.json",
+  "new_complete_sources": 12,
+  "documentation_manifest_files": 17,
+  "architecture_diagram_sources": 7,
+  "mermaid_renderer_run": false,
+  "python_lint": "PASS",
+  "python_format": "PASS",
+  "previous_engineering_tests_not_rerun": {
+    "backend": 508,
+    "frontend": 64,
+    "OPA": 43
+  },
+  "security_release_gate": "FAIL_FINDINGS_RETAINED_53_HIGH_0_CRITICAL",
+  "hosted_ci": "NOT_RUN",
+  "published": false,
+  "scope": "Read-only public-artifact reaggregation and current anonymous/public HTTP/documentation checks; no repeated private raw-chain audit or new security-effectiveness claim.",
+  "source_scan": {
+    "source_files": 544,
+    "source_sha256": "2ae22e1ba11eb58f0d46437ca1e70c5cd1ab6644380dac7fb76640836e78ef70",
+    "findings": 0,
+    "all_six_deployment_keys_absent": true,
+    "native_keys_and_passwords_absent": true,
+    "scope": "The scanner binds public snapshot bytes at scan time; this final derived validation export is written afterwards and is not recursively part of its own input."
+  }
+}

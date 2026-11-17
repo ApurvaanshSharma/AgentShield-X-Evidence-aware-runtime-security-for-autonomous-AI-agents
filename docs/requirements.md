@@ -121,3 +121,8 @@ Automated evaluation and all-planned exports are delivered in the Phase 17 revie
 ## Phase 19 delivery evidence
 
 Reproducible local deployment and CI are implemented in the separate appliance described in [the guide](phase-19-guide.md) and [actual review](phase-19-review.md). Exact image/wheel/npm identities, private per-deployment credentials, health/host checks, lint/format/tests/builds and dependency/secret scanning have concrete commands and retained results. The runtime scan's53HIGH/0CRITICAL findings keep the security release gate failed. This is partial satisfaction of clean-security/production deployment criteria, not a blanket completed security requirement. Hosted CI is prepared but unrun. AG-05 literal destinations, GW-03 one-shot execution, application authentication and original evidence/research limitations remain in force.
+
+
+## Phase 20 documentation evidence
+
+[Current research documentation](research/README.md) covers the eight requested technical topics and connects requirements/threat boundaries to implemented source, exact API operations, frozen cases and observed endpoints. The companion inventory records middleware authority omitted by generated OpenAPI. Read-only verification checks preserved hashes, documentation/snapshot/link integrity and selected published metrics/pairs/quantiles; optional live checks use no key or mutation. Current runtime phase 19 and the frozen Phase 17 execution identity remain separate from documentation phase 20. This is no new efficacy, H3, production-readiness or hosted-CI evidence; failed vendor findings and accepted research limitations remain unresolved.
