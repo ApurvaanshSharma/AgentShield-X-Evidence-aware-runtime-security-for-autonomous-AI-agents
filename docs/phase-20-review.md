@@ -1,6 +1,6 @@
 # Phase 20 — Research documentation review
 
-Prepared 17 November 2026. Phases 0–19 are accepted. Phase 20 delivers technical research documentation for student review; Phase 21 final-report support and Phase 22 demo/viva work have not started. This is not a new research execution, deployment release approval or hosted CI result.
+Prepared 17 November 2026; accepted 17 November 2026. **Phases 0–20 are accepted by the student.** The delivery checklist below remains the historical review reference; the acceptance record is authoritative. This is not a new research execution, deployment release approval or hosted CI result.
 
 Read [the guide](phase-20-guide.md), [eight-document index](research/README.md), [complete new documentation/validator sources](phase-20-source-walkthrough.md), [validation record](artifacts/phase-20-validation.json), [claims ledger](artifacts/phase-20-claims.json), [exact OpenAPI](artifacts/phase-20-openapi.json) and [access/handler inventory](artifacts/phase-20-api-inventory.json).
 
@@ -41,3 +41,8 @@ The implementation's previous 508 backend/64 frontend/43 policy test results rem
 - [ ] Confirm broad-grant misses, model failures, untested H3 and the failed security release gate remain explicit.
 - [ ] Review preservation and actual offline/live documentation validation; understand their limits.
 - [ ] Reply **“Phase 20 complete.”** when satisfied. Phase 21 requires this acceptance; Phase 22 remains later.
+
+
+## Student acceptance record
+
+On **17 November 2026**, the student explicitly stated **“Phase 20 complete.”** after the eight-document research package and its verification were delivered. This closes the Phase 20 documentation gate and authorizes Phase 21 final-report support. Preserve the accepted documents/source snapshots, exact original local byte hashes, portable documentation hashes, frozen study and original brief. The 53 HIGH / 0 CRITICAL release gate remains failed; H3 remains UNTESTED_BY_STUDENT_CHOICE. Acceptance does not authorize new experiments, participants, model inference, publication or hosted deployment. Phase 22 remains gated.

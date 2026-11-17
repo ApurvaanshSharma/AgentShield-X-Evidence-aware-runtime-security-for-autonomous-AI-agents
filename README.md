@@ -4,7 +4,7 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–19 accepted by the student. Phase 20 research documentation is delivered for review. Phases 21–22 have not started. The security release gate still fails on retained HIGH findings.**
+**Current status: Phases 0–20 accepted by the student. Phase 21 final-report support is in progress. Phase 22 has not started. The security release gate still fails on retained HIGH findings.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
