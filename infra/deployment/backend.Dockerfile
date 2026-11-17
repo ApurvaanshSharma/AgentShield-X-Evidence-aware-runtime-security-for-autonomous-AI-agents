@@ -22,7 +22,7 @@ COPY attacks attacks
 COPY infra/deployment infra/deployment
 COPY .build-source.json build-source.json
 ENV PYTHONPATH=/opt/agentshieldx/backend
-LABEL org.opencontainers.image.title="AgentShield-X API and contained lab" org.opencontainers.image.version="0.20.0"
+LABEL org.opencontainers.image.title="AgentShield-X API and contained lab" org.opencontainers.image.version="0.20.1"
 USER 10001:10001
 ENTRYPOINT ["python", "/opt/agentshieldx/infra/deployment/entrypoint.py"]
 CMD ["api"]

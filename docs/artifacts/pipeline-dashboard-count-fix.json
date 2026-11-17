@@ -1,0 +1,75 @@
+{
+  "version": "pipeline-dashboard-count-correction-v1",
+  "date": "2026-11-18",
+  "native_api_version": "0.20.1",
+  "schema_revision": "0009_pipeline_active_time",
+  "phase_22": "DEFERRED",
+  "scope": "PARTIAL_INDEX_OUTCOME_COUNT_NOT_NEW_EXECUTION",
+  "live_api": {
+    "status": "PASS",
+    "api_version": "0.20.1",
+    "retained_runs": 11,
+    "only_export_change": "Interrupted-run recorded_cases corrected from 0 to 3",
+    "interrupted_index_count": 3,
+    "interrupted_detail_count": 3,
+    "interrupted_functional_gate": "UNVERIFIED",
+    "interrupted_model_total": null,
+    "latest_case_count": 6,
+    "latest_model_returns": 14,
+    "latest_verified_gate": "PASS",
+    "new_inference": false
+  },
+  "original_export": {
+    "file": "agentshieldx-pipeline-runs-page.json",
+    "sha256": "e4a6fd302e0140a7d8ba164be51cb7eb9cf6a98a02004dd1415b0e5de172f284"
+  },
+  "corrected_browser_export": {
+    "file": "agentshieldx-pipeline-runs-page (1).json",
+    "sha256": "de4dfc57e0f23602518fe14913cbd2705c9af10a1a50eed7ddc37ab1dcc1d7fe",
+    "frontend_contract_validation": "PASS",
+    "runs": 11,
+    "interrupted_recorded_cases": 3
+  },
+  "checks": {
+    "affected_backend_passed": 41,
+    "new_regression_cases": 2,
+    "lint": "PASS",
+    "format": "PASS",
+    "full_backend": "NOT_RERUN_PREVIOUS_CHECKPOINT_552_PASSED_1_SKIP",
+    "frontend": "UNCHANGED_NOT_RERUN_PREVIOUS_CHECKPOINT_70_PASSED",
+    "new_inference": "NOT_RUN",
+    "schema_migration": "NONE",
+    "image_rebuild": "NOT_RUN",
+    "hosted_ci": "NOT_RUN"
+  },
+  "source_files": {
+    "backend/app/pipeline/repository.py": {
+      "sha256": "518cb128ddf7206276679d3e77e35cd09dbb6eac0d0ecc76ba81900454841a86",
+      "bytes": 15937
+    },
+    "backend/tests/test_pipeline_dashboard.py": {
+      "sha256": "f8630411fe1f51b61b740b42fbf59aa4d65c5fdc4f103843701c03e5fa4d9d11",
+      "bytes": 10803
+    },
+    "backend/app/__init__.py": {
+      "sha256": "dcc00df907c4357d79effed00ac9f2acd1d799057f6db41c1254d8f5b9be07ee",
+      "bytes": 57
+    },
+    "infra/deployment/backend.Dockerfile": {
+      "sha256": "738701c4186cac7c0665f736eaa511fd7fb2195b57a095457a0de9dcabc5e996",
+      "bytes": 3705
+    }
+  },
+  "limits": [
+    "The interrupted run remains incomplete/unverified and its total model returns remain null.",
+    "Recorded partial counts do not establish overall evidence verification or prevention efficacy.",
+    "No source run record or original export is rewritten.",
+    "The existing image security gate remains failed; this is not image remediation."
+  ],
+  "source_scan": {
+    "source_sha256": "c226e9d1c08871f0098d8cc7d5f9a6fa73c4188e670fa50444398e280f7f4611",
+    "source_files": 592,
+    "findings": [],
+    "scope": "Public source snapshot before final supplement generation; final credential comparison is repeated afterward."
+  }
+}

@@ -140,6 +140,13 @@ class Repository:
             )
         if header.get("record_format") != "self-contained-pipeline-run-v2":
             result["record_state"] = "LEGACY"
+        if summary is None:
+            self.guard_package(path)
+            partial = self.case_rows(path, header, None, "NOT_AVAILABLE")
+            result["recorded_cases"] = sum(
+                c["outcome"] not in {"NOT_ATTEMPTED", "OUTCOME_NOT_RECORDED"}
+                for c in partial
+            )
         return result, header, summary
 
     def listing(self, *, limit=20, offset=0):

@@ -1,5 +1,7 @@
 # Pipeline Runs dashboard: complete changed sources
 
+This is the initial 5e364c8 source checkpoint. The subsequent [partial-run export count correction](pipeline-dashboard-count-fix.md) provides the four complete corrected code files. Historical source below remains unchanged.
+
 This source book belongs to the authorized read-only dashboard increment on 18 November 2026. Earlier code books remain historical snapshots. The [guide and actual review](pipeline-dashboard.md) explain how to use and interpret the page; the [validation supplement](artifacts/pipeline-dashboard-v1.json) records real checks.
 
 The read path is browser memory-only identity → existing authenticated dashboard router → fixed-root pipeline repository → retained package verifier → bounded metadata or verified text attachment. No new execution path is added. The existing CLI continues to generate runs. No new dependency or database migration is introduced.

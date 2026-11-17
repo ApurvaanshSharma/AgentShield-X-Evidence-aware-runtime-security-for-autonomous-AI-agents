@@ -136,6 +136,10 @@ def test_index_records_pass_but_only_detail_checks_verification(package):
 
 def test_partial_run_keeps_completed_cases_but_has_no_final_pass(package):
     (package["path"] / "summary.json").unlink()
+    index = package["repo"].listing()["items"][0]
+    assert index["recorded_cases"] == 2
+    assert index["model_returns"] is None
+    assert index["recorded_gate"] == "NOT_RECORDED"
     detail = package["repo"].detail(package["id"])
     assert detail["record_state"] == "INCOMPLETE"
     assert detail["verification"] == "NOT_AVAILABLE"
@@ -143,6 +147,29 @@ def test_partial_run_keeps_completed_cases_but_has_no_final_pass(package):
     assert detail["recorded_cases"] == 2
     assert detail["model_returns"] is None
     assert all(not c["reports"] for c in detail["cases"])
+    assert not package["calls"]
+
+
+def test_interrupted_index_counts_journal_bound_cases_without_claiming_a_pass(package):
+    (package["path"] / "summary.json").unlink()
+    exclusive(
+        package["path"] / "failure.data",
+        {"run_id": package["id"], "code": "PIPELINE_INTERRUPTED"},
+    )
+    row = package["repo"].listing()["items"][0]
+    assert row["record_state"] == "INTERRUPTED"
+    assert row["recorded_cases"] == 2
+    assert row["recorded_gate"] == "NOT_RECORDED"
+    assert not package["calls"]
+
+
+def test_partial_index_refuses_a_changed_outcome_instead_of_counting_it(package):
+    (package["path"] / "summary.json").unlink()
+    path = next(package["path"].glob("*/outcome.data"))
+    value = read_json(path)
+    value["model_returns"] = 12
+    path.write_text(__import__("json").dumps(value))
+    assert package["repo"].listing()["items"][0]["record_state"] == "INVALID"
     assert not package["calls"]
 
 
