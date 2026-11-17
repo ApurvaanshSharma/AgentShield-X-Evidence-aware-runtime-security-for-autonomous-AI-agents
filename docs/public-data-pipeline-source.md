@@ -1,5 +1,7 @@
 # Public data pipeline: complete changed sources
 
+This source snapshot belongs to the initial delivery checkpoint 814831d. Later interruption handling and elapsed-time accounting corrections are shown in full in the [follow-up source book](public-data-pipeline-interruption-source.md); current commands are in the [guide](public-data-pipeline.md). The original code below remains available to explain the original retained runs.
+
 This is a new source book for the authorized development increment after Phase 21. Earlier source books and the accepted report are preserved. The code below is a current complete snapshot, not an assertion that historical runs used later edits. Each retained run contains its own exact source.zip and hashes.
 
 Read the [guide](public-data-pipeline.md) and [actual review](public-data-pipeline-review.md) first. Test fixtures explicitly simulate model protocol; only the retained actual runs establish inference. No new third-party Python dependency was added. The installed Qwen weights supply local inference; the official CISA snapshot supplies real public data.

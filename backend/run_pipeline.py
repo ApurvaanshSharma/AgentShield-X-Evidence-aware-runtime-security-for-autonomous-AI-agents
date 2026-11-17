@@ -54,6 +54,18 @@ def main(argv=None):
         if args.operation == "run" and result["functional_gate"]["status"] != "PASS":
             return 2
         return 0
+    except KeyboardInterrupt as error:
+        print(
+            json.dumps(
+                {
+                    "status": "INTERRUPTED",
+                    "code": "PIPELINE_INTERRUPTED",
+                    "run_id": getattr(error, "pipeline_run_id", None),
+                    "automatically_retried": False,
+                }
+            )
+        )
+        return 130
     except (ExecutionError, DatabaseUnavailable) as error:
         print(json.dumps({"status": "FAILED", "code": error.code}))
         return 1

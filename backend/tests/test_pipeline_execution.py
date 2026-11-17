@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -9,8 +10,9 @@ from test_response_execution import response_manager  # noqa: F401
 
 from app.controlled.host import WorkerHost
 from app.controlled.providers import MockProvider
+from app.controlled.sessions import SessionError
 from app.core.config import Settings
-from app.models import Agent
+from app.models import Agent, AgentSession, SessionControl
 from app.pipeline import binding, cases, datasets, evaluator, provider
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
@@ -51,6 +53,53 @@ def inventory():
     snapshot = {"commit": "a" * 40, "files": {datasets.FILES[0]: "b" * 64}}
     catalog = {"vulnerabilities": [{"cveID": key} for key in datasets.SELECTED]}
     return cases.make(snapshot, catalog)
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_recovery_keeps_full_active_time_without_replaying_a_tool(
+    manager, session, isolated_local_accounts, native
+):
+    requester = isolated_local_accounts["principals"]["operator"]
+    case = inventory()["SCRIPTED-SYNTHETIC-CLEAN"]
+    if native:
+        with binding.activate(case, None, requester) as setup:
+            created = manager.create(
+                binding.PipelineSession(
+                    agent_id=fixture_id("agent:mock"), **case["execution"]
+                ),
+                requester=requester,
+                pipeline=setup,
+            )
+            manager._start(created.id)
+    else:
+        created = manager.create(
+            CreateSession(
+                agent_id=fixture_id("agent:mock"),
+                goal="Ordinary session interrupted",
+                timeout_seconds=60,
+            ),
+            requester=requester,
+        )
+        manager._start(created.id)
+    with pytest.raises(SessionError) as refused:
+        manager.recover(created.id, requester=requester)
+    assert refused.value.code == "SESSION_MAY_STILL_BE_RUNNING"
+    row = session.get(AgentSession, created.id)
+    row.started_at = datetime.now(UTC) - timedelta(seconds=220)
+    control = session.get(SessionControl, created.id)
+    control.segment_started_at = row.started_at
+    session.commit()
+    before = manager.detail(created.id)
+    recovered = manager.recover(created.id, requester=requester)
+    assert recovered.stop_reason == "RUN_INTERRUPTED"
+    session.expire_all()
+    assert session.get(SessionControl, created.id).active_elapsed_ms == (
+        180000 if native else 60000
+    )
+    assert len(recovered.events) == len(before.events) + 1
+    assert recovered.events[-1].payload["pending_tool_outcome"] == "UNKNOWN"
+    assert recovered.events[-1].payload["automatically_retried"] is False
+    assert not any(e.event_type == "TOOL_EXECUTION_STARTED" for e in recovered.events)
 
 
 @pytest.mark.parametrize("injected", [False, True])

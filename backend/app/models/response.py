@@ -28,7 +28,7 @@ class SessionControl(CreatedAt, Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint(
-            "revision >= 0 AND active_elapsed_ms BETWEEN 0 AND 60000", name="bounds"
+            "revision >= 0 AND active_elapsed_ms BETWEEN 0 AND 180000", name="bounds"
         ),
         CheckConstraint("jsonb_typeof(revoked_tools) = 'array'", name="revocations"),
     )

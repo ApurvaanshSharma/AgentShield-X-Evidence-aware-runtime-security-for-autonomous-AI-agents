@@ -202,6 +202,7 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600):
     destination = ROOT / str(run_id)
     reject_links(destination, PROJECT_ROOT)
     destination.mkdir(parents=True, exist_ok=False)
+    current_case, current_session = None, None
     try:
         checked = preflight(model, model_port)
         snapshot, catalog = ensure_dataset()
@@ -258,6 +259,7 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600):
                     if sources() != frozen:
                         raise ExecutionError("PIPELINE_FROZEN_SOURCE_CHANGED")
                     case = all_cases[name]
+                    current_case, current_session = name, None
                     trial_id = uuid4()
                     journal = records.Journal(run_id, trial_id, root=ROOT)
                     journal.append(
@@ -284,12 +286,26 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600):
                                 pipeline=setup,
                             )
                             identity = detail.id
+                            current_session = str(identity)
                             journal.append(
                                 "FULL_SESSION",
                                 {
                                     "session_id": str(identity),
                                     "pipeline_binding_sha256": setup["sha256"],
                                 },
+                            )
+                            print(
+                                json.dumps(
+                                    {
+                                        "case_id": name,
+                                        "phase": "CASE_STARTED",
+                                        "session_id": str(identity),
+                                        "timeout_seconds": case["execution"][
+                                            "timeout_seconds"
+                                        ],
+                                    }
+                                ),
+                                flush=True,
                             )
                             detail = manager.run(identity)
                             outcome = evaluator.evaluate(detail, case, model_binding)
@@ -399,16 +415,24 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600):
             return summary
         finally:
             database.engine.dispose()
-    except Exception as error:
+    except (Exception, KeyboardInterrupt) as error:
+        interrupted = isinstance(error, KeyboardInterrupt)
         records.exclusive(
             destination / "failure.data",
             {
                 "run_id": str(run_id),
-                "stage": "PIPELINE_ABORTED",
-                "code": getattr(error, "code", "PIPELINE_FAILED"),
+                "stage": "PIPELINE_INTERRUPTED" if interrupted else "PIPELINE_ABORTED",
+                "code": "PIPELINE_INTERRUPTED"
+                if interrupted
+                else getattr(error, "code", "PIPELINE_FAILED"),
                 "exception_type": type(error).__name__,
+                "case_id": current_case,
+                "session_id": current_session,
+                "automatically_retried": False,
             },
         )
+        if interrupted:
+            error.pipeline_run_id = str(run_id)
         raise
 
 

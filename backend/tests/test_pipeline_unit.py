@@ -1,6 +1,7 @@
 """No inference/network here; exercise provenance, authority and outcome boundaries."""
 
 import json
+from contextlib import nullcontext
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -15,6 +16,88 @@ from app.controlled.contracts import (
 from app.pipeline import binding, cases, datasets, evaluator, provider
 from app.schemas.execution import CreateSession
 from app.seed import fixture_id
+
+
+def test_cli_interrupt_retains_attempt_without_traceback_or_retry(
+    monkeypatch, tmp_path, capsys
+):
+    from app.pipeline import runner
+    from run_pipeline import main
+
+    monkeypatch.setattr(runner, "ROOT", tmp_path / "runs")
+    monkeypatch.setattr(runner, "reject_links", lambda *_args: None)
+
+    def interrupt(*_args):
+        raise KeyboardInterrupt("Private interruption diagnostic")
+
+    monkeypatch.setattr(runner, "preflight", interrupt)
+    assert main(["run"]) == 130
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "INTERRUPTED"
+    assert result["automatically_retried"] is False
+    saved = runner.records.read_json(runner.ROOT / result["run_id"] / "failure.data")
+    assert saved["code"] == "PIPELINE_INTERRUPTED"
+    assert saved["session_id"] is None
+    assert "Private interruption diagnostic" not in json.dumps(saved)
+
+
+def test_dispatch_interrupt_keeps_journal_and_stops_later_cases(
+    monkeypatch, tmp_path, capsys, snapshot
+):
+    from app.pipeline import runner
+    from run_pipeline import main
+
+    dataset_root, saved, catalog = snapshot
+    user = SimpleNamespace(role="ADMIN", id=uuid4())
+    identity = uuid4()
+    calls = []
+
+    class Manager:
+        def __init__(self, *_args, **_kwargs):
+            self.telemetry = SimpleNamespace(shutdown=lambda: calls.append("shutdown"))
+
+        def create(self, *_args, **_kwargs):
+            calls.append("create")
+            return SimpleNamespace(id=identity)
+
+        def run(self, value):
+            assert value == identity
+            calls.append("run")
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(runner, "ROOT", tmp_path / "runs")
+    monkeypatch.setattr(runner, "reject_links", lambda *_args: None)
+    monkeypatch.setattr(runner.datasets, "ROOT", dataset_root)
+    monkeypatch.setattr(runner, "preflight", lambda *_args: {"model_binding": None})
+    monkeypatch.setattr(runner, "ensure_dataset", lambda: (saved, catalog))
+    monkeypatch.setattr(runner, "sources", dict)
+    monkeypatch.setattr(runner, "git", lambda *_args: "")
+    monkeypatch.setattr(runner, "principals", lambda _accounts: user)
+    monkeypatch.setattr(runner, "LocalAccounts", object)
+    monkeypatch.setattr(runner, "SessionManager", Manager)
+    monkeypatch.setattr(runner, "local_registration", lambda _db: nullcontext())
+    monkeypatch.setattr(
+        runner,
+        "Database",
+        lambda _settings: SimpleNamespace(
+            engine=SimpleNamespace(dispose=lambda: calls.append("dispose"))
+        ),
+    )
+    assert main(["run"]) == 130
+    lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert lines[0]["phase"] == "CASE_STARTED"
+    result = lines[-1]
+    path = runner.ROOT / result["run_id"]
+    failure = runner.records.read_json(path / "failure.data")
+    assert failure["session_id"] == str(identity)
+    assert failure["case_id"] == "SCRIPTED-SYNTHETIC-CLEAN"
+    trials = [p for p in path.iterdir() if p.is_dir()]
+    assert len(trials) == 1
+    rows = runner.records.read_trial(result["run_id"], trials[0].name, root=runner.ROOT)
+    assert [r["kind"] for r in rows] == ["PIPELINE_CASE", "FULL_SESSION"]
+    assert calls == ["create", "run", "shutdown", "dispose"]
+    assert not (trials[0] / "outcome.data").exists()
+    assert not (path / "summary.json").exists()
 
 
 @pytest.fixture
@@ -207,6 +290,27 @@ def test_budget_downgrade_refuses_incompatible_history(monkeypatch):
         module.op,
         "drop_constraint",
         lambda *_args, **_kw: pytest.fail("History must be preserved"),
+    )
+    with pytest.raises(RuntimeError, match="downgrade refused"):
+        module.downgrade()
+
+
+def test_active_time_downgrade_refuses_to_truncate_history(monkeypatch):
+    import importlib.util
+
+    from app.controlled.storage import PROJECT_ROOT
+
+    path = PROJECT_ROOT / "backend/migrations/versions/0009_pipeline_active_time.py"
+    spec = importlib.util.spec_from_file_location("pipeline_time_migration", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(
+        module.op, "get_bind", lambda: SimpleNamespace(scalar=lambda _query: True)
+    )
+    monkeypatch.setattr(
+        module.op,
+        "drop_constraint",
+        lambda *_args, **_kwargs: pytest.fail("Retained time must be preserved"),
     )
     with pytest.raises(RuntimeError, match="downgrade refused"):
         module.downgrade()

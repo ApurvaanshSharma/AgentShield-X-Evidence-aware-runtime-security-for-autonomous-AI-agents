@@ -4,6 +4,8 @@
 
 The [guide](public-data-pipeline.md) provides explained commands and a review checklist. The [safe validation supplement](artifacts/public-data-pipeline-v1.json) records actual run identities, outcomes, hashes, failures and checks. The [complete changed-source book](public-data-pipeline-source.md) contains all 20 important new/modified code files with reading notes. The [copied CISA report](artifacts/public-data-pipeline-cisa-report.md) is byte-identical to its retained generated artifact.
 
+This is the original delivery checkpoint from commit 814831d. A later student run was interrupted during its fourth case. The [follow-up correction and recovery](public-data-pipeline-interruption-review.md) records the stale-session cleanup, active-time constraint fix, new CLI interruption behavior and subsequent checks. It does not replace this six-case run or alter the accepted study.
+
 ## What was built
 
 One native command checks real database/policy/model readiness, obtains or verifies an immutable official dataset snapshot, freezes exact code/data/model identities, runs six fresh cases through the existing gateway, retains actual model messages and original tool results, generates real report files, and independently checks the outcome. A separate verify command reads retained evidence without inference or action replay.
