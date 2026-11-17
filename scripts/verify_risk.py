@@ -149,7 +149,8 @@ def main():
         finally:
             if source.exists():
                 raise RuntimeError(
-                    "Unexpected replacement provenance file; preserve backup and inspect."
+                    "Unexpected replacement provenance file; "
+                    "preserve backup and inspect."
                 )
             backup.rename(source)
         assert source.read_bytes() == original

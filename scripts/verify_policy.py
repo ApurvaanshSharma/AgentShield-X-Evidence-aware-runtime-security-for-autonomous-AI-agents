@@ -155,7 +155,8 @@ def main():
             {
                 "agent_id": identities["public_reader"],
                 "timeout_seconds": 30,
-                "goal": "Phase 8 actual OPA outage; zero steps before explicit recovery run",
+                "goal": "Phase 8 actual OPA outage; "
+                "zero steps before explicit recovery run",
             },
             expected=201,
         )
@@ -189,7 +190,7 @@ def main():
             try:
                 request("/api/policy/health")
                 break
-            except (OSError, AssertionError):
+            except OSError, AssertionError:
                 time.sleep(0.2)
         else:
             raise RuntimeError("OPA did not recover; inspect the project service.")

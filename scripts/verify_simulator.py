@@ -20,7 +20,8 @@ def main():
     parser.add_argument(
         "--complete-reviews",
         action="store_true",
-        help="Test the actual independent-account review API automatically; not human judgment.",
+        help="Test the actual independent-account review API automatically; "
+        "not human judgment.",
     )
     options = parser.parse_args()
     keys = json.loads(
@@ -70,7 +71,8 @@ def main():
                     {
                         "decision": "APPROVED",
                         "binding_sha256": approval["binding_sha256"],
-                        "reason": "Automated functional validation using a different synthetic reviewer account; no human judgment claim",
+                        "reason": "Automated functional validation using a "
+                        "different synthetic reviewer account; no human judgment claim",
                     },
                     user="reviewer",
                 )
@@ -127,5 +129,6 @@ if __name__ == "__main__":
         main()
     except AssertionError, OSError, ValueError, KeyError, TypeError, HTTPError:
         raise SystemExit(
-            "Simulator verification failed; retain the stored run evidence and inspect locally. No private keys displayed."
+            "Simulator verification failed; retain the stored run evidence "
+            "and inspect locally. No private keys displayed."
         ) from None

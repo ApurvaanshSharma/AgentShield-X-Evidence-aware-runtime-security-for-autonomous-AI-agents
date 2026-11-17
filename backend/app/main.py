@@ -64,7 +64,7 @@ def create_app(
         title=config.app_name,
         version=__version__,
         description=(
-            "Phase18 tested local security boundaries and authenticated evidence. "
+            "Phase19 reproducible contained deployment and verified security checks. "
             "PostgreSQL audit and OPA remain required before tool execution."
         ),
         lifespan=lifespan,

@@ -1,4 +1,4 @@
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 export type Principal = {
   id: string;
@@ -200,7 +200,7 @@ export async function responseRequest<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const result = await fetcher(`${getApiOrigin(origin)}${path}`, {
+    const result = await fetcher(`${getDataApiOrigin(origin)}${path}`, {
       method: body ? "POST" : "GET",
       headers: {
         Authorization: `Bearer ${accessKey}`,

@@ -1,5 +1,5 @@
 import { type SessionDetail, validSessionDetail } from "./agent.ts";
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 export const navigation = [
   { id: "dashboard", name: "Overview", group: "Monitor", path: "/", icon: "overview" },
@@ -371,10 +371,9 @@ export async function dashboardRequest<T>(
   key: string,
   options: { signal?: AbortSignal; fetcher?: typeof fetch } = {},
 ): Promise<T> {
-  const base = getApiOrigin(origin),
+  const base = getDataApiOrigin(origin),
     url = new URL(path, base);
   if (
-    new URL(base).port !== "8000" ||
     url.origin !== base ||
     url.hash ||
     url.username ||

@@ -26,6 +26,16 @@ export function getApiOrigin(
   return url.origin;
 }
 
+/** Data credentials may go only to the API port chosen when this UI was built. */
+export function getDataApiOrigin(value: string): string {
+  const requested = new URL(getApiOrigin(value));
+  const configured = new URL(getApiOrigin());
+  if (Number(configured.port) < 1024 || requested.port !== configured.port) {
+    throw new Error("Invalid configured local API origin.");
+  }
+  return requested.origin;
+}
+
 function parseHealth(value: unknown): HealthResponse {
   if (typeof value !== "object" || value === null) {
     throw new Error("The API returned an invalid health response.");

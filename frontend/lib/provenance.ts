@@ -1,4 +1,4 @@
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 export type EvidenceNode = {
   id: string;
@@ -147,7 +147,7 @@ export async function evidenceRequest<T>(
     [match?.[1], incident?.[1], list?.[1]].some((v) => v !== undefined && !uuid.test(v))
   )
     throw new Error("Invalid evidence path.");
-  const response = await fetcher(`${getApiOrigin(origin)}${path}`, {
+  const response = await fetcher(`${getDataApiOrigin(origin)}${path}`, {
     signal,
     cache: "no-store",
     credentials: "omit",

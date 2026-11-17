@@ -1,5 +1,5 @@
 import { type SessionDetail, validSessionDetail } from "./agent.ts";
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 export type Scenario = {
   scenario_id: string;
@@ -200,7 +200,7 @@ export async function simulatorRequest<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), body ? 70000 : 8000);
   try {
-    const response = await fetcher(`${getApiOrigin(origin)}${path}`, {
+    const response = await fetcher(`${getDataApiOrigin(origin)}${path}`, {
       method: body ? "POST" : "GET",
       headers: {
         Authorization: `Bearer ${key}`,

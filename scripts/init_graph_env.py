@@ -1,6 +1,4 @@
-"Initialize only blank graph credentials/old placeholder"
-
-"endpoint, never print secrets."
+"""Initialize only blank graph credentials/old placeholder endpoint privately."""
 
 import secrets
 from pathlib import Path

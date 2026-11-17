@@ -218,7 +218,7 @@ class SessionManager:
                     }
                 )
             return {
-                "phase": 18,
+                "phase": 19,
                 "mock_agent_id": str(agent.id) if agent else None,
                 "setup_ready": bool(ready),
                 "default_provider": "mock",

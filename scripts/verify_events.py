@@ -161,7 +161,8 @@ def main():
             assert (
                 directory.is_file() and directory.read_text(encoding="utf-8") == marker
             )
-            directory.unlink()  # Only our verified unique marker, never a directory/user file.
+            # Only our verified unique marker, never a directory/user file.
+            directory.unlink()
             preserved.rename(directory)
         assert (
             hashlib.sha256((directory / "spans.jsonl").read_bytes()).hexdigest()

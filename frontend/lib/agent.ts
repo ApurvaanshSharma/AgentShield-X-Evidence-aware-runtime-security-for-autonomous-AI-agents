@@ -1,4 +1,4 @@
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 import {
   type Capabilities,
   type ControlRecord,
@@ -27,7 +27,7 @@ export type AuthorizationContext = {
   scope_sha256: string;
 };
 export type RuntimeInfo = {
-  phase: 18;
+  phase: 19;
   gateway: {
     version: "gateway-v9";
     mandatory: true;
@@ -600,7 +600,7 @@ function validPayload(value: unknown, path: string): boolean {
   }
   if (path === "/api/agent-runtime") {
     return (
-      value.phase === 18 &&
+      value.phase === 19 &&
       record(value.gateway) &&
       value.gateway.version === "gateway-v9" &&
       value.gateway.mandatory === true &&
@@ -724,7 +724,7 @@ export async function agentRequest<T>(
   if (!/^[0-9a-f]{64}$/.test(options.accessKey)) {
     throw new Error("Sign in to read or change a stored session.");
   }
-  const response = await (options.fetcher ?? fetch)(`${getApiOrigin(origin)}${path}`, {
+  const response = await (options.fetcher ?? fetch)(`${getDataApiOrigin(origin)}${path}`, {
     method: options.body === undefined ? "GET" : "POST",
     headers: {
       ...(options.body === undefined ? {} : { "Content-Type": "application/json" }),

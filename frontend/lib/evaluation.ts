@@ -6,7 +6,7 @@ import {
   validRate,
   validTrial,
 } from "./experiments.ts";
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 export type Distribution = {
   count: number;
@@ -232,10 +232,9 @@ export async function evaluationRequest<T>(
   key: string,
   options: { signal?: AbortSignal; fetcher?: typeof fetch } = {},
 ): Promise<T> {
-  const base = getApiOrigin(origin),
+  const base = getDataApiOrigin(origin),
     url = new URL(path, base);
   if (
-    new URL(base).port !== "8000" ||
     url.origin !== base ||
     url.search ||
     url.hash ||

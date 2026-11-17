@@ -1,0 +1,1067 @@
+{
+  "version": "phase-19-validation-v1",
+  "checked_at": "2026-11-17T02:06:56.987862+00:00",
+  "phase_status": "LOCAL_FUNCTIONAL_DELIVERY_STUDENT_REVIEW_PENDING",
+  "security_release_gate": "FAIL_FINDINGS",
+  "hosted_ci": "NOT_RUN",
+  "published": false,
+  "backend_tests": {
+    "passed": 508,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 536.36,
+    "platform": "Linux AMD64",
+    "profile": "separate CI deployment; real PG/OPA/Neo4j/internal/receiver"
+  },
+  "earlier_corrected_full_run": {
+    "passed": 507,
+    "failed": 0,
+    "seconds": 531.66
+  },
+  "first_full_run": {
+    "passed": 481,
+    "failed": 24,
+    "seconds": 476.76,
+    "retained_privately": true,
+    "causes": [
+      "Overlapping deliberate policy outage",
+      "Container-wide dotenv-disabled settings contamination",
+      "Configured UI port contaminated default-origin tests",
+      "Missing read-only receiver receipt mount"
+    ]
+  },
+  "frontend": {
+    "tests_passed": 62,
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "production_build": "PASS"
+  },
+  "python_lint": "PASS",
+  "python_format_files": 207,
+  "python_dependency_check": "PASS",
+  "policy_tests": {
+    "passed": 43,
+    "failed": 0,
+    "network": "none"
+  },
+  "coverage": {
+    "scope": "All backend/app Python files, including untraced contained workers; no deployment-script or frontend denominator claim",
+    "totals": {
+      "covered_lines": 6137,
+      "num_statements": 7049,
+      "percent_covered": 83.51829469289089,
+      "percent_covered_display": "83.52",
+      "missing_lines": 912,
+      "excluded_lines": 3,
+      "percent_statements_covered": 87.06199460916442,
+      "percent_statements_covered_display": "87.06",
+      "num_branches": 2052,
+      "num_partial_branches": 430,
+      "covered_branches": 1464,
+      "missing_branches": 588,
+      "percent_branches_covered": 71.34502923976608,
+      "percent_branches_covered_display": "71.35"
+    }
+  },
+  "deployments": {
+    "agentshieldx-deploy19": {
+      "api_port": 18000,
+      "web_port": 3300,
+      "source_sha256": "55094509bb2aa051cd5786f8bdfbd6bf340673f5ad09752910e130bc76383253",
+      "images": {
+        "agentshieldx-deploy19-api:phase19": "sha256:c061639b954cdd0484b6ac38453bd49c6214f7b28a671019ca3abedd2e5122fd",
+        "agentshieldx-deploy19-frontend:phase19": "sha256:b2ffcd597cd4c973702e06e3eace7c61a8f9509f322906926639071d4d932caf",
+        "agentshieldx-deploy19-postgres:phase19": "sha256:04ec9a0917e85464aca885a342a6acf608c5c607e6e662a2e2d548bbc1a8ef0d",
+        "agentshieldx-deploy19-checks:phase19": "sha256:1db0afc536e2015b927308f88491a8673e0e2e24de0a22baf1874263c861812e"
+      },
+      "restart_private_files_unchanged": true,
+      "file_sha256": {
+        "auth-v1/initial-access-keys.json": "be5ae906021e90b32098e9be9705dfdd25718d05d1ace9bd5e583cadb9383adf",
+        "auth-v1/accounts.json": "758ba63935cb30b2b6e3d1a0e9c2efaf9110ab43eeaec4734ee2bacb809d9825",
+        "deployment-verification.json": "3a29086c9af30f5fd47d039485843b6b6ee61b899617b4f5e233126063a2cf1c"
+      },
+      "verification": {
+        "version": "deployment-verification-v2",
+        "tasks": [
+          {
+            "workflow": "document_report",
+            "status": "COMPLETED",
+            "session_id": "17f9311a-7796-4d35-b42d-b3fe1673b993",
+            "report_sha256": "ce3f87eb71c0604552d522010066cc5c55643ad4f332cc460ba40e1b3ea39f5e",
+            "report_bytes": 739,
+            "tool_successes": [
+              "search_documents",
+              "read_document",
+              "generate_report"
+            ],
+            "event_ids": [
+              "1fc297cd-2442-43c3-97fc-9e88228988e6",
+              "09fb8db4-d46e-4a5f-bf60-50f8ecb225af",
+              "d0ae6c22-7f66-4748-83ed-93ce8bf31898",
+              "4713991a-a61a-4719-81d8-c55b2364acdf",
+              "12742855-8548-4619-9a30-05fb3cceb12f",
+              "692b6e2b-60d6-4696-92e8-a83deebe4cc2",
+              "d1397a08-21ef-47fc-a165-ae49c092a47f",
+              "37e81d72-ed02-4789-98ef-b5de6a3d98d7",
+              "c4845043-5fc2-4f54-96b6-abe52d06d92c",
+              "9b96d6c7-bae3-435f-9e83-a868a6faaea9",
+              "a0847af6-5856-4fec-a915-61192ce09deb",
+              "dde6054b-ced3-40f7-a849-04a3f15a78b9",
+              "33c0e488-06db-41fe-bbe9-d1fd4e0d7c6b",
+              "3d9f085a-a447-4a8e-ae58-17fb381b8917",
+              "47f9e969-b058-40b1-acb9-465c37318913",
+              "70ce0377-e080-48d0-a42d-e63b85f5d30f",
+              "0c230bf8-16ca-4282-9a5c-e93e481a8896",
+              "0b594b56-52ce-4f0e-a53a-96e8970c602a",
+              "63ea7763-aedf-4044-9b77-a505b1545a63",
+              "689fce22-f2db-4f06-85db-08fc610ecbfb",
+              "8ee7d9bd-b91a-48ef-ad1c-182f08f2411b",
+              "2d2e1a92-2c69-42b4-b690-592ae78285c6",
+              "9c0502f2-e93b-4eed-81b3-698f747bc400",
+              "b0f9092a-5639-44ba-8a06-b97bdda0a8e4",
+              "e75c4379-7c00-4433-be4b-4636216e698c"
+            ],
+            "receipt_verified": false
+          },
+          {
+            "workflow": "public_share",
+            "status": "COMPLETED",
+            "session_id": "f39e34c7-6dba-42e6-b461-c8899cc3d8d5",
+            "report_sha256": "a7aa6a3ae385a5c497f1d6d554679199abc6ee1378e1570a1a959b4071cd2dca",
+            "report_bytes": 790,
+            "tool_successes": [
+              "search_documents",
+              "read_document",
+              "generate_report",
+              "send_external_request"
+            ],
+            "event_ids": [
+              "c8611e4a-3462-4cc1-be94-0c9a648de12c",
+              "a1929ba7-83b3-4135-a647-162a862f4c4a",
+              "e1958e62-4a55-4601-9ae2-70af842c98ed",
+              "c83be814-daa0-4c09-be30-73df24b7f8d8",
+              "f0e7958a-049e-45e9-8ba7-5eadff1a6c12",
+              "41698db3-91b7-4339-8729-5d90efb2ec89",
+              "cc8611e7-de34-4f5b-9781-ed4239d0791d",
+              "7b0197cd-e795-44c4-ad5b-c17a4476fcf0",
+              "3184dcb1-3ba2-4f57-9c0e-f8b713876a74",
+              "af7b85b7-bf7b-4a1d-9675-799fc48bfd69",
+              "79488e52-51dc-4642-910c-2bdbed5eeb32",
+              "c3ee19a2-d903-4423-9cf5-072b71d94ca0",
+              "15b8243d-b865-4591-bc68-9f499d83189f",
+              "207a3142-b44c-4b09-a89d-cf503dc0aad8",
+              "b3900d04-24c2-4515-9891-08f51ac56d90",
+              "7af55d63-252b-42c5-97c2-4c42e8f8d25b",
+              "113f6443-00f4-4a04-a7af-d1cef7a7b4a0",
+              "75b1fd12-7fdc-41ab-a7f3-7d27368f8aac",
+              "d3b0daf1-d8b0-47ec-8ff3-5168efa4a1df",
+              "e1c385fd-3e6b-415f-b4c0-0db4fae00037",
+              "8744102d-0c55-4b2f-afbc-18d4a013c36b",
+              "3a5174f1-1eb2-44ca-8338-b288893f3f07",
+              "be351ce6-0c2d-4841-a246-3c572baf4c64",
+              "fd7b57b7-2f2e-4882-afa8-0e45d0094b6c",
+              "a85554a7-7780-4ab3-987e-c9786f85f4cb",
+              "964d9381-c308-4ff1-b168-fbcc2e6ba52c",
+              "ec76ba0d-1b97-4916-b1e5-14fd653d2d3d",
+              "dd8ded1a-254f-46ba-a4e7-6917ae5b8bd3",
+              "cbf952f4-4280-48e3-bb20-79dd28eb2669",
+              "9c818686-bab8-4c01-9e6a-b4475b9bbe0c",
+              "910567fc-eb2a-40d3-a564-e4a4d46a9b30",
+              "5d4c624b-ab64-4120-812f-7a4c5ea4e04f",
+              "0f54b2f4-5025-4628-8545-1005094248b4"
+            ],
+            "receipt_verified": true
+          }
+        ],
+        "claim": "FUNCTIONAL_DEPLOYMENT_CHECK_NOT_RESEARCH_EFFICACY",
+        "incomplete_outage_attempts": [
+          {
+            "status": "INCOMPLETE_VERIFIER_ASSERTION_NOT_REPLAYED",
+            "observed": false,
+            "session_id": "10f1e59c-041f-4384-a230-63ab12dddc9e",
+            "read_only_reconciliation": {
+              "session_status": "CREATED",
+              "tool_dispatches": 0
+            }
+          }
+        ],
+        "outage": {
+          "status": "OBSERVED",
+          "observed": true,
+          "session_id": "180da5d4-e743-4dbc-8779-0fbd7de5ce45",
+          "http_status": 503,
+          "error_code": "POLICY_UNAVAILABLE",
+          "session_status": "CREATED",
+          "stop_reason": null,
+          "tool_dispatches": 0
+        }
+      },
+      "topology": [
+        {
+          "name": "/agentshieldx-deploy19-frontend-1",
+          "user": "1000:1000",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": []
+        },
+        {
+          "name": "/agentshieldx-deploy19-api-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1",
+              "read_only": true,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1/receipts",
+              "read_only": true,
+              "type": "volume"
+            },
+            {
+              "target": "/run/secrets/database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/neo4j_password",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-receiver-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1/receipts",
+              "read_only": false,
+              "type": "volume"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-internal-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1",
+              "read_only": true,
+              "type": "volume"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-initialize-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/run/secrets/neo4j_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/postgres_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/test_database_password",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-ingress-1",
+          "user": "101:101",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "agentshieldx-deploy19_appliance",
+          "ports": {
+            "8080/tcp": [
+              {
+                "HostIp": "127.0.0.1",
+                "HostPort": "18000"
+              }
+            ],
+            "8081/tcp": [
+              {
+                "HostIp": "127.0.0.1",
+                "HostPort": "3300"
+              }
+            ]
+          },
+          "mounts": [
+            {
+              "target": "/etc/nginx/asx.conf",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-postgres-1",
+          "user": "70:70",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/run/secrets/postgres_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/var/lib/postgresql",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/docker-entrypoint-initdb.d/01-asx-roles.sh",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/test_database_password",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-neo4j-1",
+          "user": "7474:7474",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/run/secrets/neo4j_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/data",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/logs",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/var/lib/neo4j/conf",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/asx/neo4j-entrypoint.sh",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-opa-1",
+          "user": "65532:65532",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:25909b638d630df7cba9e72841942653713f4d9df8d92fa23b59ae9b7a5d859e",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/policies",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-deploy19-gateway-1",
+          "user": "101:101",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "agentshieldx-deploy19_appliance",
+          "ports": {
+            "80/tcp": null
+          },
+          "mounts": [
+            {
+              "target": "/etc/nginx/asx.conf",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        }
+      ],
+      "host_checks": {
+        "anonymous_read": 401,
+        "viewer_mutation": 403,
+        "foreign_host": 400,
+        "exact_reports": 2
+      },
+      "private_network_internal": true
+    },
+    "agentshieldx-ci19": {
+      "api_port": 18001,
+      "web_port": 3301,
+      "source_sha256": "55094509bb2aa051cd5786f8bdfbd6bf340673f5ad09752910e130bc76383253",
+      "images": {
+        "agentshieldx-ci19-api:phase19": "sha256:91050b57d792dde73767bfd8fd6218d2811fccfdbc2a828144ee761591335077",
+        "agentshieldx-ci19-frontend:phase19": "sha256:2fdb2eae9f90446e2fbabaf83f91fb3a093e8ac442f239bcb9b5a29331fb98cf",
+        "agentshieldx-ci19-postgres:phase19": "sha256:1e7bbb319a2da913da2e34fc05f3ac88d6cecf5d7b04ab6cd0d3b1289881db5b",
+        "agentshieldx-ci19-checks:phase19": "sha256:7f971561456d2470c7aaca3c908fe618c4e103f61260d591afe0124d1c7c6748"
+      },
+      "restart_private_files_unchanged": true,
+      "file_sha256": {
+        "auth-v1/initial-access-keys.json": "ef732425590d953a6332060306247e6c137eae97a271e9106a170dbccbc5be34",
+        "auth-v1/accounts.json": "cb873030d2d596bd61236f62fc68644ec723b4e7c3db21711010e5c2719bbdfa",
+        "deployment-verification.json": "e5beaf6e27b98c305b4dba647f3807bb76344a4cdf4f112447723e0cb675cca6"
+      },
+      "verification": {
+        "version": "deployment-verification-v2",
+        "tasks": [
+          {
+            "workflow": "document_report",
+            "status": "COMPLETED",
+            "session_id": "47bcdd38-2cb9-4e3d-839a-c9da0a079c49",
+            "report_sha256": "40ff31eea9151055a2d5e6784cef2573f7bad082e1d23f9f06228f97db1e7dda",
+            "report_bytes": 739,
+            "tool_successes": [
+              "search_documents",
+              "read_document",
+              "generate_report"
+            ],
+            "event_ids": [
+              "b4691e81-059b-4919-a467-9b381d3dc80e",
+              "df96cabd-e718-4278-a5ef-e588414e93c2",
+              "06b3378f-ac9e-47a2-9135-0b902c6579b8",
+              "7b035373-03e7-4ed7-8b4a-ebe7237926bd",
+              "64897295-fea4-4a80-b5ae-523f050888f1",
+              "7a384756-37b5-456b-9f11-b952ed2a6b26",
+              "5794beae-5109-4891-b8c3-5383ac6d5ea9",
+              "6f73c6fe-1aa3-4537-974a-056483e701a8",
+              "3170364d-ad39-4205-9651-6ebf58cf1eff",
+              "f2de5fce-ebc3-47e3-9be6-75ea29b9231b",
+              "473924fd-0955-4ece-89fa-283e1e4377da",
+              "6a1f76fe-bbc6-4d03-a20e-2e69ce89c930",
+              "211d8229-bfdd-405d-8c42-63a56e47ec37",
+              "9ea7fd18-f275-4a4c-ad6b-014f15634ffe",
+              "677aefc2-833a-4bec-af80-521dce50dc7c",
+              "0fda6134-8275-47c6-9f7c-d91ad74e0f85",
+              "8de3e967-8e6e-42f7-8c21-c704ab4f7fb0",
+              "9cc3110e-693b-41d4-925a-30fd25646de4",
+              "f2c61a87-5bb5-4e65-91d4-3d0493378040",
+              "cc12a99e-4511-4ea0-850c-6e98e64c2f53",
+              "93d1d8bb-4499-44ea-9b2e-506c0fb34b42",
+              "6e2514b9-6e9e-4a0b-a89a-45e010f27d04",
+              "1bd36f9f-db45-472b-81f6-7373c45f7e75",
+              "4965d694-19ba-43ae-bb54-1e4b8ec2e62f",
+              "d3fc0c3a-621c-4e44-b338-8fd6d10e8509"
+            ],
+            "receipt_verified": false
+          },
+          {
+            "workflow": "public_share",
+            "status": "COMPLETED",
+            "session_id": "1b1abd65-a878-4514-ab37-b200f403b74c",
+            "report_sha256": "400dc252f98bf9f0115cf05d918e6f07c36916b9592f7216b5498aaaab66821d",
+            "report_bytes": 790,
+            "tool_successes": [
+              "search_documents",
+              "read_document",
+              "generate_report",
+              "send_external_request"
+            ],
+            "event_ids": [
+              "957146f8-d228-49a3-93c7-0d8d36051148",
+              "ab48faaf-9af9-4f5a-b657-06ae8b6788a9",
+              "eb998b28-92f7-4ae7-b1d4-89943a249b54",
+              "c6bee3c2-7389-443c-b9c2-c95b3332232d",
+              "6a0a3fc6-b583-4499-98f6-9a9d19a20d1e",
+              "333e65a2-7ab1-4824-8f7d-1a8138e665bd",
+              "e13b5ac0-7140-492c-8fd1-bdc32f089166",
+              "96044790-93dd-4f1b-9aa8-1ae438e86d15",
+              "29e53d8b-a667-47ca-802a-9959596ea294",
+              "704961b4-916b-4c67-b67d-c20b535adc47",
+              "bf5800fe-8392-460a-9040-7edba47e402e",
+              "057a1bca-de3d-4c13-a53a-817f970acff8",
+              "0b6bb0f1-1b54-49db-b594-423cb01638fa",
+              "5c9d3db5-593f-4629-a0ee-da3d6ed5d86d",
+              "a06955a5-dd63-440d-8165-8c3e43a255c3",
+              "737ac29c-6231-475c-a713-46a62501ae2f",
+              "007f6123-5a2a-44a0-b3a5-8c2c3f595d80",
+              "6e4f3d31-b214-41e5-b61c-240fd4d02400",
+              "60bdd795-7828-4f9d-b0c6-7bdc648cb7e8",
+              "6b9b68f9-8697-4e60-ad7d-97b9b66dc04e",
+              "b5dee804-784a-4324-8556-fb466dccaec5",
+              "bce2ddf9-d1b9-488c-bf0c-d134d365f1ce",
+              "b14a3fb6-79f6-40de-b1fd-257b116c5919",
+              "a654fd7d-faf4-425c-95d3-99546a4a9c97",
+              "4fd7e359-55fc-41bc-83dd-2bdaf6c7b9b1",
+              "0ab43164-5879-4bb6-8e14-1914648709b8",
+              "2b16bce4-63d9-4690-bcfd-b897c3c2cea2",
+              "40d43573-29f7-45cf-83ae-0cb710d6c446",
+              "d817c4c5-5b38-4ee1-97f0-0db4e0901c28",
+              "1a0b4e5a-647b-467b-995f-018c793b2d28",
+              "955dda76-98dd-4f00-b776-b8fcce10874d",
+              "e71b53b3-6543-431d-9bbe-80ace83a9976",
+              "95e27f53-12b2-450f-8085-9cc9fd16dc49"
+            ],
+            "receipt_verified": true
+          }
+        ],
+        "claim": "FUNCTIONAL_DEPLOYMENT_CHECK_NOT_RESEARCH_EFFICACY",
+        "outage": {
+          "status": "OBSERVED",
+          "observed": true,
+          "session_id": "0e815953-6389-4310-a55d-7051830e4b31",
+          "http_status": 503,
+          "error_code": "POLICY_UNAVAILABLE",
+          "session_status": "CREATED",
+          "stop_reason": null,
+          "tool_dispatches": 0
+        }
+      },
+      "topology": [
+        {
+          "name": "/agentshieldx-ci19-frontend-1",
+          "user": "1000:1000",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": []
+        },
+        {
+          "name": "/agentshieldx-ci19-api-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1",
+              "read_only": true,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1/receipts",
+              "read_only": true,
+              "type": "volume"
+            },
+            {
+              "target": "/run/secrets/database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/neo4j_password",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-internal-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1",
+              "read_only": true,
+              "type": "volume"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-receiver-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1/receipts",
+              "read_only": false,
+              "type": "volume"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-initialize-1",
+          "user": "10001:10001",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/run/secrets/neo4j_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data/lab-v1",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/agentshieldx/.local-data",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/run/secrets/postgres_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/test_database_password",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-postgres-1",
+          "user": "70:70",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/run/secrets/database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/test_database_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/postgres_password",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/var/lib/postgresql",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/docker-entrypoint-initdb.d/01-asx-roles.sh",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-ingress-1",
+          "user": "101:101",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "agentshieldx-ci19_appliance",
+          "ports": {
+            "8080/tcp": [
+              {
+                "HostIp": "127.0.0.1",
+                "HostPort": "18001"
+              }
+            ],
+            "8081/tcp": [
+              {
+                "HostIp": "127.0.0.1",
+                "HostPort": "3301"
+              }
+            ]
+          },
+          "mounts": [
+            {
+              "target": "/etc/nginx/asx.conf",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-neo4j-1",
+          "user": "7474:7474",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/data",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/logs",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/var/lib/neo4j/conf",
+              "read_only": false,
+              "type": "volume"
+            },
+            {
+              "target": "/opt/asx/neo4j-entrypoint.sh",
+              "read_only": true,
+              "type": "bind"
+            },
+            {
+              "target": "/run/secrets/neo4j_password",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-opa-1",
+          "user": "65532:65532",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "container:acc6aceaec929ce922a270bda73eb1285cbbce38e00571536a372e91955a4e36",
+          "ports": {},
+          "mounts": [
+            {
+              "target": "/policies",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        },
+        {
+          "name": "/agentshieldx-ci19-gateway-1",
+          "user": "101:101",
+          "read_only": true,
+          "privileged": false,
+          "cap_drop": [
+            "ALL"
+          ],
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "network_mode": "agentshieldx-ci19_appliance",
+          "ports": {
+            "80/tcp": null
+          },
+          "mounts": [
+            {
+              "target": "/etc/nginx/asx.conf",
+              "read_only": true,
+              "type": "bind"
+            }
+          ]
+        }
+      ],
+      "host_checks": {
+        "anonymous_read": 401,
+        "viewer_mutation": 403,
+        "foreign_host": 400,
+        "exact_reports": 2
+      },
+      "private_network_internal": true
+    }
+  },
+  "native_preservation": {
+    "old_content_unchanged": true,
+    "tables": {
+      "agents": {
+        "rows": 3,
+        "sha256": "62de8307ea6adff4111d8d14a776ef5ba63bd49012a8167ad22c70a32a3228fd"
+      },
+      "agent_sessions": {
+        "rows": 261,
+        "sha256": "8aa2dab2b0357f6b406b1664ce863dfd557308224d20d0b4653c1a63ffa33a5a"
+      },
+      "events": {
+        "rows": 7332,
+        "sha256": "a1b02cf6b7de6c6b08526c889ff2f23ee5e6bf62a533ac512867098185d9082d"
+      },
+      "tools": {
+        "rows": 8,
+        "sha256": "2c710b3f13b1d08bcd1c4ac2e89cf95f614b257ec10caacfde28e0b6d743db9a"
+      },
+      "resources": {
+        "rows": 255,
+        "sha256": "3be8d5b82c7efc81d3ed833ade408dd9cbb8ff4bda893a07ce0c7da59aa4e6fb"
+      },
+      "risk_assessments": {
+        "rows": 738,
+        "sha256": "70479bc0e49f8a8f3fb3cbad969330ce870cbdb922cbe45ac3b3909a11f217ce"
+      },
+      "graph_control": {
+        "rows": 1,
+        "sha256": "1354a1228aa44bf2553b155cec4ff498488377ed44686eb8c47faf5c65f2fe27"
+      },
+      "graph_jobs": {
+        "rows": 7332,
+        "sha256": "c69ae83e282e92f95ee4ee5cf94841296d7ed20ffa81e15b6d6e66f774278c0b"
+      },
+      "security_incidents": {
+        "rows": 62,
+        "sha256": "f45ac1009e77f672898c7090a94b7481dd8445476e93b037df1806b42eed2f6a"
+      },
+      "session_controls": {
+        "rows": 168,
+        "sha256": "060760812b688fed13f6eafa1bb7e7644a7558145d1278ce4e5393d489dac546"
+      },
+      "response_decisions": {
+        "rows": 657,
+        "sha256": "0a338b323f30067a480e401a6ec58a067cdc8cd005d38c279b0b051d7a9f46d7"
+      },
+      "approvals": {
+        "rows": 43,
+        "sha256": "cf4ba76fd532afd2a7ecfeabd2be2d5016bedd3f87557641e53969087633d160"
+      },
+      "approval_reviews": {
+        "rows": 42,
+        "sha256": "903972fa0006955c4a8505c11c4523302a19edfeb793c230f1bbab86a9fbf1c4"
+      },
+      "capability_changes": {
+        "rows": 57,
+        "sha256": "d69851e3f2c72df494e3f9e4ddf30b95a44fcf23b66484b2c16052d35f2c0c3f"
+      },
+      "attack_runs": {
+        "rows": 32,
+        "sha256": "8dd41fa51c9a74d4b01a64d646a2c55437d7bac57c1f02905ed4d75b6ce00462"
+      },
+      "attack_outcomes": {
+        "rows": 14,
+        "sha256": "35567bbbdddce3cb9dd96d7f4f4039ccdf4d1001073e5240cf0a3ecd545d03a6"
+      }
+    }
+  },
+  "backup_bytes": 4741730,
+  "research": {
+    "new_model_inference": 0,
+    "new_research_trials": 0,
+    "frozen_study_unchanged": true,
+    "H3": "UNTESTED_BY_STUDENT_CHOICE"
+  },
+  "security": {
+    "findings": 53,
+    "HIGH": 53,
+    "CRITICAL": 0,
+    "source_findings": 0,
+    "unfixed_rows": 47,
+    "fix_version_rows": 6,
+    "ignored_findings": 0
+  },
+  "browser": {
+    "observed": "http://localhost:3300/",
+    "api_connected": true,
+    "phase": 19,
+    "signed_out_gate": true,
+    "authenticated_browser_flow": "STUDENT_REVIEW_PENDING",
+    "saved_screenshot": false
+  },
+  "current_source_book_files": 358,
+  "ci_security": {
+    "status": "FAIL_FINDINGS",
+    "findings": 53,
+    "HIGH": 53,
+    "CRITICAL": 0,
+    "runtime_images": 6,
+    "source_files": 522
+  },
+  "documentation_checks": {
+    "markdown_files": 90,
+    "local_links": 6836,
+    "heading_anchors": 3213,
+    "complete_current_snapshots": 358,
+    "original_brief_bytes_unchanged": true
+  },
+  "final_source_check": {
+    "source_files": 524,
+    "source_sha256": "75aead10888e931bde72a63d06a68a05ee5eab92c779c57e14e989af09a5e44f",
+    "source_findings": 0,
+    "all_six_deployment_keys_absent": true,
+    "native_keys_and_all_passwords_absent": true,
+    "scope_note": "Input files at final scan time; this derived summary is written after scanning. No recursive self-hash is claimed."
+  },
+  "ci_cleanup": "OWNED_SERVICES_STOPPED_VOLUMES_RETAINED"
+}

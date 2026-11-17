@@ -1,4 +1,4 @@
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 const paths = new RegExp(
@@ -13,7 +13,7 @@ export async function artifactRequest(
   accessKey: string,
   options: { signal?: AbortSignal; fetcher?: typeof fetch; timeoutMs?: number } = {},
 ): Promise<Blob> {
-  const base = getApiOrigin(origin);
+  const base = getDataApiOrigin(origin);
   if (!paths.test(path) || !/^[0-9a-f]{64}$/.test(accessKey)) {
     throw new Error("Sign in to download a valid stored artifact.");
   }

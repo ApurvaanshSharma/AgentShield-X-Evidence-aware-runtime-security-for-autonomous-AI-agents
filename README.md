@@ -4,12 +4,13 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
-**Current status: Phases 0–18 accepted by the student. Phase 19 DevSecOps and deployment is in progress. Phase 20 has not started.**
+**Current status: Phases 0–18 accepted by the student. Phase 19 local deployment is delivered for review; its security release gate fails on retained HIGH findings. Phase 20 has not started.**
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It does not claim to solve prompt injection or guarantee complete protection.
 
+Phase 19 adds a separate container workspace on **[localhost:3300](http://localhost:3300)**, with its own accounts and volumes; the accepted native workspace remains on 3000/8000. Read the [deployment guide](docs/phase-19-guide.md), [actual review and remaining security findings](docs/phase-19-review.md), [358 complete current annotated sources](docs/phase-19-source-walkthrough.md) and [validation record](docs/artifacts/phase-19-validation.json). The runtime scan retains **53 HIGH findings and zero CRITICAL findings**; its security gate fails. Hosted CI and publication are not claimed.
 
-The Phase 18 delivery is in [the testing guide](docs/phase-18-guide.md), [hardening review](docs/phase-18-review.md), [all 333 complete current annotated sources](docs/phase-18-source-walkthrough.md) and [validation evidence](docs/artifacts/phase-18-validation.json). Stored API data now requires sign-in, viewer mutations are refused, graph rebuild requires ADMIN, and report/evidence downloads carry header-only identity. Public readiness checks remain available.
+The accepted Phase 18 delivery is in [the testing guide](docs/phase-18-guide.md), [hardening review](docs/phase-18-review.md), [333 historical annotated sources](docs/phase-18-source-walkthrough.md) and [validation evidence](docs/artifacts/phase-18-validation.json). Stored API data now requires sign-in, viewer mutations are refused, graph rebuild requires ADMIN, and report/evidence downloads carry header-only identity. Public readiness checks remain available.
 
 Accepted Phase 17 evidence remains in [its guide](docs/phase-17-guide.md), [measured findings](docs/phase-17-review.md), [historical 326-source snapshot](docs/phase-17-source-walkthrough.md), [actual study JSON](docs/figures/phase-17/study-results.json) and [independent verification](docs/artifacts/phase-17-validation.json). It retains 276 task trials plus 140 timing operations, including 56 actual-model trials/407 real returns and 32 model failures. Static/full both miss two broad-grant cases; no contextual-superiority claim is supported. H3 remains untested by explicit student choice. Hardening does not rewrite these results.
 

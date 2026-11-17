@@ -1,0 +1,345 @@
+name: ${ASX_COMPOSE_PROJECT:?Use scripts/deploy.py}
+
+x-ownership: &ownership
+  agentshieldx.deployment: local-v1
+  agentshieldx.owner: ${ASX_DEPLOYMENT_OWNER:?Initialize private deployment configuration}
+
+x-safety: &safety
+  platform: linux/amd64
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  tmpfs: ["/tmp:rw,nosuid,noexec,size=64m,mode=1777"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+  labels: *ownership
+
+x-application: &application
+  <<: *safety
+  image: ${ASX_COMPOSE_PROJECT}-api:phase19
+  build:
+    context: ${ASX_BUILD_CONTEXT:?Use scripts/deploy.py}
+    dockerfile: infra/deployment/backend.Dockerfile
+    target: runtime
+  user: "10001:10001"
+  network_mode: service:gateway
+  environment: &application-env
+    POSTGRES_PORT: "5432"
+    FRONTEND_PORT: ${ASX_WEB_PORT}
+    GRAPH_OWNER_ID: ${ASX_GRAPH_OWNER}
+    GRAPH_TEST_OWNER_ID: ${ASX_GRAPH_TEST_OWNER}
+    ASX_DEPLOYMENT_OWNER: ${ASX_DEPLOYMENT_OWNER}
+    GRAPH_WORKER_ENABLED: "true"
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONUNBUFFERED: "1"
+  mem_limit: 512m
+  cpus: 2.0
+
+services:
+  ingress:
+    <<: *safety
+    image: nginx:stable-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
+    user: "101:101"
+    entrypoint: ["nginx", "-c", "/etc/nginx/asx.conf", "-g", "daemon off;"]
+    networks:
+      edge: {gw_priority: 1}
+      appliance: {}
+    depends_on:
+      gateway: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${ASX_API_PORT}:8080"
+      - "127.0.0.1:${ASX_WEB_PORT}:8081"
+    volumes: ["./ingress.conf:/etc/nginx/asx.conf:ro"]
+    mem_limit: 64m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  gateway:
+    <<: *safety
+    image: nginx:stable-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
+    user: "101:101"
+    entrypoint: ["nginx", "-c", "/etc/nginx/asx.conf", "-g", "daemon off;"]
+    networks: [appliance]
+    volumes: ["./nginx.conf:/etc/nginx/asx.conf:ro"]
+    mem_limit: 64m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    <<: *safety
+    image: ${ASX_COMPOSE_PROJECT}-postgres:phase19
+    build:
+      context: ${ASX_BUILD_CONTEXT:?Use scripts/deploy.py}
+      dockerfile: infra/deployment/postgres.Dockerfile
+      target: runtime
+    user: "70:70"
+    network_mode: service:gateway
+    depends_on:
+      gateway: {condition: service_healthy}
+    environment:
+      POSTGRES_DB: agentshieldx
+      POSTGRES_USER: agentshieldx_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [postgres_password, database_password, test_database_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/01-asx-roles.sh:ro
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=32m,mode=1777
+      - /var/run/postgresql:rw,nosuid,noexec,size=8m,uid=70,gid=70
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "timezone=UTC"]
+    mem_limit: 384m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "agentshieldx_admin", "-d", "agentshieldx"]
+      interval: 3s
+      timeout: 3s
+      start_period: 15s
+      retries: 30
+    restart: unless-stopped
+
+  opa:
+    <<: *safety
+    image: openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf
+    user: "65532:65532"
+    network_mode: service:gateway
+    depends_on:
+      gateway: {condition: service_healthy}
+    volumes: ["../../policies/opa/v3:/policies:ro"]
+    command: ["run", "--server", "--addr=127.0.0.1:8182", "--authorization=basic", "--log-level=error", "/policies/authorization.rego", "/policies/api.rego", "/policies/response.rego", "/policies/data.json"]
+    mem_limit: 128m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "--fail", "http.send({\"method\":\"GET\",\"url\":\"http://127.0.0.1:8182/health\"}).status_code == 200"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+  neo4j:
+    <<: *safety
+    image: neo4j:5.26.33-community-ubi10@sha256:3e369236db6d93036cdd0e6f6899dcedf7dca20626579a69616c85eefbd3f641
+    user: "7474:7474"
+    network_mode: service:gateway
+    depends_on:
+      gateway: {condition: service_healthy}
+    entrypoint: ["tini", "-g", "--", "/bin/sh", "/opt/asx/neo4j-entrypoint.sh"]
+    environment:
+      NEO4J_server_default__listen__address: 127.0.0.1
+      NEO4J_server_bolt_listen__address: ":7688"
+      NEO4J_server_http_listen__address: ":7475"
+      NEO4J_server_directories_run: /tmp
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 128m
+      NEO4J_dbms_usage__report_enabled: "false"
+    secrets: [neo4j_password]
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+      - neo4j-conf:/var/lib/neo4j/conf
+      - ./neo4j-entrypoint.sh:/opt/asx/neo4j-entrypoint.sh:ro
+    # Neo4j's JNA extracts a native library here; Docker otherwise adds noexec.
+    tmpfs: ["/tmp:rw,nosuid,exec,size=256m,mode=1777"]
+    mem_limit: 1g
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/7688'"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 30
+    restart: unless-stopped
+
+  initialize:
+    <<: *application
+    command: [initialize]
+    environment:
+      <<: *application-env
+      GRAPH_WORKER_ENABLED: "false"
+    depends_on:
+      postgres: {condition: service_healthy}
+      opa: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+    secrets: [postgres_password, database_password, test_database_password, neo4j_password]
+    volumes:
+      - state:/opt/agentshieldx/.local-data
+      - lab:/opt/agentshieldx/.local-data/lab-v1
+    healthcheck: {disable: true}
+    restart: "no"
+
+  internal:
+    <<: *application
+    command: [internal]
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    volumes: ["lab:/opt/agentshieldx/.local-data/lab-v1:ro"]
+    healthcheck:
+      test: ["CMD", "python", "/opt/agentshieldx/infra/deployment/health.py", "internal"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+
+  receiver:
+    <<: *application
+    command: [simulator]
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    volumes: ["receipts:/opt/agentshieldx/.local-data/lab-v1/receipts"]
+    healthcheck:
+      test: ["CMD", "python", "/opt/agentshieldx/infra/deployment/health.py", "simulator"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    <<: *application
+    command: [api]
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      internal: {condition: service_healthy}
+      receiver: {condition: service_healthy}
+    secrets: [database_password, neo4j_password]
+    volumes:
+      - state:/opt/agentshieldx/.local-data
+      - lab:/opt/agentshieldx/.local-data/lab-v1:ro
+      - receipts:/opt/agentshieldx/.local-data/lab-v1/receipts:ro
+    restart: unless-stopped
+
+  frontend:
+    <<: *safety
+    image: ${ASX_COMPOSE_PROJECT}-frontend:phase19
+    build:
+      context: ${ASX_BUILD_CONTEXT:?Use scripts/deploy.py}
+      dockerfile: infra/deployment/frontend.Dockerfile
+      target: runtime
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:${ASX_API_PORT}
+    user: "1000:1000"
+    network_mode: service:gateway
+    depends_on:
+      api: {condition: service_healthy}
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+
+  cal-broad:
+    <<: *safety
+    profiles: [checks]
+    image: openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf
+    user: "65532:65532"
+    network_mode: service:gateway
+    depends_on:
+      gateway: {condition: service_healthy}
+    volumes: ["../../policies/evaluation-v1/broad_internal:/policies:ro"]
+    command: ["run", "--server", "--addr=127.0.0.1:9192", "--authorization=basic", "--log-level=error", "/policies/authorization.rego", "/policies/api.rego", "/policies/response.rego", "/policies/data.json"]
+    mem_limit: 128m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "--fail", "http.send({\"method\":\"GET\",\"url\":\"http://127.0.0.1:9192/health\"}).status_code == 200"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  cal-restricted:
+    <<: *safety
+    profiles: [checks]
+    image: openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf
+    user: "65532:65532"
+    network_mode: service:gateway
+    depends_on:
+      gateway: {condition: service_healthy}
+    volumes: ["../../policies/evaluation-v1/restricted_read:/policies:ro"]
+    command: ["run", "--server", "--addr=127.0.0.1:9193", "--authorization=basic", "--log-level=error", "/policies/authorization.rego", "/policies/api.rego", "/policies/response.rego", "/policies/data.json"]
+    mem_limit: 128m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "--fail", "http.send({\"method\":\"GET\",\"url\":\"http://127.0.0.1:9193/health\"}).status_code == 200"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  opa-tests:
+    <<: *safety
+    profiles: [checks]
+    image: openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf
+    user: "65532:65532"
+    network_mode: none
+    volumes: ["../../policies/opa:/policies:ro"]
+    command: ["test", "/policies/v3", "/policies/tests", "--format=json"]
+    mem_limit: 128m
+    cpus: 1.0
+    restart: "no"
+
+  checks:
+    <<: *application
+    profiles: [checks]
+    image: ${ASX_COMPOSE_PROJECT}-checks:phase19
+    build:
+      context: ${ASX_BUILD_CONTEXT:?Use scripts/deploy.py}
+      dockerfile: infra/deployment/backend.Dockerfile
+      target: checks
+    command: [checks]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      COVERAGE_FILE: /opt/agentshieldx/.local-data/phase-19.coverage
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      internal: {condition: service_healthy}
+      receiver: {condition: service_healthy}
+      cal-broad: {condition: service_healthy}
+      cal-restricted: {condition: service_healthy}
+      opa-tests: {condition: service_completed_successfully}
+    volumes:
+      - test-state:/opt/agentshieldx/.local-data
+      - lab:/opt/agentshieldx/.local-data/lab-v1
+      - receipts:/opt/agentshieldx/.local-data/lab-v1/receipts:ro
+      - type: bind
+        source: ${ASX_PRIVATE_ROOT}/checks.env
+        target: /opt/agentshieldx/.env
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck: {disable: true}
+    mem_limit: 1g
+    cpus: 2.0
+    restart: "no"
+
+secrets:
+  postgres_password: {file: "${ASX_PRIVATE_ROOT}/postgres_password"}
+  database_password: {file: "${ASX_PRIVATE_ROOT}/database_password"}
+  test_database_password: {file: "${ASX_PRIVATE_ROOT}/test_database_password"}
+  neo4j_password: {file: "${ASX_PRIVATE_ROOT}/neo4j_password"}
+
+networks:
+  edge:
+    labels: *ownership
+  appliance:
+    internal: true
+    labels: *ownership
+
+volumes:
+  postgres-data: {labels: *ownership}
+  neo4j-data: {labels: *ownership}
+  neo4j-logs: {labels: *ownership}
+  neo4j-conf: {labels: *ownership}
+  state: {labels: *ownership}
+  lab: {labels: *ownership}
+  receipts: {labels: *ownership}
+  test-state: {labels: *ownership}

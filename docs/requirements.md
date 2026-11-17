@@ -116,3 +116,8 @@ Automated EX04 measurements cover detection/control/utility, fixed-candidate pro
 ## Phase 17 delivered evidence
 
 Automated evaluation and all-planned exports are delivered in the Phase 17 review. All 276 outcomes, 140 timing records, 178 listed source archives per campaign and 16-table pre-study row preservation were checked. Human investigation effectiveness is still UNTESTED_BY_STUDENT_CHOICE; do not mark that EX04 portion validated. Original execution, report-only recovery and current reader/writer changes have separate provenance. Student acceptance of 17 is pending. See [the Phase 17 review](phase-17-review.md).
+
+
+## Phase 19 delivery evidence
+
+Reproducible local deployment and CI are implemented in the separate appliance described in [the guide](phase-19-guide.md) and [actual review](phase-19-review.md). Exact image/wheel/npm identities, private per-deployment credentials, health/host checks, lint/format/tests/builds and dependency/secret scanning have concrete commands and retained results. The runtime scan's53HIGH/0CRITICAL findings keep the security release gate failed. This is partial satisfaction of clean-security/production deployment criteria, not a blanket completed security requirement. Hosted CI is prepared but unrun. AG-05 literal destinations, GW-03 one-shot execution, application authentication and original evidence/research limitations remain in force.

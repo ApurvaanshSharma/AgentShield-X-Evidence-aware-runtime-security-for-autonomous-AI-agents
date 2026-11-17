@@ -1,0 +1,61 @@
+name: Verify contained deployment
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agentshieldx-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out source without retaining authentication
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Select the reviewed Python version for the management scripts
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14.10"
+
+      - name: Create separate disposable deployment configuration
+        run: python3 scripts/deploy.py --ci init
+
+      - name: Validate Compose without rendering secrets
+        run: python3 scripts/deploy.py --ci config
+
+      - name: Build pinned runtime images and run source/frontend checks
+        run: python3 scripts/deploy.py --ci build
+
+      - name: Start the isolated local stack and wait for readiness
+        run: python3 scripts/deploy.py --ci up
+
+      - name: Run all backend tests with real disposable services
+        run: python3 scripts/deploy.py --ci checks
+
+      - name: Verify actual reports, receipts and fail-closed policy outage
+        run: python3 scripts/deploy.py --ci verify --failure-probe
+
+      - name: Verify retained state through stop and start
+        run: |
+          python3 scripts/deploy.py --ci down
+          python3 scripts/deploy.py --ci up
+          python3 scripts/deploy.py --ci verify
+
+      - name: Scan source and runtime dependencies, secrets and configuration
+        run: python3 scripts/security_scan.py --ci
+
+      - name: Stop only owned CI services and retain diagnostics until runner disposal
+        if: always()
+        run: python3 scripts/deploy.py --ci down

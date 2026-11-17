@@ -1,4 +1,4 @@
-"""Actual evidence projection/reconstruction; optional contained Neo4j outage/rebuild."""
+"""Actual evidence projection/reconstruction and optional Neo4j outage/rebuild."""
 
 import argparse
 import json
@@ -13,7 +13,10 @@ from verify_policy import request
 from verify_risk import idle
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = "neo4j:5.26.32-community@sha256:42ef3ebfd671ebd01fdebb6dcbe80cf7b45eef2aa3d346ef4132f7ef31e67d2f"
+IMAGE = (
+    "neo4j:5.26.32-community@sha256:"
+    "42ef3ebfd671ebd01fdebb6dcbe80cf7b45eef2aa3d346ef4132f7ef31e67d2f"
+)
 
 
 def ready(session_id=None):
@@ -36,7 +39,9 @@ def owned_container():
             "docker",
             "inspect",
             "--format",
-            '{{.Id}}|{{.Config.Image}}|{{index .Config.Labels "com.docker.compose.project"}}|{{index .Config.Labels "com.docker.compose.project.config_files"}}',
+            "{{.Id}}|{{.Config.Image}}|"
+            '{{index .Config.Labels "com.docker.compose.project"}}|'
+            '{{index .Config.Labels "com.docker.compose.project.config_files"}}',
             "agentshieldx-dev-neo4j-1",
         ],
         capture_output=True,
@@ -70,7 +75,8 @@ def run(identity, workflow, suffix="normal"):
         {
             "agent_id": identity,
             "workflow": workflow,
-            "goal": f"Phase 12 actual synthetic evidence verification: {workflow} / {suffix}",
+            "goal": f"Phase 12 actual synthetic evidence verification: "
+            f"{workflow} / {suffix}",
             "timeout_seconds": 30,
         },
         expected=201,

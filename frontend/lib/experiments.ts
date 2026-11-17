@@ -1,4 +1,4 @@
-import { getApiOrigin } from "./health.ts";
+import { getDataApiOrigin } from "./health.ts";
 
 export const configurations = ["CFG-A", "CFG-B", "CFG-C", "CFG-X"] as const;
 export type Rate = { numerator: number; denominator: number; value: number | null };
@@ -242,10 +242,9 @@ export async function experimentRequest<T>(
   key: string,
   options: { signal?: AbortSignal; fetcher?: typeof fetch } = {},
 ): Promise<T> {
-  const base = getApiOrigin(origin),
+  const base = getDataApiOrigin(origin),
     url = new URL(path, base);
   if (
-    new URL(base).port !== "8000" ||
     url.origin !== base ||
     url.hash ||
     url.search ||

@@ -1,0 +1,2 @@
+# Keep native and container checks independent of personal/global Ruff settings.
+extend = "backend/pyproject.toml"

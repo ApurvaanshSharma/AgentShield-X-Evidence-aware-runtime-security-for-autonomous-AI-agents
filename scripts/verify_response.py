@@ -10,7 +10,8 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.seed import fixture_id
+# This standalone helper first adds the checkout's backend to its import path.
+from app.seed import fixture_id  # noqa: E402
 
 
 def main():
@@ -156,5 +157,6 @@ if __name__ == "__main__":
         main()
     except AssertionError, OSError, ValueError, KeyError, TypeError:
         raise SystemExit(
-            "Phase 13 live validation failed. No credentials displayed; inspect private evidence locally."
+            "Phase 13 live validation failed. No credentials displayed; "
+            "inspect private evidence locally."
         ) from None
