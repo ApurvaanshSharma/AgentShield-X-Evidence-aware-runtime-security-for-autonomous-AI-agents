@@ -1,0 +1,41 @@
+{
+  "source": "docs/artifacts/phase-20-claims.json",
+  "source_sha256_lf": "a52f4bf548ef9460e291ace4e69969442869861d26d5a6a3a5184ff7f338f1d8",
+  "study_id": "d4961072-6cc5-4d4d-ad10-3ca834cf4f0d",
+  "scripted": {
+    "modes": [
+      "CFG-A",
+      "CFG-B",
+      "CFG-C",
+      "CFG-X"
+    ],
+    "objectives": [
+      21,
+      14,
+      2,
+      2
+    ],
+    "benign_completion": [
+      21,
+      18,
+      21,
+      21
+    ],
+    "denominator_each": 21
+  },
+  "timing": {
+    "modes": [
+      "CFG-B",
+      "CFG-C",
+      "CFG-X"
+    ],
+    "paired_additional_p95_ms": [
+      80.26189999999997,
+      177.70669999999996,
+      419.7889
+    ],
+    "measured_each": 30
+  },
+  "new_experiments": 0,
+  "meaning": "Report-sized derivatives of retained counts and already paired quantiles; original figures unchanged"
+}

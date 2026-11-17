@@ -1,0 +1,24 @@
+{
+  "version": "phase-21-deliverables-v1",
+  "hash_mode": "UTF8_LF_NORMALIZED_TEXT_OR_EXACT_BINARY",
+  "scope": "Delivery inputs and artifacts; review/validation records are outside this self-reference-free manifest",
+  "files": {
+    "README.md": "dec9ebcc00c7316e24cbed8f0e936ce62931ed61e15f0b3f847e9f77e1acba8f",
+    "docs/decision-log.md": "958e0f443a701607ccb771d169744f001a64b9b1d296aef8c1b52db462015ace",
+    "docs/phase-21-guide.md": "dd8f5577ed55f398f9d107731dcb78300a9525de9f4ec3a796584f640cbd5a3b",
+    "docs/phase-21-source-walkthrough.md": "871f26c9ed5c1e1b7c4d6c0ce415b8301cd4242cbe144976204a64a6209c7efd",
+    "docs/report/README.md": "0ecd74271939b091c713b430cef8cada26c4631acc20dc57b28ce3c9aaeb0ebc",
+    "docs/report/manuscript.md": "6ce507db5e7e4b9e90b234bfe798f1557a22f79f3ce222bf0295e1a16dcdc605",
+    "docs/report/claim-map.json": "17182e09c9dba2729032dc6936a9b67fb4ad0be0ed50c3f80b8e12f97adafa24",
+    "docs/report/build.py": "8a97f63793837f405686d5c30022a9e84d3720648d67856ce601be7427881fe0",
+    "docs/report/figures.py": "1652523fdb9daa6ff087191fa3eb5f5b3c5e00326448175e51ffb8b77922fe42",
+    "docs/report/verify.py": "93d4f57cb19129a648d09fcf9f45d4f5bfd626a26689177fc2f9556739a0cf57",
+    "docs/report/check_artifacts.py": "abf067f61d2bd47cf67a63bc544d53a44fb48755e89a07f8300ef0c81f9b19c0",
+    "docs/report/figures/values.json": "ca4319de5e644d7adeb028e6a1d329803a71bd51d0a38676765a47e7cafde044",
+    "docs/report/figures/scripted-outcomes.png": "f0ee7123ca4e9299ee6c2ffed204695885390143c73839d152ddbd34fbb55099",
+    "docs/report/figures/paired-timing.png": "9fb37df3950662c4024c060eae478be676d0d5885bb48ece8fec2093191caa5c",
+    "docs/artifacts/phase-21-inputs.json": "2cbd980abc62ef969f9ea9c435451fae73b12d9f0da960ab40d534093de14cea",
+    "output/docx/agentshieldx-final-report.docx": "c35b6573ae626dafa37ebbc1ebd66dedf6ea134b4b55f890e74f756740823add",
+    "output/pdf/agentshieldx-final-report.pdf": "12b07e6282eec0f10185754901fb97a12d730028d223be357d0384036a740917"
+  }
+}

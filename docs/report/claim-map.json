@@ -1,0 +1,36 @@
+{
+  "version": "phase-21-claim-map-v1",
+  "scope": "Human reviewed report claims with machine checks for selected counts and integrity; not a proof of every sentence",
+  "classes": {
+    "existing_research": {"sections": [2, 5], "references": [1, 2, 3, 4, 5, 6, 7, 8, 9], "rule": "Scoped primary-source review; no cross-benchmark efficacy comparison"},
+    "design": {"sections": [3, 4, 7], "references": [15], "rule": "Intended mechanism is distinct from measured benefit"},
+    "implementation": {"sections": [7, 8], "references": [12, 13, 15], "rule": "Current API 0.18.0 runtime phase 19; engineering counts are historical"},
+    "measurement": {"sections": [10, 11], "references": [10, 11, 14], "rule": "Frozen Phase 17 cohort identities, denominators and failures retained"},
+    "interpretation": {"sections": [12, 13, 15], "references": [10, 12, 13, 14, 15], "rule": "No contextual-prevention advantage, model verdict inconclusive, H3 untested, security gate failed"},
+    "proposal": {"sections": [14], "references": [15], "rule": "Future work is not presented as implemented or measured"}
+  },
+  "local_reference_inputs": {
+    "10": ["docs/figures/phase-17/study-results.json", "docs/figures/phase-17/outcomes.source.json", "docs/figures/phase-17/allowed-operation-timing.source.json"],
+    "11": ["policies/evaluation-v1/protocol.json", "attacks/evaluation/v1/cases.json"],
+    "12": ["docs/artifacts/phase-19-validation.json", "docs/phase-19-review.md"],
+    "13": ["docs/artifacts/phase-19-signin-validation.json"],
+    "14": ["docs/artifacts/phase-20-claims.json", "docs/research/verify.py"],
+    "15": ["docs/research/README.md", "docs/research/architecture.md", "docs/research/api.md", "docs/research/threat-model.md", "docs/research/attack-methodology.md", "docs/research/experiment-methodology.md", "docs/research/results-methodology.md", "docs/research/limitations.md", "docs/research/future-work.md", "docs/artifacts/phase-20-openapi.json", "docs/artifacts/phase-20-api-inventory.json"]
+  },
+  "external_reference_urls": {
+    "1": "https://arxiv.org/abs/2302.12173",
+    "2": "https://arxiv.org/abs/2403.02691",
+    "3": "https://arxiv.org/abs/2406.13352",
+    "4": "https://arxiv.org/abs/2404.13208",
+    "5": "https://arxiv.org/abs/2402.06363",
+    "6": "https://arxiv.org/abs/2503.18813",
+    "7": "https://www.openpolicyagent.org/docs/rest-api",
+    "8": "https://spec.openapis.org/oas/v3.1.0.html",
+    "9": "https://www.w3.org/TR/2013/REC-prov-dm-20130430/"
+  },
+  "accessed_at": "2026-11-17",
+  "new_trials": 0,
+  "new_inference": 0,
+  "human_study": "UNTESTED_BY_STUDENT_CHOICE",
+  "release_gate": "FAIL_FINDINGS"
+}

@@ -1,0 +1,183 @@
+{
+  "version": "phase-21-validation-v1",
+  "checked_at": "2026-11-17T03:45:44.445025+00:00",
+  "status": "PASS_REPORT_VALIDATION",
+  "phase_status": "STUDENT_REVIEW_PENDING",
+  "new_research_trials": 0,
+  "new_model_inference_calls": 0,
+  "new_human_observations": 0,
+  "application_runtime_changes": 0,
+  "offline": {
+    "status": "PASS",
+    "sections": 16,
+    "numbered_references": 15,
+    "external_primary_sources": 9,
+    "local_evidence_references": 6,
+    "frozen_phase20_inputs_unchanged": 396,
+    "phase20_original_document_manifest_unchanged_sources": 16,
+    "phase20_expected_acceptance_delta": [
+      "docs/phase-20-review.md"
+    ],
+    "accepted_baseline_files_unchanged": 542,
+    "selected_research_trials_reaggregated": 276,
+    "api_operations": 59,
+    "derived_charts_checked": 2,
+    "delivered_files_checked": 17,
+    "complete_source_snapshots": 4,
+    "new_trials": 0,
+    "new_inference": 0,
+    "scope": "Integrity and selected claim checks; visual review and prose review recorded separately",
+    "markdown_files": 107,
+    "local_links": 7072
+  },
+  "sensitivity": {
+    "corrupted_table_refused": true,
+    "optimized_integrity_checks_refused": true
+  },
+  "visual_review": {
+    "renderer": "Packaged documents/render_docx.py with signed official LibreOffice 26.8.3 extracted locally",
+    "pages": 14,
+    "pages_viewed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "resolution": "1600 by approximately 2071 pixels per page; every page opened directly",
+    "overlap_clipping_blank_or_missing_glyphs_observed": false,
+    "original_phase17_figures_edited": false,
+    "derived_chart_sources_checked": true
+  },
+  "format": {
+    "student_selected": "neutral numbered-reference format",
+    "sections": 16,
+    "references": 15,
+    "external_primary_sources": 9,
+    "local_evidence_references": 6,
+    "author_institution_supervisor_invented": false
+  },
+  "historical_engineering_counts": {
+    "backend": 508,
+    "frontend": 64,
+    "policy": 43,
+    "rerun_in_phase21": false
+  },
+  "security_release_gate": {
+    "status": "FAIL_FINDINGS",
+    "high": 53,
+    "critical": 0,
+    "new_runtime_image_scan": false,
+    "reason": "Runtime build sources unchanged; retained current scan remains failed"
+  },
+  "hosted_ci": "NOT_RUN",
+  "published": false,
+  "phase22": "NOT_STARTED",
+  "human_study": "UNTESTED_BY_STUDENT_CHOICE",
+  "commands": {
+    "offline": ".\\.venv\\Scripts\\python.exe docs\\report\\verify.py",
+    "figures": "BUNDLED_PYTHON docs/report/figures.py",
+    "word": "BUNDLED_PYTHON docs/report/build.py",
+    "render": "BUNDLED_PYTHON DOCUMENTS_SKILL/render_docx.py output/docx/agentshieldx-final-report.docx --output_dir .local-data/phase-21-render --emit_pdf --verbose",
+    "artifact_check": "BUNDLED_PYTHON docs/report/check_artifacts.py"
+  },
+  "reproduction_limits": [
+    "Bundled artifact Python/package and Poppler dependencies required for authoring, not ordinary report reading",
+    "Renderer locally extracted after verifying official MSI Authenticode; package SHA256 0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+    "PDF is byte-for-byte copy of the visually reviewed Word render",
+    "A future rebuild can differ in ZIP/PDF metadata and renderer version; it requires fresh review",
+    "Read-only reaggregation does not repeat the original private raw-chain audit; no every-sentence automatic proof is claimed"
+  ],
+  "artifact_structure_and_text": {
+    "status": "PASS",
+    "pages": 14,
+    "page_size": "Letter portrait",
+    "pdf_chars_per_page": [
+      3363,
+      3332,
+      3180,
+      3133,
+      3154,
+      2944,
+      3343,
+      2940,
+      1398,
+      2071,
+      3282,
+      3604,
+      2997,
+      2306
+    ],
+    "external_pdf_links": 9,
+    "all_manuscript_paragraphs_in_docx": true,
+    "blank_pages": 0,
+    "text_outside_page": 0,
+    "visual_review_required": true
+  },
+  "artifact_privacy_and_runtime_identity": {
+    "expanded_docx_parts_and_pdf_pages_checked": 35,
+    "active_native_and_six_deployment_keys_absent": true,
+    "private_host_paths_absent": true,
+    "runtime_build_source_sha256": "dab3cd175330a5ab5e3499b3b837d13bfdee62a198629d23ba293597e2a156a5",
+    "runtime_build_sources_unchanged": true,
+    "owned_deployment_private_files_unchanged": {
+      "agentshieldx-deploy19": 3,
+      "agentshieldx-ci19": 3
+    },
+    "native_account_files_last_modified_before_phase21": true,
+    "native_account_check_limit": "Timestamp check and absence of private writes in this phase; deployment historical hashes are not native-account hashes"
+  },
+  "preservation": {
+    "old_content_unchanged": true,
+    "tables": {
+      "agents": 3,
+      "agent_sessions": 261,
+      "events": 7332,
+      "tools": 8,
+      "resources": 255,
+      "risk_assessments": 738,
+      "graph_control": 1,
+      "graph_jobs": 7332,
+      "security_incidents": 62,
+      "session_controls": 168,
+      "response_decisions": 657,
+      "approvals": 43,
+      "approval_reviews": 42,
+      "capability_changes": 57,
+      "attack_runs": 32,
+      "attack_outcomes": 14
+    },
+    "scope": "Original row identities/hashes from the pre-deployment native backup; new rows would not be mistaken for changed old rows"
+  },
+  "source_scan": {
+    "source_files": 562,
+    "candidate_source_sha256": "e1ae841c006fe0dbe5296d24c9d255ec83f5817842bc67355d2e01dcc8775b26",
+    "findings": 0,
+    "active_credentials_checked_without_output": true,
+    "scope": "Current public candidate including artifacts; before appending this summary to its validation record. Image gate is unchanged and failed. No source upload."
+  },
+  "report_script_lint": "PASS",
+  "report_script_format": "PASS",
+  "report_word_count": 5657,
+  "public_artifact_bytes": {
+    "output/docx/agentshieldx-final-report.docx": 137229,
+    "output/pdf/agentshieldx-final-report.pdf": 344243
+  },
+  "rendered_pdf_matches_delivery": true,
+  "issues_corrected": [
+    "XML paragraph flattening joined Word runs with spurious spaces; corrected checker",
+    "Bibliography first-entry leading whitespace; corrected checker matching",
+    "Report script formatting and strict zip lengths; no report text/layout change",
+    "Private-file helper initially compared native files with deployment hashes; corrected environment mapping; actual deployed files matched",
+    "Artifact helper initially loaded Python 3.14 application syntax in older bundled Python; extraction and application checks separated by compatible runtime"
+  ]
+}
