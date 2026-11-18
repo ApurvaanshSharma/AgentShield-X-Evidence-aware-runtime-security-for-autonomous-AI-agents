@@ -4,6 +4,8 @@
 
 AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. Its intended contribution is a runtime defense and evidence-aware control framework that detects and mitigates selected classes of risky autonomous-agent behavior under controlled experimental conditions.
 
+The [current development focus](docs/project-focus.md) keeps the remaining work on the security boundary, fair evaluation and dependable operation. The existing document/report workflow will demonstrate a real local agent using protected tools. The proposed vulnerability-triage application expansion is outside this direction.
+
 **Current status: Phases 0–21 accepted by the student. Phase 22 is deferred at the student's request while the working project is extended. The new public-data pipeline is implemented and locally validated; student review is pending. The security release gate still fails on retained HIGH findings.**
 
 The [public-data pipeline](docs/public-data-pipeline.md) adds a separately versioned native workflow using commit-pinned CISA KEV records, scripted controls and actual local-model calls through the existing gateway. Its [review and actual evidence](docs/public-data-pipeline-review.md) distinguish development failures, completed tasks and observed tool denials. The accepted report and frozen research below remain historical checkpoints; new development does not overwrite their measured results.

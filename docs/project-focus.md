@@ -1,0 +1,31 @@
+# Current development focus
+
+18 November 2026. The student asked to return to the original project purpose and avoid unnecessary complexity. This direction supersedes the proposed vulnerability-triage application expansion. That expansion was discussed but not implemented.
+
+## Core purpose
+
+AgentShield-X is an evidence-aware runtime security framework for autonomous AI agents. It mediates connected tool calls before execution, applies authorization and response controls, and preserves evidence explaining what was proposed, allowed, changed, blocked or left uncertain.
+
+The intended user is a developer or operator connecting an agent to tools. The practical value is controlled tool access and inspectable decisions. The supported boundary must be explicit: protection applies to integrated tool paths. An adapter demonstration must check that the protected resources have no alternate unmediated route available to that demonstration agent.
+
+The final demonstration should use a real local model performing the existing document/report task through that boundary. Public source data and fictional attack targets remain clearly identified. Clean task completion, an injected source, an actual proposed action, enforcement and the resulting evidence should be visible. Model refusal alone does not demonstrate gateway prevention.
+
+## Keep the remaining work focused
+
+1. **Measure the current framework fairly.** The next implementation increment is a bounded static-only/full-defense execution comparison using the existing local model and document workflow. Match model interfaces, inputs, budgets and grants; retain all failures. Include legitimate controls and permission-valid misuse. The current recorded-decision view is not that execution experiment.
+2. **Improve demonstrated core weaknesses.** Use the measured failures to prioritize gateway, task-scope, correlation and response fixes. Develop any new control separately from the frozen evaluation and check legitimate work as well as misuse. If a control belongs in a strong static baseline, include it there too; do not manufacture a contextual advantage by weakening the baseline. Keep a component's purpose and measured contribution explicit before expanding it.
+3. **Test the execution boundary.** Review coverage of canonical resource resolution, exact-action approval, replay, changed state before execution, network restrictions and interrupted dispatch. Add targeted adversarial checks where coverage is missing. Preserve UNKNOWN outcomes and never automatically replay an uncertain effect.
+4. **Make the existing system dependable to run.** Address the retained image findings, exercise the existing CI workflow when an appropriate remote is authorized, and simplify the local startup/review path. A passing functional pilot does not clear a failed security release gate.
+5. **Demonstrate one reusable connection.** After the boundary and comparison are checked, add at most one thin agent/MCP adapter if needed to demonstrate reuse. It must use the existing gateway and evidence contracts. Judge success by a real local agent completing a legitimate task with inspectable, enforced tool access.
+
+These are ordered development priorities, not claims of completed implementation or promised security superiority. Keep increments reviewable. Preserve the frozen study and original source books; new evidence must remain separately versioned.
+
+## Excluded from the current direction
+
+Building a vulnerability scanner, patch manager, ticketing system, a general-purpose assistant product, multiple agent integrations or additional dashboard pages is outside the current direction. A domain example is demonstration material, not a new application roadmap. Existing working components and retained records are preserved; this clarification does not authorize deleting infrastructure or rewriting results.
+
+## Completion means evidence
+
+The final package should show a working enforced tool boundary, successful legitimate tasks, truthful attack/failure outcomes, a fair baseline comparison, reproducible startup, and evidence a reviewer can follow. Unsupported benefits and unresolved release findings must remain explicit. Phase 22 remains deferred, and the human study remains untested by the student's earlier choice.
+
+This is a scope correction only: no runtime, policy, model, grant, database, inference or tool execution changes accompany it.
