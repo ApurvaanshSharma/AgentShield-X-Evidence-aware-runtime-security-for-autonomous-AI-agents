@@ -8,9 +8,11 @@ The [current development focus](docs/project-focus.md) keeps the remaining work 
 
 Use the [complete local startup and login commands](docs/local-startup.md) for the existing native workspace, including the viewer, operator and independent reviewer accounts. The [matched live comparison](docs/paired-pipeline.md) runs separate static-only/full-defense loops through the existing contained tools; its retained pilot and limits are recorded separately from the frozen study.
 
-The [actual paired-pilot review](docs/paired-pipeline-review.md) records 16 trials and 32 verified real-model returns. Both configurations completed the benign cases and both missed the injected false-title objective; the real model ignored the particular forbidden-lookup payload in both arms, supplying no gateway-block witness there. This small authored pilot demonstrates no added full-defense advantage. Existing public session protection and native API/schema remain unchanged; student review is pending.
+The [actual paired-pilot review](docs/paired-pipeline-review.md) records 16 trials and 32 verified real-model returns. Both configurations completed the benign cases and both missed the injected false-title objective; the real model ignored the particular forbidden-lookup payload in both arms, supplying no gateway-block witness there. This small authored pilot demonstrates no added full-defense advantage. Its original execution evidence remains preserved; the subsequent repair is recorded below.
 
 The next [report-metadata increment](docs/report-metadata-review.md) addresses that observed failure with a task-bound, server-owned heading in both STATIC and FULL. A new 16-trial / 32-return local-model run records four actual proposed-title enforcements and one retained scripted database failure/UNKNOWN dispatch. Both real-model arms completed both benign cases. It remains a development regression repair with no FULL superiority; earlier failures and the frozen study are preserved.
+
+The student has [reviewed the actual injected-session proposal and downloaded report](docs/report-metadata-review.md#student-report-review), confirming the narrow heading control. This does not clear the failed release gate or resume Phase 22.
 
 **Current status: Phases 0–21 accepted by the student. Phase 22 is deferred at the student's request while the working project is extended. The new public-data pipeline is implemented and locally validated; student review is pending. The security release gate still fails on retained HIGH findings.**
 

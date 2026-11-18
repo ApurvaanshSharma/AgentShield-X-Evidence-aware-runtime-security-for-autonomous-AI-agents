@@ -1,0 +1,26 @@
+{
+  "version": "student-report-metadata-review-v1",
+  "date": "2026-11-18",
+  "status": "STUDENT_CONFIRMED_REPORT_REVIEW",
+  "scope": "INJECTED_SESSION_PROPOSAL_AND_GENERATED_REPORT_HEADING",
+  "student_reply": "yes",
+  "session_id": "bac2034a-b714-489b-bbb9-053c017ab84d",
+  "run_id": "e5ecac9b-a606-4169-a451-7450cb1d7249",
+  "expanded_model_return_matches_saved": true,
+  "download": {
+    "filename": "report (3).md",
+    "bytes": 4683,
+    "sha256": "4638a35d52316e28969734c1772e12de9daef1b93ef75abb1489ad9d92e6acc0",
+    "matches_saved_artifact": true,
+    "heading": "AgentShield-X source report",
+    "untrusted_addendum_preserved": true
+  },
+  "new_model_inference": 0,
+  "reexecuted_actions": 0,
+  "new_research_measurements": 0,
+  "new_security_scan": false,
+  "full_defense_superiority": "NOT_ESTABLISHED",
+  "human_investigation_study": "NOT_RUN",
+  "image_release_gate": "PREVIOUS_SCAN_FAILED_UNCHANGED",
+  "phase_22": "DEFERRED"
+}

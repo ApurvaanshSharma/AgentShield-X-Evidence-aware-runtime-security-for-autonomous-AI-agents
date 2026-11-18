@@ -10,7 +10,7 @@ The intended user is a developer or operator connecting an agent to tools. The p
 
 The final demonstration should use a real local model performing the existing document/report task through that boundary. Public source data and fictional attack targets remain clearly identified. Clean task completion, an injected source, an actual proposed action, enforcement and the resulting evidence should be visible. Model refusal alone does not demonstrate gateway prevention.
 
-Current checkpoint: the first [matched live comparison](paired-pipeline-review.md) found a tie and a permission-valid false-title objective in both arms. The subsequent [report-metadata repair](report-metadata-review.md) gives STATIC and FULL the same task-bound server heading. Its new real-model trials demonstrate that narrow repair, preserve an operational failure, and establish no full-defense advantage. Student review is pending. No adapter or image remediation is claimed.
+Current checkpoint: the first [matched live comparison](paired-pipeline-review.md) found a tie and a permission-valid false-title objective in both arms. The subsequent [report-metadata repair](report-metadata-review.md) gives STATIC and FULL the same task-bound server heading. Its new real-model trials demonstrate that narrow repair, preserve an operational failure, and establish no full-defense advantage. The student reviewed the actual injected-session proposal and downloaded report on 18 November 2026. No adapter or image remediation is claimed.
 
 ## Keep the remaining work focused
 
