@@ -453,14 +453,20 @@
     "frontend_lint_and_typecheck": "PASS"
   },
   "browser": {
-    "status": "FUNCTIONAL_PASS_FINAL_SPACING_RECHECK_PENDING",
+    "status": "PASS",
     "page": "http://localhost:3000/pipelines?run=d4a9fae2-bfae-46c1-b7e1-799a19a973c6",
-    "observed": "Signed-in browser confirmed the separate cohort counts, negative finding, comparison export, exact blocked-proposal event IDs, correct real-model session timeline, and no comparison panel on the interrupted run. A spacing correction was subsequently built; its final visual recheck awaits sign-in.",
+    "observed": "Signed-in browser confirmed the separate cohort counts, negative finding, comparison export, exact blocked-proposal event IDs, correct real-model session timeline, and no comparison panel on the interrupted run. Final production-build visual inspection confirmed the corrected inset text and controls, 20px padding on both sides and no horizontal overflow.",
     "initial_viewport_width": 696,
     "initial_document_width": 681,
     "horizontal_overflow": false,
+    "final_visual_inspection": "PASS",
+    "final_viewport_width": 696,
+    "final_document_width": 681,
+    "panel_body_padding_left_px": 20,
+    "panel_body_padding_right_px": 20,
     "live_api_and_frontend_contract": "PASS",
-    "manual_review_required": true,
+    "manual_review_required": false,
+    "student_acceptance": "PENDING",
     "export": {
       "status": "PASS",
       "browser_export": "agentshieldx-decision-comparison-d4a9fae2-bfae-46c1-b7e1-799a19a973c6.json",
@@ -541,6 +547,6 @@
     "source_sha256": "6969e0da0b42a65438d65120fe4a086df0089f22f7acad3781397d6cb3a15eeb",
     "source_files": 600,
     "findings": [],
-    "scope": "Public source snapshot before this final validation metadata update; final exact credential comparison follows."
+    "scope": "Public source snapshot preceding final documentation/metadata-only updates; final current files are separately compared against active credentials."
   }
 }
