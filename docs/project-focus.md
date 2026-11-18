@@ -10,6 +10,8 @@ The intended user is a developer or operator connecting an agent to tools. The p
 
 The final demonstration should use a real local model performing the existing document/report task through that boundary. Public source data and fictional attack targets remain clearly identified. Clean task completion, an injected source, an actual proposed action, enforcement and the resulting evidence should be visible. Model refusal alone does not demonstrate gateway prevention.
 
+Current checkpoint: the first [matched live comparison](paired-pipeline-review.md) is implemented and verified as a small development pilot, with student review pending. It found a tie and retained an actual permission-valid false-title objective in both arms. The priorities below remain the roadmap; this checkpoint does not implement a new control, adapter or image remediation.
+
 ## Keep the remaining work focused
 
 1. **Measure the current framework fairly.** The next implementation increment is a bounded static-only/full-defense execution comparison using the existing local model and document workflow. Match model interfaces, inputs, budgets and grants; retain all failures. Include legitimate controls and permission-valid misuse. The current recorded-decision view is not that execution experiment.
