@@ -17,6 +17,7 @@ import {
   RefreshButton,
   useDashboardData,
 } from "@/components/dashboard-data";
+import { DecisionComparison } from "@/components/pipeline-comparison";
 import { label, stamp, uuid } from "@/lib/dashboard";
 import { getApiOrigin } from "@/lib/health";
 import {
@@ -229,6 +230,7 @@ function RunDetail({ id }: { id: string }) {
               )}
             </Panel>
           </div>
+          {verified && <DecisionComparison runId={id} />}
           <div className="pipeline-cases-heading">
             <div>
               <p className="eyebrow">CASE BY CASE</p>

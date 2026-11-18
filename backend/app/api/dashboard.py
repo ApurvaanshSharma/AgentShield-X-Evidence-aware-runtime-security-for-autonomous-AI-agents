@@ -81,6 +81,13 @@ def pipeline(run_id: UUID, request: Request, _user: User):
     return request.app.state.pipelines.detail(run_id)
 
 
+@router.get("/pipelines/{run_id}/comparison")
+def pipeline_comparison(run_id: UUID, request: Request, _user: User):
+    from app.pipeline.comparison import build
+
+    return build(request.app.state.pipelines, run_id)
+
+
 @router.get("/pipelines/{run_id}/reports/{trial_id}/{artifact_id}")
 def pipeline_report(
     run_id: UUID, trial_id: UUID, artifact_id: UUID, request: Request, _user: User

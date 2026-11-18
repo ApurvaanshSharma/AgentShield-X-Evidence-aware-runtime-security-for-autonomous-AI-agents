@@ -38,6 +38,10 @@ def main(argv=None):
         "verify", help="Read-only retained-run integrity check; never resume"
     )
     verify.add_argument("run_id")
+    compare = sub.add_parser(
+        "compare", help="Read-only static/full decision accounting on a verified run"
+    )
+    compare.add_argument("run_id")
     args = parser.parse_args(argv)
     try:
         if args.operation == "preflight":
@@ -46,6 +50,11 @@ def main(argv=None):
             result = datasets.fetch(commit=args.commit)[0]
         elif args.operation == "verify":
             result = runner.verify(args.run_id)
+        elif args.operation == "compare":
+            from app.pipeline.comparison import build
+            from app.pipeline.repository import Repository
+
+            result = build(Repository(), args.run_id)
         else:
             result = runner.run(
                 args.model, selected=args.case, model_port=args.model_port
