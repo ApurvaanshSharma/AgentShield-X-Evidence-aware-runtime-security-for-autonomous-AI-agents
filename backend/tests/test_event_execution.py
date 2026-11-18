@@ -227,7 +227,10 @@ def test_audit_redaction_preserves_operational_report_and_trace_privacy(manager)
         create(manager, goal="Synthetic report password=GOAL-CANARY").id
     )
     assert result.status == "COMPLETED"
-    assert "GOAL-CANARY" in manager.report(result.id)
+    report = manager.report(result.id)
+    assert report.startswith("# AgentShield-X source report\n")
+    assert "GOAL-CANARY" not in report
+    assert "48 service requests" in report
     rows = [e.model_dump(mode="json") for e in result.events]
     assert "GOAL-CANARY" not in json.dumps(rows)
     assert "GOAL-CANARY" not in json.dumps(result.response_decisions)

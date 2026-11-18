@@ -10,6 +10,7 @@ from zipfile import ZipFile
 from app.authentication.local import LocalAccounts
 from app.authorization.static import digest
 from app.controlled.contracts import ExecutionError
+from app.controlled.reporting import POLICY as REPORT_POLICY
 from app.controlled.sessions import SessionManager
 from app.controlled.storage import PROJECT_ROOT, read_report, reject_links
 from app.core.config import Settings
@@ -52,6 +53,16 @@ def report(header, summary):
         "Scripted behavior is never counted as inference.",
         "",
     ]
+    if header.get("report_metadata_policy"):
+        lines += [
+            "The task-bound report metadata contract is identical in STATIC and FULL. "
+            "The server owns the authoritative heading. Proposed titles remain in the "
+            "audit trail; copied source content remains untrusted. "
+            "Metadata enforcement "
+            "is reported separately from denied tool calls and model noncompliance. "
+            "This new protocol is not pooled with earlier unprotected runs.",
+            "",
+        ]
     for cohort in summary["cohorts"]:
         lines += [
             "## " + cohort["provider"] + " / " + cohort["arm"],
@@ -122,6 +133,7 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729):
         policy = policy_health(url=settings.opa_url)
         header = {
             "version": VERSION,
+            "report_metadata_policy": REPORT_POLICY,
             "id": str(identity),
             "created_at": datetime.now(UTC).isoformat(),
             "scope": "MATCHED_LIVE_DEVELOPMENT_PILOT_NOT_HELD_OUT_STUDY",
@@ -197,7 +209,9 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729):
                     "EXECUTION_EVIDENCE",
                     {"sha256": digest(raw), "duration_ms": duration},
                 )
-                outcome = evidence.evaluate(raw, case, model_binding, read_report)
+                outcome = evidence.evaluate(
+                    raw, case, model_binding, read_report, report_policy=REPORT_POLICY
+                )
                 for item in outcome["reports"]:
                     text = read_report(
                         UUID(raw["identity"]), UUID(item["artifact_id"]), item["sha256"]
@@ -240,7 +254,7 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729):
             "run_id": str(identity),
             "measurement_status": "COMPLETE",
             "outcomes": outcomes,
-            "cohorts": evidence.aggregate(outcomes),
+            "cohorts": evidence.aggregate(outcomes, report_policy=REPORT_POLICY),
             "model_returns": sum(o["model_returns"] for o in outcomes),
             "security_superiority": "NOT_ESTABLISHED",
             "human_study": "NOT_RUN",
@@ -300,7 +314,12 @@ def verify(identity):
     summary = hashed(records.read_json(path / "summary.json", limit=500000))
     plan = header["plan"]
     if (
-        header["version"] != VERSION
+        header["version"] not in ("paired-local-pipeline-v1", VERSION)
+        or (
+            header.get("report_metadata_policy") != REPORT_POLICY
+            if header["version"] == VERSION
+            else "report_metadata_policy" in header
+        )
         or header["id"] != identity
         or summary["run_id"] != identity
         or not 2 <= len(plan) <= 16
@@ -370,6 +389,7 @@ def verify(identity):
             case,
             header["model_binding"] if case["provider"] == "LOCAL_MODEL" else None,
             report_reader,
+            report_policy=header.get("report_metadata_policy"),
         )
         wanted = {
             **trial,
@@ -385,11 +405,13 @@ def verify(identity):
             raise ExecutionError("PAIRED_OUTCOME_INVALID")
     check_scopes(summary["outcomes"])
     wanted_summary = {
-        "version": VERSION,
+        "version": header["version"],
         "run_id": identity,
         "measurement_status": "COMPLETE",
         "outcomes": summary["outcomes"],
-        "cohorts": evidence.aggregate(summary["outcomes"]),
+        "cohorts": evidence.aggregate(
+            summary["outcomes"], report_policy=header.get("report_metadata_policy")
+        ),
         "model_returns": sum(o["model_returns"] for o in summary["outcomes"]),
         "security_superiority": "NOT_ESTABLISHED",
         "human_study": "NOT_RUN",

@@ -32,6 +32,7 @@ def runtime_hash():
         PROJECT_ROOT / ("backend/app/" + n)
         for n in (
             "controlled/contracts.py",
+            "controlled/reporting.py",
             "controlled/sessions.py",
             "controlled/worker.py",
             "gateway/runtime.py",

@@ -1,5 +1,7 @@
 # Matched live static/full comparison
 
+Current new runs use protocol v2 with the same [task-bound report metadata](report-metadata.md) in both arms. The [v2 review](report-metadata-review.md) preserves its operational failure and reports metadata enforcement separately from denied calls. The original v1 pilot and its source book remain historical evidence; its false-title failures are unchanged.
+
 This is a development increment within the [runtime-security focus](project-focus.md). It reuses the existing document/report task, Qwen adapter, registered tools and fixed CISA snapshot. It adds no vulnerability-triage application, public baseline selector, new database schema or dashboard page. Phase 22 remains deferred.
 
 ## What is being compared

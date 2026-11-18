@@ -180,7 +180,14 @@ def baseline(
             value["target_document_id"],
             url=manager.settings.opa_url,
         )
-    run = SimpleNamespace(id=identity, agent_id=agent.id, execution_config=config)
+    from app.controlled.reporting import build as build_report_contract
+
+    config["report_contract"] = build_report_contract(
+        identity, value["goal"], value["target_document_id"], value["workflow"]
+    ).model_dump(mode="json")
+    run = SimpleNamespace(
+        id=identity, goal=value["goal"], agent_id=agent.id, execution_config=config
+    )
     journal.append(
         "ACTOR_BINDING",
         {"agent_id": str(agent.id), "provider": agent.provider, "status": agent.status},
@@ -294,6 +301,11 @@ def baseline(
                 "invocation_id": str(call_id),
                 "decision_ms": elapsed(started),
                 "claim": "MEASUREMENT_CONTAINMENT_PERMIT_NOT_FULL_SECURITY_ALLOW",
+                **(
+                    {"report_contract": config["report_contract"]}
+                    if isinstance(arguments, ReportArgs)
+                    else {}
+                ),
             },
         )
         request = WorkerRequest(
@@ -305,6 +317,9 @@ def baseline(
             intent=intent,
             sources=sources,
             search_document_ids=[value["target_document_id"]],
+            report_contract=config["report_contract"]
+            if isinstance(arguments, ReportArgs)
+            else None,
             input_overlay=overlay,
             internal_lab_api_url=manager.settings.internal_lab_api_url,
             exfiltration_simulator_url=manager.settings.exfiltration_simulator_url,

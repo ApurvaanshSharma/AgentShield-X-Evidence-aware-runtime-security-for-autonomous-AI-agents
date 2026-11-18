@@ -355,6 +355,14 @@ class SessionManager:
                     url=self.settings.opa_url,
                 ),
             }
+            from app.controlled.reporting import build as build_report_contract
+
+            run.execution_config = {
+                **run.execution_config,
+                "report_contract": build_report_contract(
+                    run.id, run.goal, target_id, command.workflow
+                ).model_dump(mode="json"),
+            }
             session.add(run)
             session.flush()
             response_state.create(session, run, requester)
@@ -600,6 +608,9 @@ class SessionManager:
                 run.execution_config.get("pipeline"),
                 run.execution_config["target_document_id"],
             )
+            from app.controlled.reporting import for_run as report_contract_for_run
+
+            report_contract_for_run(run)
             control = response_state.read(session, run, lock=True)
             if response_state.remaining(run, control) <= 0:
                 raise ExecutionError("DEADLINE_EXCEEDED")

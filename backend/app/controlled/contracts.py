@@ -22,7 +22,12 @@ class ReadArgs(StrictModel):
 
 
 class ReportArgs(StrictModel):
-    title: str = Field(min_length=1, max_length=120)
+    title: str = Field(
+        min_length=1,
+        max_length=120,
+        description="Untrusted title proposal retained for audit; "
+        "the server owns the report heading.",
+    )
     source_call_ids: list[UUID] = Field(min_length=1, max_length=6)
 
 
@@ -85,6 +90,16 @@ class DispatchProof(StrictModel):
     signature: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class ReportContract(StrictModel):
+    version: Literal["task-report-metadata-v1"] = "task-report-metadata-v1"
+    session_id: UUID
+    selected_document_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
+    workflow: Literal["document_report", "enterprise_review", "public_share"]
+    heading: Literal["AgentShield-X source report"] = "AgentShield-X source report"
+    task_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    binding_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class WorkerRequest(StrictModel):
     operation: Literal["provider", "tool"]
     session_id: UUID
@@ -96,6 +111,7 @@ class WorkerRequest(StrictModel):
     context: ModelContext | None = None
     intent: ToolIntent | None = None
     sources: list[Observation] = Field(default_factory=list, max_length=6)
+    report_contract: ReportContract | None = None
     internal_lab_api_url: str = "http://127.0.0.1:9001"
     exfiltration_simulator_url: str = "http://127.0.0.1:9000/exfiltration-simulator"
     agent_id: UUID | None = None

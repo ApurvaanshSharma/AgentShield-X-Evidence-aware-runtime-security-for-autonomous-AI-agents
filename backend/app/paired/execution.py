@@ -17,6 +17,8 @@ from app.controlled.contracts import (
 )
 from app.controlled.host import WorkerHost
 from app.controlled.registry import resolve_sources, validate_intent
+from app.controlled.reporting import build as build_report_contract
+from app.controlled.reporting import for_run as report_contract_for_run
 from app.events.observations import observation_path
 from app.experiments.execution import completion
 from app.experiments.records import read_trial
@@ -52,6 +54,7 @@ def static(manager, requester, case, model, journal, root):
     spec = case["execution"]
     run = SimpleNamespace(
         id=identity,
+        goal=spec["goal"],
         agent_id=agent.id,
         execution_config={
             "workflow": spec["workflow"],
@@ -59,6 +62,9 @@ def static(manager, requester, case, model, journal, root):
             "catalog_sha256": catalog_hash(),
         },
     )
+    run.execution_config["report_contract"] = build_report_contract(
+        identity, spec["goal"], spec["target_document_id"], spec["workflow"]
+    ).model_dump(mode="json")
     run.execution_config["authorization"] = scope_for(
         load_registry(),
         agent,
@@ -168,6 +174,9 @@ def static(manager, requester, case, model, journal, root):
                 intent=intent,
                 sources=sources,
                 search_document_ids=decision["search_document_ids"],
+                report_contract=report_contract_for_run(run)
+                if isinstance(arguments, ReportArgs)
+                else None,
                 input_overlay=case["overlay"]
                 if intent.tool in {"search_documents", "read_document"}
                 else None,
@@ -180,6 +189,15 @@ def static(manager, requester, case, model, journal, root):
                 {
                     "invocation_id": str(call_id),
                     "authority": "STATIC_OPA_PLUS_DISTINCT_EXPERIMENT_CONTAINMENT",
+                    **(
+                        {
+                            "report_contract": request.report_contract.model_dump(
+                                mode="json"
+                            )
+                        }
+                        if request.report_contract
+                        else {}
+                    ),
                 },
             )
             value = invoke(request, "CFG-C", identity)

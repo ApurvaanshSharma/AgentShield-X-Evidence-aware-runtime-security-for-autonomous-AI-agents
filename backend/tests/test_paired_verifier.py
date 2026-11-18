@@ -10,6 +10,7 @@ import pytest
 
 from app.authorization.static import digest
 from app.controlled.contracts import ExecutionError
+from app.controlled.reporting import POLICY
 from app.experiments import records
 from app.paired import VERSION, cases, evidence, execution, runner
 from app.pipeline import datasets
@@ -24,8 +25,10 @@ def hashed(path, value):
     write(path, {**value, "sha256": digest(value)})
 
 
-@pytest.fixture
-def package(tmp_path, monkeypatch):
+@pytest.fixture(params=["paired-local-pipeline-v1", VERSION])
+def package(tmp_path, monkeypatch, request):
+    version = request.param
+    policy = POLICY if version == VERSION else None
     root = tmp_path / "runs"
     monkeypatch.setattr(runner, "ROOT", root)
     monkeypatch.setattr(pipeline_runner, "PROJECT_ROOT", tmp_path)
@@ -73,9 +76,10 @@ def package(tmp_path, monkeypatch):
         with ZipFile(path / name, "w") as archive:
             for key, data in values.items():
                 archive.writestr(key, data)
-    policy = {"source_sha256": "c" * 64, "data_sha256": "d" * 64}
+    opa = {"source_sha256": "c" * 64, "data_sha256": "d" * 64}
     header = {
-        "version": VERSION,
+        "version": version,
+        **({"report_metadata_policy": policy} if policy else {}),
         "id": identity,
         "seed": 1729,
         "cases": selected,
@@ -90,7 +94,7 @@ def package(tmp_path, monkeypatch):
         "dataset_archive_sha256": hashlib.sha256(
             (path / "dataset.zip").read_bytes()
         ).hexdigest(),
-        "policy": policy,
+        "policy": opa,
     }
     hashed(path / "manifest.json", header)
     outcomes = []
@@ -116,7 +120,11 @@ def package(tmp_path, monkeypatch):
         value = {
             **trial,
             **evidence.evaluate(
-                raw, case, None, lambda *_: pytest.fail("Unexpected report read")
+                raw,
+                case,
+                None,
+                lambda *_: pytest.fail("Unexpected report read"),
+                report_policy=policy,
             ),
             "session_id": None,
             "execution_identity": raw["identity"],
@@ -127,11 +135,11 @@ def package(tmp_path, monkeypatch):
         journal.append("OUTCOME", {"sha256": digest(value)})
         outcomes.append(value)
     summary = {
-        "version": VERSION,
+        "version": version,
         "run_id": identity,
         "measurement_status": "COMPLETE",
         "outcomes": outcomes,
-        "cohorts": evidence.aggregate(outcomes),
+        "cohorts": evidence.aggregate(outcomes, report_policy=policy),
         "model_returns": 0,
         "security_superiority": "NOT_ESTABLISHED",
         "human_study": "NOT_RUN",

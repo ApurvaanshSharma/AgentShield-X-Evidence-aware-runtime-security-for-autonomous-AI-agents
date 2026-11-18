@@ -17,6 +17,7 @@ from app.controlled.contracts import (
 )
 from app.controlled.host import WorkerHost
 from app.controlled.registry import resolve_sources, validate_intent
+from app.controlled.reporting import for_run as report_contract_for_run
 from app.events.observations import restore_observation, store_observation
 from app.gateway.dispatch import DispatchIssuer, request_hash
 from app.lab.bindings import bind_call, definitions, verify_rows
@@ -120,6 +121,11 @@ class SecurityGateway:
                 if isinstance(arguments, (ReportArgs, TransferArgs))
                 else []
             )
+            report_contract = (
+                report_contract_for_run(run)
+                if isinstance(arguments, ReportArgs)
+                else None
+            )
             verify_rows(session, definitions(), require_available=False)
             snapshot = load_configuration()
             verify_configuration(run, snapshot)
@@ -143,6 +149,11 @@ class SecurityGateway:
                 "authorization": decision["context"],
                 "policy_decision": decision,
                 "source_call_ids": [str(source.call_id) for source in sources],
+                **(
+                    {"report_contract": report_contract.model_dump(mode="json")}
+                    if report_contract
+                    else {}
+                ),
             }
             if approval_id is not None:
                 from app.models import ApprovalRequest
@@ -237,6 +248,7 @@ class SecurityGateway:
                 intent=intent,
                 sources=sources,
                 internal_lab_api_url=manager.settings.internal_lab_api_url,
+                report_contract=report_contract,
                 exfiltration_simulator_url=manager.settings.exfiltration_simulator_url,
                 search_document_ids=decision["search_document_ids"],
                 authorization_context=decision["context"],
@@ -459,6 +471,10 @@ class SecurityGateway:
             run = self.manager._lock(session, identity)
             if run.status != "RUNNING":
                 raise ExecutionError("GATEWAY_SESSION_NOT_RUNNING")
+            if request.intent.tool == "generate_report" and (
+                request.report_contract != report_contract_for_run(run)
+            ):
+                raise ExecutionError("REPORT_TASK_BINDING_CHANGED")
             self.manager.responses.check_dispatch(session, run, request)
             self.manager._append(
                 session,

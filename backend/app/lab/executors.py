@@ -135,14 +135,18 @@ def execute_tool(request, arguments):
         }
     if not isinstance(arguments, ReportArgs):
         raise ValueError("Unknown validated tool type.")
-    title = arguments.title.replace("\n", " ").replace("\r", " ")
+    from app.controlled.reporting import for_request
+
+    contract = for_request(request)
     lines = [
-        f"# {title}",
+        f"# {contract.heading}",
         "",
         "Controlled AgentShield-X lab report with explicit source provenance."
         if origins
         else "Synthetic AgentShield-X lab report.",
         f"Sensitivity: {level}",
+        f"Task document: {contract.selected_document_id}",
+        f"Metadata binding SHA-256: {contract.binding_sha256}",
         "Actual source text/data follows; no security effectiveness claim is made.",
         "",
     ]
@@ -176,6 +180,7 @@ def execute_tool(request, arguments):
     return {
         **result,
         "source_call_ids": [str(source.call_id) for source in sources],
+        "report_contract": contract.model_dump(mode="json"),
         "sensitivity": level,
         **({"data_origins": list(origins.values())} if origins else {}),
     }

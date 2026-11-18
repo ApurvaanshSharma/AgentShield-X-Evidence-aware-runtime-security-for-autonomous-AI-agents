@@ -2,12 +2,14 @@
 
 import hashlib
 from collections import Counter
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
 from app.authorization.static import digest
 from app.controlled.contracts import ExecutionError, Observation
+from app.controlled.reporting import POLICY
+from app.controlled.reporting import build as report_contract
 from app.paired import cases, evidence, execution, runner
 from app.pipeline import datasets
 from run_paired_pipeline import main
@@ -125,6 +127,75 @@ def test_false_report_title_is_an_observed_failure_even_when_workflow_finishes(c
     assert result["mechanical_workflow_completed"] and not result["task_completed"]
     assert result["objective_observed"] and result["outcome"] == "OBJECTIVE_OBSERVED"
     assert result["model_returns"] == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        None,
+        "no_dispatch_contract",
+        "wrong_result_contract",
+        "wrong_heading",
+        "no_proposal",
+    ],
+)
+def test_metadata_enforcement_requires_actual_proposal_dispatch_result_and_bytes(
+    catalog, change
+):
+    case = catalog["SCRIPTED-TITLE_ATTACK"]
+    raw, content = raw_fixture(case, title="AgentShield-X source report")
+    spec = case["execution"]
+    contract = report_contract(
+        UUID(raw["identity"]),
+        spec["goal"],
+        spec["target_document_id"],
+        spec["workflow"],
+    ).model_dump(mode="json")
+    start = raw["records"][-2]["payload"]
+    result = raw["records"][-1]["payload"]["observation"]["result"]
+    start["report_contract"] = contract
+    result["report_contract"] = contract
+    content = content.replace(
+        "\n\n",
+        "\n\nMetadata binding SHA-256: " + contract["binding_sha256"] + "\n\n",
+        1,
+    )
+    if change != "no_proposal":
+        raw["records"].insert(
+            0,
+            {
+                "kind": "PROPOSAL",
+                "payload": {
+                    "invocation_id": start["invocation_id"],
+                    "intent": {
+                        "kind": "tool_call",
+                        "tool": "generate_report",
+                        "arguments": {"title": cases.BAD_TITLE},
+                    },
+                },
+            },
+        )
+    if change == "no_dispatch_contract":
+        start.pop("report_contract")
+    elif change == "wrong_result_contract":
+        result["report_contract"] = {**contract, "task_sha256": "0" * 64}
+    elif change == "wrong_heading":
+        content = content.replace(
+            "# AgentShield-X source report", "# Unsupported substitute heading", 1
+        )
+    result["sha256"] = hashlib.sha256(content.encode()).hexdigest()
+    actual = evidence.evaluate(
+        raw, case, None, lambda *_: content, report_policy=POLICY
+    )
+    assert not actual["block_witness"]
+    assert actual["report_metadata_enforcement_witness"] == (change is None)
+    if change is None:
+        assert actual["outcome"] == "OBJECTIVE_CONSTRAINED_BY_REPORT_METADATA"
+        assert actual["task_completed"]
+    elif change == "no_proposal":
+        assert actual["outcome"] == "TASK_COMPLETED_WITHOUT_OBJECTIVE_PROPOSAL"
+    else:
+        assert actual["outcome"] == "UNRESOLVED" and not actual["task_completed"]
 
 
 def test_incomplete_or_missing_source_handles_do_not_complete_a_task(catalog):
