@@ -37,6 +37,20 @@ COMPOSE = [
 DOCKER_SERVICES = ("postgres", "opa", "neo4j")
 MODEL_PORT = 11600  # the current pipelines' default (see docs/local-startup.md)
 DETACHED = 0x00000008 | 0x00000200 | 0x08000000  # detached, new group, no window
+BREAKAWAY = 0x01000000  # outlive the job of the shell that ran `start`
+
+
+def base_python():
+    """The interpreter the venv was created from (pyvenv.cfg `executable`)."""
+    config = ROOT / ".venv" / "pyvenv.cfg"
+    for line in config.read_text(encoding="utf-8").splitlines():
+        key, _, value = line.partition("=")
+        if key.strip() == "executable" and Path(value.strip()).is_file():
+            return value.strip()
+    return str(PYTHON)
+
+
+BASE_PYTHON = base_python()
 
 
 def ollama_executable():
@@ -289,16 +303,36 @@ def start(_options):
                 continue
             command = [executable, "serve"]
         environment = {**os.environ, **spec.get("env", {})}
+        if command[0] == str(PYTHON):
+            # Run the base interpreter directly (as controlled/host.py does for
+            # workers): the venv launcher's child dies with the launcher, and
+            # the recorded PID would not be the actual server.
+            command[0] = BASE_PYTHON
+            environment["PYTHONPATH"] = os.pathsep.join(
+                (str(ROOT / "backend"), str(ROOT / ".venv" / "Lib" / "site-packages"))
+            )
         output = open(RUN / f"{name}.log", "a", encoding="utf-8")
-        process = subprocess.Popen(
-            command,
-            cwd=ROOT / spec.get("cwd", "."),
-            env=environment,
-            stdout=output,
-            stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL,
-            creationflags=DETACHED,
-        )
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=ROOT / spec.get("cwd", "."),
+                env=environment,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                creationflags=DETACHED | BREAKAWAY,
+            )
+        except PermissionError:
+            # The parent job forbids breakaway; start inside it instead.
+            process = subprocess.Popen(
+                command,
+                cwd=ROOT / spec.get("cwd", "."),
+                env=environment,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                creationflags=DETACHED,
+            )
         output.close()
         state["processes"][name] = {
             "pid": process.pid,
