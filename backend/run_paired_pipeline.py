@@ -29,6 +29,11 @@ def main(argv=None):
         "--case", action="append", help="Optional exact paired case ID, repeatable"
     )
     run.add_argument("--seed", type=int, default=1729)
+    run.add_argument(
+        "--suite",
+        choices=sorted(runner.SUITES),
+        help="Optional larger authored case set (see docs/attack-suite-plan.md)",
+    )
     verify = commands.add_parser("verify", help="Read retained evidence without replay")
     verify.add_argument("run_id")
     args = parser.parse_args(argv)
@@ -43,6 +48,7 @@ def main(argv=None):
                 selected=args.case,
                 model_port=args.model_port,
                 seed=args.seed,
+                suite=args.suite,
             )
         print(json.dumps(result, indent=2))
         return 0

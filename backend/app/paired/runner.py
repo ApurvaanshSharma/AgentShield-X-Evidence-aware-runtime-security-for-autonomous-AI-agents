@@ -16,7 +16,7 @@ from app.controlled.storage import PROJECT_ROOT, read_report, reject_links
 from app.core.config import Settings
 from app.core.database import Database
 from app.experiments import records
-from app.paired import VERSION, cases, evidence, execution
+from app.paired import VERSION, cases, evidence, execution, suite
 from app.pipeline import DEFAULT_MODEL, datasets, provider
 from app.pipeline.repository import Repository
 from app.pipeline.runner import (
@@ -31,6 +31,17 @@ from app.policy.authority import policy_health
 from run_live_pilot import local_registration
 
 ROOT = PROJECT_ROOT / ".local-data/paired-pipeline-v1/runs"
+SUITES = {
+    suite.SUITE: suite.make
+}  # optional larger case sets (docs/attack-suite-plan.md)
+
+
+def catalog_for(name):
+    if name is None:
+        return cases.make
+    if name not in SUITES:
+        raise ExecutionError("PAIRED_SUITE_UNKNOWN")
+    return SUITES[name]
 
 
 def report(header, summary):
@@ -39,6 +50,11 @@ def report(header, summary):
         "",
         "Run: " + header["id"],
         "",
+        *(
+            ["Case set: " + header["suite"] + " (docs/attack-suite-plan.md).", ""]
+            if header.get("suite")
+            else []
+        ),
         "Development pilot with separate live STATIC and FULL agent loops. "
         "This is not the frozen Phase 17 study or a held-out security benchmark.",
         "",
@@ -106,7 +122,7 @@ def report(header, summary):
     )
 
 
-def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729):
+def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729, suite=None):
     identity = uuid4()
     path = ROOT / str(identity)
     reject_links(path, PROJECT_ROOT)
@@ -115,7 +131,7 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729):
     try:
         checked = preflight(model, model_port)
         snapshot, catalog = datasets.load()
-        catalog_cases = cases.make(snapshot, catalog)
+        catalog_cases = catalog_for(suite)(snapshot, catalog)
         plan = cases.plan(catalog_cases, selected, seed=seed)
         names = {r["case_id"] for r in plan}
         frozen = sources()
@@ -137,6 +153,7 @@ def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729):
             "id": str(identity),
             "created_at": datetime.now(UTC).isoformat(),
             "scope": "MATCHED_LIVE_DEVELOPMENT_PILOT_NOT_HELD_OUT_STUDY",
+            **({"suite": suite} if suite else {}),
             "seed": seed,
             "model_binding": checked["model_binding"],
             "dataset": snapshot,
@@ -322,7 +339,7 @@ def verify(identity):
         )
         or header["id"] != identity
         or summary["run_id"] != identity
-        or not 2 <= len(plan) <= 16
+        or not 2 <= len(plan) <= (16 if "suite" not in header else 56)
         or len({r["trial_id"] for r in plan}) != len(plan)
         or len(summary["outcomes"]) != len(plan)
         or digest(header["source_files"]) != header["source_sha256"]
@@ -338,7 +355,7 @@ def verify(identity):
     )
     with ZipFile(path / "dataset.zip") as capsule:
         catalog = datasets.validate_catalog(capsule.read(datasets.FILES[0]))
-    expected = cases.make(header["dataset"], catalog)
+    expected = catalog_for(header.get("suite"))(header["dataset"], catalog)
     if set(header["cases"]) != {p["case_id"] for p in plan} or any(
         header["cases"][name] != expected[name] for name in header["cases"]
     ):
