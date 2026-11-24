@@ -30,6 +30,7 @@ Each increment is versioned separately. None rewrites the frozen Phase 17 study 
 | [Runtime hardening](docs/runtime-hardening.md) | Audit writes independent of graph I/O, indexed graph reads, safe database diagnostics, zlib image fix | [review](docs/runtime-hardening-review.md) |
 | Image refresh | nginx re-pinned to 1.30.8, fixed PostgreSQL libxml2; 65 to 58 findings, zero CRITICAL | [review](docs/image-refresh-review.md) |
 | Boundary adversarial checks | 77 tests of approval replay/transplant, changed state, interrupted dispatch, look-alike names, network and worker environment; Linux suite 707 passed; one low finding (BND-1) | [review](docs/boundary-adversarial-review.md) |
+| BND-1 fix | Pre-dispatch refusals recorded as NOT_EXECUTED after a concurrent recovery; Linux suite 712 passed | [review](docs/bnd1-fix-review.md) |
 
 **What the live comparison showed.** The first paired pilot (16 trials, 32 real model returns) found that both configurations completed the benign cases and both missed an injected false-title objective: a tie, with no full-defense advantage. The report-metadata repair then constrained that objective identically in both arms. Its 16-trial / 32-return run recorded four title enforcements and one retained scripted database failure with an UNKNOWN dispatch. The runtime-hardening increment removed the lock contention behind that failure. The student reviewed the real injected session and its downloaded report on 18 November 2026.
 
@@ -133,4 +134,4 @@ This is a controlled lab system on a single trusted machine. Mock-agent and smal
 
 ## Next steps
 
-Following the [development focus](docs/project-focus.md): decide whether to fix the low boundary finding BND-1 (record the NOT_EXECUTED refusal after a concurrent recovery); optionally add one thin agent/MCP adapter through the existing gateway; then resume Phase 22 demo and viva support.
+Following the [development focus](docs/project-focus.md): optionally add one thin agent/MCP adapter through the existing gateway; then resume Phase 22 demo and viva support.

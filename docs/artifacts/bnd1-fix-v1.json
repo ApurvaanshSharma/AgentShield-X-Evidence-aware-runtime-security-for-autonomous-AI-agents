@@ -1,0 +1,40 @@
+{
+  "version": "bnd1-fix-v1",
+  "date": "2026-11-24",
+  "finding": "BND-1",
+  "status": "FIXED",
+  "previous_record": "boundary-adversarial-v1 (unchanged)",
+  "base_commit": "5c457295340b50f7f1635285c81f10256829b63b",
+  "change": [
+    "SessionManager._record_refusal records a GATEWAY_REJECTED or TOOL_FAILED event with outcome NOT_EXECUTED even after another operation ended the session; any other event or outcome raises ValueError. It changes nothing else.",
+    "SessionManager._fail ends a running session; when the session was already ended by another operation it keeps that terminal record instead of raising.",
+    "The gateway routes its two NOT_EXECUTED refusal records through _record_refusal. UNKNOWN outcomes still use the strict running-only _record."
+  ],
+  "unchanged": [
+    "policy, approval, permit, dispatch and worker checks",
+    "recovery record (its UNKNOWN entry is kept; the refusal is appended after it)"
+  ],
+  "scope_found_during_fix": "The same gap existed one step earlier, when recovery happens before admission (GATEWAY_REJECTED path); both are covered.",
+  "tests": {
+    "regression": "test_refusal_after_concurrent_recovery_is_recorded_as_not_executed [before_dispatch_start, before_admission]",
+    "guard": "test_only_pre_dispatch_refusals_bypass_the_running_check (4 cases)",
+    "removed": [
+      "test_session_recovered_before_dispatch_start_never_reaches_the_worker (superseded)",
+      "test_refusal_after_recovery_is_recorded_as_not_executed (strict xfail, now a normal test)"
+    ]
+  },
+  "checks": {
+    "native_focused": "137 passed; 2 failed only because the lab services on 9000/9001 were not running natively (LAB_SERVICE_UNAVAILABLE)",
+    "linux_suite": {
+      "passed": 712,
+      "xfailed": 0,
+      "seconds": 629.91
+    },
+    "ruff": "check and format passed"
+  },
+  "file_sha256": {
+    "backend/app/controlled/sessions.py": "20add36d9720996f75c4b989d06ea37dfa2b570b8ab9bbdc0afa6d3d65a8810d",
+    "backend/app/gateway/runtime.py": "87fe1068d37dc95331f7fe0f5bec6f6c9ecca33e6ecfbbc97cf0bfa0be1aeb8d",
+    "backend/tests/test_response_boundary.py": "de9fc83435712d5348aa878f125eabebafd6a4bb49d2c3505bfd1b1bf319df23"
+  }
+}

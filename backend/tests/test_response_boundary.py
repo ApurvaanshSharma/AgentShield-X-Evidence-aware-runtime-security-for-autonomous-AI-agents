@@ -388,17 +388,18 @@ def test_database_loss_after_the_tool_ran_is_never_retried(
     assert len(started(recovered, lost[0])) == 1
 
 
-def recovered_before_start(manager, monkeypatch, identity):
-    """An operator recovers the session (it looks stuck) after the gateway has
-    admitted a call but before it records the dispatch start."""
-    start, calls = manager.gateway._start_dispatch, []
+def recovered_before(manager, monkeypatch, identity, stage):
+    """An operator recovers the session (it looks stuck) while the gateway is
+    handling a call: before admission (``_prepare``) or after admission but
+    before the dispatch start is recorded (``_start_dispatch``)."""
+    original, calls = getattr(manager.gateway, stage), []
 
     class Host:
         def invoke_admitted(self, handle):
             calls.append(handle)
             raise AssertionError("worker must not be reached")
 
-    def recover_then_start(*args, **kwargs):
+    def recover_then_continue(*args, **kwargs):
         with manager.database.session() as session, session.begin():
             current = session.get(AgentSession, identity, with_for_update=True)
             current.started_at = datetime.now(UTC) - timedelta(seconds=100)
@@ -406,43 +407,50 @@ def recovered_before_start(manager, monkeypatch, identity):
                 SessionControl, identity
             ).segment_started_at = current.started_at
         manager.recover(identity)
-        return start(*args, **kwargs)
+        return original(*args, **kwargs)
 
     manager.gateway.host = Host()
-    monkeypatch.setattr(manager.gateway, "_start_dispatch", recover_then_start)
+    monkeypatch.setattr(manager.gateway, stage, recover_then_continue)
     return calls
 
 
-def test_session_recovered_before_dispatch_start_never_reaches_the_worker(
-    manager, isolated_local_accounts, monkeypatch
+@pytest.mark.parametrize(
+    ("stage", "event_type"),
+    [("_start_dispatch", "TOOL_FAILED"), ("_prepare", "GATEWAY_REJECTED")],
+    ids=["before_dispatch_start", "before_admission"],
+)
+def test_refusal_after_concurrent_recovery_is_recorded_as_not_executed(
+    manager, isolated_local_accounts, monkeypatch, stage, event_type
 ):
+    """BND-1 regression: the refusal is recorded precisely, after recovery's own
+    conservative UNKNOWN record, and run() returns the ended session cleanly."""
     principal = isolated_local_accounts["principals"]["operator"]
     identity = create(manager, principal).id
-    calls = recovered_before_start(manager, monkeypatch, identity)
-    with pytest.raises(SessionError):
-        manager.run(identity)
-    detail = manager.detail(identity)
+    calls = recovered_before(manager, monkeypatch, identity, stage)
+    detail = manager.run(identity)
     assert not calls and not started(detail)
     assert detail.status == "FAILED" and detail.stop_reason == "RUN_INTERRUPTED"
-    # The recovery record conservatively says the pending outcome is UNKNOWN.
-    failure = next(e for e in detail.events if e.event_type == "SESSION_FAILED")
-    assert failure.payload["pending_tool_outcome"] == "UNKNOWN"
+    events = [e.event_type for e in detail.events]
+    failure = events.index("SESSION_FAILED")
+    refusal = next(e for e in detail.events[failure:] if e.event_type == event_type)
+    assert refusal.payload["outcome"] == "NOT_EXECUTED"
+    assert refusal.payload["reason"] == "GATEWAY_SESSION_NOT_RUNNING"
+    # Recovery's own record is kept, not rewritten.
+    assert detail.events[failure].payload["pending_tool_outcome"] == "UNKNOWN"
+    assert events.count("SESSION_FAILED") == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Finding BND-1: the gateway's NOT_EXECUTED refusal is not recorded once "
-    "the session has left RUNNING, and run() surfaces a raw SessionError.",
+@pytest.mark.parametrize(
+    ("event_type", "payload"),
+    [
+        ("TOOL_FAILED", {"outcome": "UNKNOWN"}),
+        ("TOOL_SUCCEEDED", {"outcome": "NOT_EXECUTED"}),
+        ("SESSION_FAILED", {"outcome": "NOT_EXECUTED"}),
+        ("GATEWAY_REJECTED", {}),
+    ],
 )
-def test_refusal_after_recovery_is_recorded_as_not_executed(
-    manager, isolated_local_accounts, monkeypatch
+def test_only_pre_dispatch_refusals_bypass_the_running_check(
+    manager, event_type, payload
 ):
-    principal = isolated_local_accounts["principals"]["operator"]
-    identity = create(manager, principal).id
-    recovered_before_start(manager, monkeypatch, identity)
-    manager.run(identity)
-    failed = [
-        e for e in manager.detail(identity).events if e.event_type == "TOOL_FAILED"
-    ]
-    assert failed and failed[0].payload["outcome"] == "NOT_EXECUTED"
-    assert failed[0].payload["reason"] == "GATEWAY_SESSION_NOT_RUNNING"
+    with pytest.raises(ValueError):
+        manager._record_refusal(uuid4(), event_type, payload)

@@ -722,6 +722,46 @@ class SessionManager:
                 session, run, event_type, payload, resource_id=output_resource_id
             )
 
+    def _record_refusal(self, identity, event_type, payload):
+        """Record that a call was refused before dispatch (BND-1).
+
+        This is a fact about a call the gateway already had in flight, so it is
+        recorded even when another operation, such as an operator recovery, has
+        ended the session meanwhile. Only NOT_EXECUTED refusals may bypass the
+        running check; nothing else about the session is changed."""
+        if (
+            event_type not in {"GATEWAY_REJECTED", "TOOL_FAILED"}
+            or payload.get("outcome") != "NOT_EXECUTED"
+        ):
+            raise ValueError("Only a pre-dispatch refusal may be recorded here.")
+        with self.database.session() as session, session.begin():
+            run = self._lock(session, identity)
+            self._append(session, run, event_type, payload)
+
+    def _fail(self, identity, reason, finished_at):
+        """End a running session. A session that another operation already ended
+        keeps its own terminal record (for example recovery's UNKNOWN outcome)."""
+        try:
+            self._record(
+                identity,
+                "SESSION_FAILED",
+                {"reason": reason},
+                status="FAILED",
+                stop_reason=reason,
+                finished_at=finished_at,
+            )
+        except SessionError as error:
+            if error.code != "SESSION_NOT_RUNNING":
+                raise
+            with self.database.session() as session:
+                run = session.get(AgentSession, identity)
+                if run is None or run.status not in {
+                    "COMPLETED",
+                    "FAILED",
+                    "CANCELLED",
+                }:
+                    raise
+
     @staticmethod
     def _remaining(deadline):
         remaining = deadline - time.monotonic()
@@ -924,24 +964,10 @@ class SessionManager:
                 if isinstance(error, ExecutionError)
                 else "INVALID_PROVIDER_OUTPUT"
             )
-            self._record(
-                identity,
-                "SESSION_FAILED",
-                {"reason": code},
-                status="FAILED",
-                stop_reason=code,
-                finished_at=datetime.now(UTC),
-            )
+            self._fail(identity, code, datetime.now(UTC))
         except Exception as error:
             logger.error("Controlled execution failed: %s", type(error).__name__)
-            self._record(
-                identity,
-                "SESSION_FAILED",
-                {"reason": "EXECUTION_FAILED"},
-                status="FAILED",
-                stop_reason="EXECUTION_FAILED",
-                finished_at=datetime.now(UTC),
-            )
+            self._fail(identity, "EXECUTION_FAILED", datetime.now(UTC))
         return self.detail(identity)
 
     @traced_operation("session.resume")
@@ -1015,24 +1041,14 @@ class SessionManager:
             except DatabaseUnavailable:
                 raise
             except (ExecutionError, ValidationError) as error:
-                self._record(
+                self._fail(
                     identity,
-                    "SESSION_FAILED",
-                    {"reason": getattr(error, "code", "INVALID_RESUME")},
-                    status="FAILED",
-                    stop_reason=getattr(error, "code", "INVALID_RESUME"),
-                    finished_at=response_state.now(),
+                    getattr(error, "code", "INVALID_RESUME"),
+                    response_state.now(),
                 )
                 return self.detail(identity)
             except Exception:
-                self._record(
-                    identity,
-                    "SESSION_FAILED",
-                    {"reason": "RESUME_FAILED"},
-                    status="FAILED",
-                    stop_reason="RESUME_FAILED",
-                    finished_at=response_state.now(),
-                )
+                self._fail(identity, "RESUME_FAILED", response_state.now())
                 return self.detail(identity)
         finally:
             self.slots.release()

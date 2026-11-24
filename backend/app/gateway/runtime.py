@@ -359,7 +359,8 @@ class SecurityGateway:
                 )
             )
         except ExecutionError as error:
-            self.manager._record(
+            # Nothing was dispatched; record it even if the session ended meanwhile.
+            self.manager._record_refusal(
                 identity,
                 "GATEWAY_REJECTED",
                 {
@@ -393,17 +394,18 @@ class SecurityGateway:
             handle = self._issuer.issue(request, expires_at)
             value = self.host.invoke_admitted(handle)
         except ExecutionError as error:
-            self.manager._record(
-                identity,
-                "TOOL_FAILED",
-                {
-                    **audit,
-                    "reason": error.code,
-                    "outcome": "NOT_EXECUTED"
-                    if handle is None or error.code.startswith("GATEWAY_")
-                    else "UNKNOWN",
-                },
-            )
+            executed = not (handle is None or error.code.startswith("GATEWAY_"))
+            payload = {
+                **audit,
+                "reason": error.code,
+                "outcome": "UNKNOWN" if executed else "NOT_EXECUTED",
+            }
+            if executed:
+                self.manager._record(identity, "TOOL_FAILED", payload)
+            else:
+                # Nothing reached the worker; record that even if the session
+                # was ended meanwhile, for example by an operator recovery.
+                self.manager._record_refusal(identity, "TOOL_FAILED", payload)
             raise
         finally:
             if handle is not None:

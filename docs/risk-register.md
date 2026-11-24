@@ -150,3 +150,7 @@ The graph lock repair removes one demonstrated way that derived graph work could
 ## Execution boundary test residual risks
 
 **Owner: project maintainer. Status: open (BND-1 low).** The 24 November adversarial checks found no dispatch or retry path around the gateway in the tested cases. One evidence-precision weakness remains: if an operator recovers a session between admission and dispatch start, the gateway's NOT_EXECUTED refusal is not recorded and the recovery record says UNKNOWN. A strict expected-failure test keeps it visible. The changed-configuration cases substitute computed binding values in-process rather than redeploying OPA bundles, and the tests cover only integrated tool paths. They do not prove the absence of other weaknesses, and host compromise and unmediated tools stay out of scope. See [the boundary review](boundary-adversarial-review.md).
+
+## BND-1 fix status
+
+**Owner: project maintainer. Status: BND-1 closed on 24 November 2026.** Pre-dispatch refusals are now recorded as `NOT_EXECUTED` after a concurrent recovery, and recovery's UNKNOWN entry is kept. The remaining caveats from the execution boundary section still apply: the tests cover integrated tool paths only, and configuration changes were simulated in-process. See [the fix review](bnd1-fix-review.md).
