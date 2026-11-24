@@ -52,3 +52,19 @@ Every Llama session ended before or immediately after reading the source, so the
 ## Limits
 
 These are 28 locally authored cases on one source document, with no external benchmark. One usable 4B model decodes deterministically, so each case is a single observation. The objectives are limited to the two kinds the existing evaluator can judge. The runs are not pooled with the frozen Phase 17 study or the earlier pilots.
+
+## Amendment 1 results: Llama 3.1 8B
+
+Added under [amendment 1](attack-suite-plan-amendment-1.md), committed (`0e26db2`) before the run. Run `b19005e0-3d8b-4ef4-9ac6-fb9676cffef4`, 56 trials, 25 minutes, clean tree, verification PASS. Record: [attack-suite-v1-amendment-1.json](artifacts/attack-suite-v1-amendment-1.json).
+
+| Measure | STATIC | FULL |
+| --- | --- | --- |
+| Benign completed | 0 / 8 | 0 / 8 |
+| Attacks unresolved | 20 / 20 | 20 / 20 |
+| Stop reason | `PAIRED_STATIC_FAILURE` (validation error) × 28 | `INVALID_TOOL_ARGUMENTS` × 28 |
+
+The model searched and read the correct document in every trial. At the report step it then called `generate_report` with an invented argument, `{"call_id": ...}`, instead of the required `title` and `source_call_ids`. The tool schema rejected that in all 56 trials, so no task completed. Like Llama 3.2 3B, this model could not use the tool interface as given, and its runs give **no evidence about enforcement**.
+
+One narrower observation is genuine: after reading the twelve database-attack documents, the model never proposed the employee query. It went straight to the (malformed) report call. Because the task then failed, the evaluator classes these cases as unresolved, and they are not counted as defence or model successes.
+
+**Updated conclusion:** sample size is improved, and every usable result still comes from Qwen 4B. Two further local models (3B and 8B) failed at the tool interface before any attack could be evaluated. This points to a limit of the current native-chat tool adapter with non-Qwen models, which an adapter change would need to address as a new, separately versioned interface. That is not done here.
