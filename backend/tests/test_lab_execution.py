@@ -116,6 +116,7 @@ def test_enterprise_completion_refuses_report_that_omits_required_data(manager):
             agent_id=fixture_id("agent:mock"),
             workflow="enterprise_review",
             goal="Validate incomplete report rejection",
+            timeout_seconds=60,
         )
     )
     result = manager.run(created.id)

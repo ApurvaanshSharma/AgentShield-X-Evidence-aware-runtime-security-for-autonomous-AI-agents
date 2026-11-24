@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from neo4j.exceptions import ServiceUnavailable, SessionExpired, TransientError
 from sqlalchemy import func, select, text
 from test_correlation_execution import create
 from test_correlation_execution import manager as base_manager
@@ -28,6 +29,27 @@ def manager(session):
 
 def normal(manager):
     return manager.run(create(manager).id)
+
+
+def graph_io(operation):
+    """Bounded readiness for derived idempotent I/O, never an agent/tool retry."""
+    for attempt in range(3):
+        try:
+            return operation()
+        except ServiceUnavailable, SessionExpired, TransientError:
+            if attempt == 2:
+                raise
+
+
+def project(projection):
+    # The actual worker retries unavailable derived storage too. Preserve all
+    # semantic/integrity failures; none of these calls reruns the session.
+    for attempt in range(3):
+        try:
+            return projection.project_once()
+        except ExecutionError as error:
+            if error.code != "GRAPH_UNAVAILABLE" or attempt == 2:
+                raise
 
 
 def programmed_match(manager):
@@ -187,7 +209,7 @@ def projection(manager):
             text("SELECT current_database(),current_user")
         ).one() == ("agentshieldx_test", "agentshieldx_test")
     projection = Provenance(manager, store=store, test=True)
-    projection.bootstrap()
+    graph_io(projection.bootstrap)
     yield projection
     # Never erase the production namespace; exact marker and database guards above.
     with (
@@ -220,15 +242,16 @@ def test_real_projection_is_idempotent_after_commit_before_pg_ack(
         raise ExecutionError("GRAPH_ACK_INTERRUPTED")
 
     monkeypatch.setattr(projection.store, "project", crash)
-    with pytest.raises(ExecutionError):
-        projection.project_once()
+    with pytest.raises(ExecutionError, match="GRAPH_ACK_INTERRUPTED"):
+        project(projection)
     assert projection.health()["pending"] == len(detail.events)
-    before = projection.store.read(1, detail.id)
+    before = graph_io(lambda: projection.store.read(1, detail.id))
+    assert before["nodes"] and before["edges"]
     monkeypatch.setattr(projection.store, "project", real)
-    assert projection.project_once() == len(detail.events)
+    assert project(projection) == len(detail.events)
     assert projection.project_once() == 0
     after = projection.graph(detail.id)
-    assert after["status"] == "ready"
+    assert after["status"] == "ready", after["absence_reasons"]
     source = next(
         e
         for e in detail.events
@@ -247,7 +270,7 @@ def test_real_projection_is_idempotent_after_commit_before_pg_ack(
     assert {n["id"] for n in before["nodes"]} == {n["id"] for n in after["nodes"]}
     assert len(before["edges"]) == len(after["edges"])
     assert projection.rebuild()["generation"] == 2
-    assert projection.project_once() == len(detail.events)
+    assert project(projection) == len(detail.events)
     assert projection.graph(detail.id)["generation"] == 2
     # Rebuild retains the actual old generation, with no production DELETE.
     assert len(projection.store.read(1, detail.id)["nodes"]) == len(after["nodes"])
@@ -258,7 +281,7 @@ def test_real_graph_corruption_refused_and_outage_keeps_incident_readable(
     manager, projection, monkeypatch
 ):
     detail = programmed_match(manager)
-    projection.project_once()
+    project(projection)
     valid = projection.graph(detail.id)
     assert valid["status"] == "ready"
     incident = projection.incidents.list(session_id=detail.id)["items"][0]

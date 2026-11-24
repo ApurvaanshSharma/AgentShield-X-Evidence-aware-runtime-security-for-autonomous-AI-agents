@@ -77,7 +77,21 @@ class Database:
             with self.session_factory() as session:
                 yield session
         except SQLAlchemyError as error:
-            logger.warning("Database operation failed: %s", type(error).__name__)
+            # Only fixed categories cross the diagnostic boundary. SQL text,
+            # parameters and driver messages may contain private task data.
+            sqlstate = getattr(getattr(error, "orig", None), "sqlstate", None)
+            category = {
+                "57014": "QUERY_CANCELLED",
+                "55P03": "LOCK_NOT_AVAILABLE",
+                "40P01": "DEADLOCK",
+                "40001": "SERIALIZATION_FAILURE",
+                "08006": "CONNECTION_FAILURE",
+            }.get(sqlstate if isinstance(sqlstate, str) else None, "UNCLASSIFIED")
+            logger.warning(
+                "Database operation failed: %s category=%s",
+                type(error).__name__,
+                category,
+            )
             raise DatabaseUnavailable() from None
 
     def check_ready(self) -> str:

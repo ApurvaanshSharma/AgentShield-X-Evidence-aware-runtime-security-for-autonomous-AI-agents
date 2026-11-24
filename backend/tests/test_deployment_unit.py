@@ -62,6 +62,40 @@ def test_uncertain_dispatch_is_only_reconciled_read_only(verification, monkeypat
     assert record["tasks"][0]["status"] == "COMPLETED"
 
 
+@pytest.mark.parametrize(
+    "event_type",
+    ["TOOL_EXECUTION_STARTED", "TOOL_SUCCEEDED", "TOOL_DISPATCH_ATTEMPTED"],
+)
+def test_outage_verification_refuses_actual_or_legacy_dispatch_evidence(
+    verification, monkeypatch, event_type
+):
+    record = {
+        "outage": {
+            "session_id": "owned-outage-candidate",
+            "status": "RESPONSE_RETAINED",
+            "observed": False,
+            "http_status": 503,
+            "error_code": "POLICY_UNAVAILABLE",
+        }
+    }
+    monkeypatch.setattr(
+        verification,
+        "value",
+        lambda *a, **k: {
+            "status": "FAILED",
+            "events": [{"event_type": event_type}],
+        },
+    )
+    monkeypatch.setattr(
+        verification,
+        "request",
+        lambda *a, **k: pytest.fail("Retained outage response was replayed"),
+    )
+    with pytest.raises(ValueError, match="tool dispatched"):
+        verification.observe_outage({"viewer": "placeholder"}, record)
+    assert not record["outage"]["observed"]
+
+
 def test_failed_witness_check_cannot_dispatch_again(verification, monkeypatch):
     record = {"tasks": []}
     dispatches = []

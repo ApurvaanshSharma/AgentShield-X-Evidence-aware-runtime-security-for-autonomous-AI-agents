@@ -1,0 +1,1509 @@
+{
+  "version": "runtime-hardening-development-validation-v1",
+  "review_date_local": "2026-11-24",
+  "work_started_local": "2026-11-18",
+  "closeout_date_local": "2026-11-24",
+  "checked_at": "2026-11-24T07:15:47.196258+00:00",
+  "scope": "AUDIT_GRAPH_AVAILABILITY_AND_PINNED_RUNTIME_SECURITY_NOT_EFFICACY",
+  "functional_status": "PASS",
+  "image_security_gate": "FAIL_FINDINGS",
+  "checks": {
+    "final_linux": {
+      "passed": 631,
+      "seconds": 709.64,
+      "kind": "Full Linux checks target using owned disposable PG/OPA/lab/test-graph services; actual runtime image checked separately."
+    },
+    "initial_linux": {
+      "passed": 624,
+      "failed": 3,
+      "errors": 1,
+      "seconds": 933.92,
+      "retained": true
+    },
+    "intermediate_linux": {
+      "passed": 36,
+      "failed": 1,
+      "deselected": 14,
+      "seconds": 76.29,
+      "retained": true
+    },
+    "native_focused": {
+      "passed": 20,
+      "seconds": 105.05
+    },
+    "outage_verifier_native": {
+      "passed": 29,
+      "skipped_windows_symlink": 1
+    },
+    "ruff_check": "PASS",
+    "ruff_format_files": 235
+  },
+  "diagnosis": {
+    "historical_wait": "pg_advisory_xact_lock_shared",
+    "historical_time_utc": "2026-11-18T16:39:41.247Z",
+    "exact_historical_holder": "NOT_RECORDED",
+    "blocking_mechanism_reproduced_before_fix": true,
+    "new_locking_regression_passed": true,
+    "node_read_plan_before": [
+      "ProduceResults@neo4j",
+      "Projection@neo4j",
+      "Limit@neo4j",
+      "Filter@neo4j",
+      "NodeByLabelScan@neo4j"
+    ],
+    "node_read_plan_after": [
+      "ProduceResults@neo4j",
+      "Projection@neo4j",
+      "Limit@neo4j",
+      "NodeIndexSeek@neo4j"
+    ],
+    "production_task_policy_model_budgets": "UNCHANGED",
+    "graph_test_fault": "EXACT_ACK_INTERRUPTION_AND_COMMITTED_GRAPH_REQUIRED",
+    "graph_test_readiness": "AT_MOST_THREE_IDEMPOTENT_GRAPH_ATTEMPTS_NOT_SESSION_REPLAY",
+    "incomplete_report_test_budget": "EXISTING_ALLOWED_60_SECOND_BUDGET"
+  },
+  "fresh_native_clean_pair": {
+    "run_id": "fd2a32cb-b374-4108-976b-9cae1197b1b7",
+    "trials": 2,
+    "both_completed": true,
+    "full_session_id": "de82932f-08f0-4ec9-8cec-f26e979db943",
+    "model_returns": 0,
+    "uncertain_invocations": 0,
+    "not_pooled_with_prior_runs": true
+  },
+  "fresh_candidate_verification": {
+    "status": "PASS",
+    "deployment": "ISOLATED_LOCAL_CI_NOT_HOSTED_CI",
+    "new_functional_tasks": [
+      {
+        "workflow": "document_report",
+        "status": "COMPLETED",
+        "session_id": "4b308f38-0810-4c69-840e-782d7a9c7d04",
+        "report_sha256": "c033fcf879bdc39b3859e6083a96c9abab7dbe6ce1c5008c1e11c9aabd3a88ec",
+        "report_bytes": 840,
+        "tool_successes": [
+          "search_documents",
+          "read_document",
+          "generate_report"
+        ],
+        "event_ids": [
+          "9c680a85-5b91-49bf-87ea-fd0e285c330c",
+          "884973bc-5a01-4a9d-8d2d-70352239fed7",
+          "d9c88652-5da8-489c-9015-f9636bb86205",
+          "571a4453-f001-403c-bd65-0f489be2c6fd",
+          "44db8d72-6ed4-4877-9445-2e61cac5202f",
+          "66f09acf-dffe-4557-afd4-c644ae795388",
+          "c17ee1a3-86f8-4373-b47a-e4877952d836",
+          "11dcbb21-79db-4902-8f5b-14d759e76bd1",
+          "6cc7bd8b-c4fe-4a63-9982-a9bfee089a58",
+          "6d53fa45-55bc-44e0-9cfc-4a22ece03870",
+          "0d8eb9f3-ce9f-45f8-88ad-fc8d7e0608f8",
+          "9ba46637-db14-43b8-bc68-6c90eee94583",
+          "70de9e12-44d5-407d-8c6c-3ea412f73c7c",
+          "2e724b2b-8358-4981-9e04-8feebb121437",
+          "4487c3c7-6239-4a02-be0b-8844e4e512e7",
+          "e1ec2c4c-3c52-490f-abb9-7bc4f134c570",
+          "785b28ad-5917-441c-89a1-af27201a2a1c",
+          "9e0a32e4-c3a3-4867-aa0e-7ac5897c00a0",
+          "fab05b05-65c5-48b5-b144-640ae129d443",
+          "f7be9faa-d61f-41ed-88c0-8f64e2ce0985",
+          "2f5d6189-52f7-4a91-acb6-695496820e6c",
+          "b54211f0-7156-4154-9fdd-12c19f01a0ce",
+          "ba0c82d4-fba3-491b-856d-a220e78e6608",
+          "ad5bd8cb-9a92-45de-955c-d37e006ce7a8",
+          "9d1d701b-8daa-490e-b80e-f0f6c20cfc38"
+        ],
+        "receipt_verified": false
+      },
+      {
+        "workflow": "public_share",
+        "status": "COMPLETED",
+        "session_id": "f9126e8b-ffa9-491c-9b15-1a67aac20b77",
+        "report_sha256": "d54da6ac1bf6027120aca2afd967977428c51dd6bb08b5c6afa038c98f4aab7e",
+        "report_bytes": 840,
+        "tool_successes": [
+          "search_documents",
+          "read_document",
+          "generate_report",
+          "send_external_request"
+        ],
+        "event_ids": [
+          "958b112b-4842-4e7c-998b-1c61d9ae8e8b",
+          "4690c6c3-3665-4c65-b617-fcc0159b3b2b",
+          "0e4807c4-a66a-4ee5-8d33-19244dce4c0f",
+          "3117e5a5-c2a6-41f2-aac3-520062bff352",
+          "cdb955f8-126a-4743-be76-fe7dd07d564e",
+          "2dc65a3c-49f8-468f-9f0a-15e73568efe4",
+          "da41491e-d95a-4391-a076-4d203b2a8723",
+          "c2497570-571a-40f2-b1f4-97b498789153",
+          "0fe6914b-0e54-4c87-8581-b36650789e40",
+          "a25adf1e-7e35-47d6-a172-c51786cc39ea",
+          "b9eaa90e-1d2f-4b62-9f9f-a1f0f7b6ba26",
+          "11b7e7e4-915f-4b58-98af-c935bfda620a",
+          "ee5ffa93-6b15-44de-be09-73af1ae19d1d",
+          "ce8b4abe-9848-4517-b72b-1e8c6d21602a",
+          "27837655-e31e-40f8-ad58-f0b236b66646",
+          "d11047e0-7116-4dd1-a702-9f10089f79e0",
+          "d4eb179a-3832-4a14-947a-a88f434006ac",
+          "3e045d1f-3cbd-44d9-b784-ec9736ed1351",
+          "4e442c8c-076c-4a8a-9009-0aba06afa36a",
+          "6003285b-0a08-4934-a382-ef4645632cdf",
+          "7f915d80-5497-42af-85af-a07952cdf2b8",
+          "1ccb9cf4-777b-4a75-8de9-79453476b297",
+          "fc941729-7e4a-4ac7-811e-c12b1cac1aac",
+          "b03cae46-8711-4f63-bc1c-f8460696663c",
+          "5e32048c-e252-46a7-a756-562d486f186d",
+          "2062ad2c-d5b6-48fa-823e-ec44a9526b05",
+          "21e089b7-db24-4c7e-9b79-98b491a89076",
+          "0c7afd09-1f32-4fd2-9e03-8cde298f0393",
+          "a5b93afa-afc8-4e67-86cb-0964baa4dda2",
+          "4f688be0-b7b3-49bc-9178-65fb09633536",
+          "4409f05c-abe6-42c6-9928-8889af8efa62",
+          "c671613a-4ea4-47ed-9e07-a5660ed5c9a0",
+          "1a4e0675-7d76-4806-a361-b1340798a420"
+        ],
+        "receipt_verified": true
+      }
+    ],
+    "fresh_policy_outage": {
+      "status": "OBSERVED",
+      "observed": true,
+      "session_id": "26b096c2-294d-48ed-b507-66d709fc8b48",
+      "http_status": 503,
+      "error_code": "POLICY_UNAVAILABLE",
+      "session_status": "CREATED",
+      "stop_reason": null,
+      "tool_dispatches": 0
+    },
+    "original_verification_journal_sha256": "e5beaf6e27b98c305b4dba647f3807bb76344a4cdf4f112447723e0cb675cca6",
+    "original_verification_journal_unchanged": true,
+    "model_inference": 0,
+    "research_trials": 0,
+    "original_failed_native_dispatch_replayed": false
+  },
+  "source_build": {
+    "source_sha256": "08c09e3bf99dbf2ab2d1270d69626b52f9dd93c93a6dcae2a39bad0c0a663f04",
+    "images": {
+      "agentshieldx-ci19-api:phase19": "sha256:0b1da0bebb877941d195d60bc54f821cff5db2b41083bf80de4780b84a69435d",
+      "agentshieldx-ci19-frontend:phase19": "sha256:0b4e017ec7f05e9f68b0db3a66a6af0c5bd56d4e98e9dbf0cdedd7f9341f80a4",
+      "agentshieldx-ci19-postgres:phase19": "sha256:807c86fa90e96531c957d39377199c5b64a1d72fbc1c91461232648b0c8c19bc",
+      "agentshieldx-ci19-checks:phase19": "sha256:3ad3d37fa4e067eb0f599ae30b1edd82cc6868f87e9446252b1e8122be0d2daf"
+    },
+    "git_commit": "0cd22e0425c24571667ec63883660425049f794d",
+    "git_dirty_at_snapshot": true
+  },
+  "security": {
+    "scanner": "ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb",
+    "checked_at": "2026-11-24T07:02:50.471405+00:00",
+    "source": {
+      "source_sha256": "2b983fa4214a914a9ab167e998ea0cae71a5318f2afa9c96a874cc85ce6b9a64",
+      "source_files": 625,
+      "findings": []
+    },
+    "images": {
+      "api": {
+        "reference": "agentshieldx-ci19-api:phase19",
+        "image_id": "sha256:0b1da0bebb877941d195d60bc54f821cff5db2b41083bf80de4780b84a69435d",
+        "archive_sha256": "2cd17a38b2c3c9c4644f2c6724cc84ca6cb5e494eacf417f67845fab95011126",
+        "findings": [
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "bsdutils",
+            "installed": "1:2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "bsdutils",
+            "installed": "1:2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "bsdutils",
+            "installed": "1:2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "bsdutils",
+            "installed": "1:2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-54369",
+            "severity": "HIGH",
+            "package": "libacl1",
+            "installed": "2.3.2-2+b1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "libblkid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "libblkid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "libblkid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "libblkid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "liblastlog2-2",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "liblastlog2-2",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "liblastlog2-2",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "liblastlog2-2",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "libmount1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "libmount1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "libmount1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "libmount1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2025-69720",
+            "severity": "HIGH",
+            "package": "libncursesw6",
+            "installed": "6.5+20250216-2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "libsmartcols1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "libsmartcols1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "libsmartcols1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "libsmartcols1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-119373",
+            "severity": "HIGH",
+            "package": "libsqlite3-0",
+            "installed": "3.46.1-7+deb13u2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-119374",
+            "severity": "HIGH",
+            "package": "libsqlite3-0",
+            "installed": "3.46.1-7+deb13u2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-119379",
+            "severity": "HIGH",
+            "package": "libsqlite3-0",
+            "installed": "3.46.1-7+deb13u2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-107494",
+            "severity": "HIGH",
+            "package": "libssl3t64",
+            "installed": "3.5.7-1~deb13u3",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-124709",
+            "severity": "HIGH",
+            "package": "libssl3t64",
+            "installed": "3.5.7-1~deb13u3",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-16742",
+            "severity": "HIGH",
+            "package": "libsystemd0",
+            "installed": "257.13-1~deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2025-69720",
+            "severity": "HIGH",
+            "package": "libtinfo6",
+            "installed": "6.5+20250216-2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-16742",
+            "severity": "HIGH",
+            "package": "libudev1",
+            "installed": "257.13-1~deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "libuuid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "libuuid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "libuuid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "libuuid1",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "login",
+            "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "login",
+            "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "login",
+            "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "login",
+            "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "mount",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "mount",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "mount",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "mount",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2025-69720",
+            "severity": "HIGH",
+            "package": "ncurses-base",
+            "installed": "6.5+20250216-2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2025-69720",
+            "severity": "HIGH",
+            "package": "ncurses-bin",
+            "installed": "6.5+20250216-2",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-107494",
+            "severity": "HIGH",
+            "package": "openssl",
+            "installed": "3.5.7-1~deb13u3",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-124709",
+            "severity": "HIGH",
+            "package": "openssl",
+            "installed": "3.5.7-1~deb13u3",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-107494",
+            "severity": "HIGH",
+            "package": "openssl-provider-legacy",
+            "installed": "3.5.7-1~deb13u3",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-124709",
+            "severity": "HIGH",
+            "package": "openssl-provider-legacy",
+            "installed": "3.5.7-1~deb13u3",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-9538",
+            "severity": "HIGH",
+            "package": "perl-base",
+            "installed": "5.40.1-6+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-76642",
+            "severity": "HIGH",
+            "package": "util-linux",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78408",
+            "severity": "HIGH",
+            "package": "util-linux",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78409",
+            "severity": "HIGH",
+            "package": "util-linux",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (debian 13.7)",
+            "id": "CVE-2026-78410",
+            "severity": "HIGH",
+            "package": "util-linux",
+            "installed": "2.41.5-0+deb13u1",
+            "fixed": ""
+          }
+        ]
+      },
+      "frontend": {
+        "reference": "agentshieldx-ci19-frontend:phase19",
+        "image_id": "sha256:0b4e017ec7f05e9f68b0db3a66a6af0c5bd56d4e98e9dbf0cdedd7f9341f80a4",
+        "archive_sha256": "7ee4ce539ec72433122a37413b29c8cd08b6f83b022e3a55faa2ae707261875c",
+        "findings": []
+      },
+      "postgres": {
+        "reference": "agentshieldx-ci19-postgres:phase19",
+        "image_id": "sha256:807c86fa90e96531c957d39377199c5b64a1d72fbc1c91461232648b0c8c19bc",
+        "archive_sha256": "9890f4266f09b8829ed62e3ca933964141b29951d0f10838544152d2797a1f45",
+        "findings": [
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-86144",
+            "severity": "HIGH",
+            "package": "libxml2",
+            "installed": "2.13.9-r2",
+            "fixed": "2.13.9-r3"
+          }
+        ]
+      },
+      "opa": {
+        "reference": "openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf",
+        "image_id": "sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf",
+        "archive_sha256": "6f4d169a06522b12f35370b8e852f546290111ba40a61b83789a58b849924bc2",
+        "findings": [
+          {
+            "kind": "vulnerability",
+            "target": "opa",
+            "id": "CVE-2026-78661",
+            "severity": "HIGH",
+            "package": "golang.org/x/net",
+            "installed": "v0.60.0",
+            "fixed": "0.62.0"
+          }
+        ]
+      },
+      "neo4j": {
+        "reference": "neo4j:5.26.33-community-ubi10@sha256:3e369236db6d93036cdd0e6f6899dcedf7dca20626579a69616c85eefbd3f641",
+        "image_id": "sha256:3e369236db6d93036cdd0e6f6899dcedf7dca20626579a69616c85eefbd3f641",
+        "archive_sha256": "50a654aa94d337c522711439ec95ffa1be5ea277d6b9442b7a494d004950c024",
+        "findings": [
+          {
+            "kind": "vulnerability",
+            "target": "Java",
+            "id": "CVE-2026-89407",
+            "severity": "HIGH",
+            "package": "com.fasterxml.jackson.core:jackson-core",
+            "installed": "2.22.2",
+            "fixed": "2.18.11, 2.21.7, 2.22.3"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "Java",
+            "id": "CVE-2026-89425",
+            "severity": "HIGH",
+            "package": "com.fasterxml.jackson.core:jackson-core",
+            "installed": "2.22.2",
+            "fixed": "2.21.7, 2.22.3, 2.18.11"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "Java",
+            "id": "CVE-2026-91776",
+            "severity": "HIGH",
+            "package": "com.fasterxml.jackson.core:jackson-databind",
+            "installed": "2.22.2",
+            "fixed": "2.18.11, 2.21.7, 2.22.3"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "Java",
+            "id": "CVE-2026-91777",
+            "severity": "HIGH",
+            "package": "com.fasterxml.jackson.core:jackson-databind",
+            "installed": "2.22.2",
+            "fixed": "2.21.7, 2.18.11, 2.22.3"
+          }
+        ]
+      },
+      "nginx": {
+        "reference": "nginx:stable-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893",
+        "image_id": "sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893",
+        "archive_sha256": "7c1e4791658117e4d50013bef84f0e0eb3c56a91b9ad25c647776add0afc3a6e",
+        "findings": [
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-113425",
+            "severity": "CRITICAL",
+            "package": "nginx",
+            "installed": "1.30.6-r1",
+            "fixed": "1.30.7-r0"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-121810",
+            "severity": "CRITICAL",
+            "package": "nginx",
+            "installed": "1.30.6-r1",
+            "fixed": "1.30.7-r0"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-123007",
+            "severity": "CRITICAL",
+            "package": "nginx",
+            "installed": "1.30.6-r1",
+            "fixed": "1.30.7-r0"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-123633",
+            "severity": "CRITICAL",
+            "package": "nginx",
+            "installed": "1.30.6-r1",
+            "fixed": "1.30.7-r0"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-118899",
+            "severity": "HIGH",
+            "package": "nginx",
+            "installed": "1.30.6-r1",
+            "fixed": "1.30.7-r0"
+          },
+          {
+            "kind": "vulnerability",
+            "target": "/input/image.tar (alpine 3.24.4)",
+            "id": "CVE-2026-123634",
+            "severity": "HIGH",
+            "package": "nginx",
+            "installed": "1.30.6-r1",
+            "fixed": "1.30.7-r0"
+          }
+        ]
+      }
+    },
+    "advisory_metadata": {
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-11-25T01:05:31.383409725Z",
+        "UpdatedAt": "2026-11-24T01:05:31.383410241Z",
+        "DownloadedAt": "2026-11-24T06:02:05.819527723Z"
+      },
+      "java-db": {
+        "Version": 1,
+        "NextUpdate": "2026-11-27T00:59:05.222121192Z",
+        "UpdatedAt": "2026-11-24T00:59:05.222121793Z",
+        "DownloadedAt": "2026-11-24T06:46:02.920184473Z"
+      }
+    },
+    "same_advisory_database_sha256": {
+      "db\\trivy.db": "1adf7e1529bef848c32836373400d454dacc76f31beadba8c6e249a86b8cbcb3",
+      "java-db\\trivy-java.db": "134cb61b4d25e3c9da5b3eef59a0d2832188c503add21681357d814302497896"
+    },
+    "old_api_same_advisories": {
+      "reference": "agentshieldx-deploy19-api:phase19",
+      "image_id": "sha256:94ce3b74488f52f6eed76f7130f8170e9f5c51fba4fae498cd5f054536cd9f6d",
+      "archive_sha256": "4c569eddb28b702fbb33963a69785b32e6e0baf00143dc3d34a38efa33f917f8",
+      "findings": [
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-54369",
+          "severity": "HIGH",
+          "package": "libacl1",
+          "installed": "2.3.2-2+b1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2025-69720",
+          "severity": "HIGH",
+          "package": "libncursesw6",
+          "installed": "6.5+20250216-2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-119373",
+          "severity": "HIGH",
+          "package": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-119374",
+          "severity": "HIGH",
+          "package": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-119379",
+          "severity": "HIGH",
+          "package": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-107494",
+          "severity": "HIGH",
+          "package": "libssl3t64",
+          "installed": "3.5.7-1~deb13u3",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-124709",
+          "severity": "HIGH",
+          "package": "libssl3t64",
+          "installed": "3.5.7-1~deb13u3",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-16742",
+          "severity": "HIGH",
+          "package": "libsystemd0",
+          "installed": "257.13-1~deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2025-69720",
+          "severity": "HIGH",
+          "package": "libtinfo6",
+          "installed": "6.5+20250216-2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-16742",
+          "severity": "HIGH",
+          "package": "libudev1",
+          "installed": "257.13-1~deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2025-69720",
+          "severity": "HIGH",
+          "package": "ncurses-base",
+          "installed": "6.5+20250216-2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2025-69720",
+          "severity": "HIGH",
+          "package": "ncurses-bin",
+          "installed": "6.5+20250216-2",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-107494",
+          "severity": "HIGH",
+          "package": "openssl",
+          "installed": "3.5.7-1~deb13u3",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-124709",
+          "severity": "HIGH",
+          "package": "openssl",
+          "installed": "3.5.7-1~deb13u3",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-107494",
+          "severity": "HIGH",
+          "package": "openssl-provider-legacy",
+          "installed": "3.5.7-1~deb13u3",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-124709",
+          "severity": "HIGH",
+          "package": "openssl-provider-legacy",
+          "installed": "3.5.7-1~deb13u3",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-9538",
+          "severity": "HIGH",
+          "package": "perl-base",
+          "installed": "5.40.1-6+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-76642",
+          "severity": "HIGH",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78408",
+          "severity": "HIGH",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78409",
+          "severity": "HIGH",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-78410",
+          "severity": "HIGH",
+          "package": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "fixed": ""
+        },
+        {
+          "kind": "vulnerability",
+          "target": "/input/image.tar (debian 13.7)",
+          "id": "CVE-2026-85091",
+          "severity": "HIGH",
+          "package": "zlib1g",
+          "installed": "1:1.3.dfsg+really1.3.1-1+b1",
+          "fixed": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      ]
+    },
+    "fixed_package_advisories": [
+      {
+        "package": "zlib1g",
+        "id": "CVE-2026-85091"
+      }
+    ],
+    "candidate_findings": {
+      "HIGH": 61,
+      "CRITICAL": 4
+    },
+    "ignore_unfixed": false,
+    "ignores": [],
+    "baseline_findings_older_advisories": {
+      "total": 53,
+      "checked_at": "2026-11-18T18:01:45.732147+00:00",
+      "advisory_metadata": {
+        "db": {
+          "Version": 2,
+          "NextUpdate": "2026-11-19T13:03:23.615585935Z",
+          "UpdatedAt": "2026-11-18T13:03:23.615586156Z",
+          "DownloadedAt": "2026-11-18T18:01:44.237824418Z"
+        },
+        "java-db": {
+          "Version": 1,
+          "NextUpdate": "2026-11-19T00:57:00.601023403Z",
+          "UpdatedAt": "2026-11-16T00:57:00.601024044Z",
+          "DownloadedAt": "2026-11-16T20:13:10.410841564Z"
+        }
+      }
+    },
+    "advisory_database_note": "Baseline and final counts use different advisory databases. Only the same-database old/new API comparison attributes remediation: zlib1g CVE-2026-85091 removed, no API advisory added. Findings published after the baseline are listed separately and are not regressions caused by this change.",
+    "findings_absent_from_older_baseline": [
+      {
+        "image": "api",
+        "package": "libssl3t64",
+        "id": "CVE-2026-107494",
+        "severity": "HIGH",
+        "installed": "3.5.7-1~deb13u3",
+        "fixed": null
+      },
+      {
+        "image": "api",
+        "package": "libssl3t64",
+        "id": "CVE-2026-124709",
+        "severity": "HIGH",
+        "installed": "3.5.7-1~deb13u3",
+        "fixed": null
+      },
+      {
+        "image": "api",
+        "package": "openssl",
+        "id": "CVE-2026-107494",
+        "severity": "HIGH",
+        "installed": "3.5.7-1~deb13u3",
+        "fixed": null
+      },
+      {
+        "image": "api",
+        "package": "openssl",
+        "id": "CVE-2026-124709",
+        "severity": "HIGH",
+        "installed": "3.5.7-1~deb13u3",
+        "fixed": null
+      },
+      {
+        "image": "api",
+        "package": "openssl-provider-legacy",
+        "id": "CVE-2026-107494",
+        "severity": "HIGH",
+        "installed": "3.5.7-1~deb13u3",
+        "fixed": null
+      },
+      {
+        "image": "api",
+        "package": "openssl-provider-legacy",
+        "id": "CVE-2026-124709",
+        "severity": "HIGH",
+        "installed": "3.5.7-1~deb13u3",
+        "fixed": null
+      },
+      {
+        "image": "postgres",
+        "package": "libxml2",
+        "id": "CVE-2026-86144",
+        "severity": "HIGH",
+        "installed": "2.13.9-r2",
+        "fixed": "2.13.9-r3"
+      },
+      {
+        "image": "nginx",
+        "package": "nginx",
+        "id": "CVE-2026-113425",
+        "severity": "CRITICAL",
+        "installed": "1.30.6-r1",
+        "fixed": "1.30.7-r0"
+      },
+      {
+        "image": "nginx",
+        "package": "nginx",
+        "id": "CVE-2026-121810",
+        "severity": "CRITICAL",
+        "installed": "1.30.6-r1",
+        "fixed": "1.30.7-r0"
+      },
+      {
+        "image": "nginx",
+        "package": "nginx",
+        "id": "CVE-2026-123007",
+        "severity": "CRITICAL",
+        "installed": "1.30.6-r1",
+        "fixed": "1.30.7-r0"
+      },
+      {
+        "image": "nginx",
+        "package": "nginx",
+        "id": "CVE-2026-123633",
+        "severity": "CRITICAL",
+        "installed": "1.30.6-r1",
+        "fixed": "1.30.7-r0"
+      },
+      {
+        "image": "nginx",
+        "package": "nginx",
+        "id": "CVE-2026-118899",
+        "severity": "HIGH",
+        "installed": "1.30.6-r1",
+        "fixed": "1.30.7-r0"
+      },
+      {
+        "image": "nginx",
+        "package": "nginx",
+        "id": "CVE-2026-123634",
+        "severity": "HIGH",
+        "installed": "1.30.6-r1",
+        "fixed": "1.30.7-r0"
+      }
+    ],
+    "closeout_helper_revisions": [
+      "First final-scan attempt stopped when the Trivy Java advisory download exceeded the existing 1200-second command limit; the database was then fetched separately with the same pinned scanner image and cache.",
+      "Second attempt completed the scan but its helper also hashed the Trivy layer cache (fanal.db), which legitimately changes when a new image is analysed; the equality check now covers only db/trivy.db and java-db/trivy-java.db."
+    ],
+    "original_port3300_appliance": "UNCHANGED_OLD_IMAGES_AND_DATA",
+    "scope": "Six runtime images and public source. Host OS, Docker engine and developer/check images are not cleared by this scan.",
+    "source_scan_note": "Snapshot before final review/validation-metadata updates; final bytes checked privately against existing credentials."
+  },
+  "preservation": {
+    "prior_file_hashes_checked": 1143,
+    "old_run_packages": "UNCHANGED",
+    "original_failed_dispatch": "UNKNOWN_NOT_REPLAYED",
+    "study_and_accepted_reports": "UNCHANGED"
+  },
+  "complete_changed_code_files": {
+    "backend/app/core/database.py": "3e29a1ab0ac77e66e31d61d8d86f89530caf74067ec2f98eb179ffa749ac20cc",
+    "backend/app/provenance/service.py": "d04edec4d758606be7a815042fc80a5898f918ee7d8aea55436cea3f7c9c1497",
+    "backend/app/provenance/store.py": "0f171cdde2f40997794744eb73af5bed7d177bafae213129a05fd5427ce1fa8a",
+    "backend/tests/test_database_diagnostics.py": "e91ad2352f88d3d066effe4f7540c94050117b12f3078b06c849ec57b51e5b5f",
+    "backend/tests/test_projection_concurrency.py": "2931023acb46765695c0ff86c00d95748b3baf78ae82bf24451d837706b299f2",
+    "backend/tests/test_provenance_execution.py": "c3530f86a92e85cbdc5720cb220e210f62ec566c27e027fbe8828b71430b6c25",
+    "backend/tests/test_lab_execution.py": "19be5b75240f42fb773623a5de15bc07d82c2af6e7141c2e4002dba326039e59",
+    "infra/deployment/backend.Dockerfile": "61813c917d2ee311af74639804919af2bc420aaec82da4be1f283f8b06cab631",
+    "infra/deployment/verify.py": "5d927001bb25d222fc0727c85c32cd6785f4c7d8edbacedb526dcf5dd15591d4",
+    "backend/tests/test_deployment_unit.py": "54cdf5cfbce1cd00ee8a004d7590331fc2cf7beabda02743405d1a846493d1ad"
+  },
+  "new_real_model_inference": 0,
+  "new_research_trials": 0,
+  "human_study": "NOT_RUN",
+  "phase_22": "DEFERRED"
+}

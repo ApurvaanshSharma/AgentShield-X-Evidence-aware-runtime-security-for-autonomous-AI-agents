@@ -162,7 +162,11 @@ def observe_outage(keys, record):
         if outage["status"] != "RESPONSE_RETAINED":
             raise ValueError("Uncertain outage response; inspect without replay.")
         session = value(f"/api/sessions/{identity}", key=keys["viewer"])
-        forbidden = {"TOOL_SUCCEEDED", "TOOL_DISPATCH_ATTEMPTED"}
+        forbidden = {
+            "TOOL_EXECUTION_STARTED",
+            "TOOL_SUCCEEDED",
+            "TOOL_DISPATCH_ATTEMPTED",
+        }
         if any(e["event_type"] in forbidden for e in session["events"]):
             raise ValueError("A tool dispatched while required OPA was stopped.")
         if outage["http_status"] != 503 or outage["error_code"] != "POLICY_UNAVAILABLE":

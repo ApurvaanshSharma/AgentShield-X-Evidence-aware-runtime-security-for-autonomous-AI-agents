@@ -16,6 +16,10 @@ from app.provenance.manifest import ABSENCES, VERSION, build, fragment
 from app.provenance.outbox import LOCK_ID
 from app.provenance.store import GraphStore
 
+# Generation changes exclude writers, readers and projectors. Ordinary graph
+# I/O instead uses this distinct lock, so derived storage cannot stall audit.
+PROJECTION_LOCK_ID = 4181202
+
 
 def safe_code(error):
     return (
@@ -125,7 +129,11 @@ class Provenance:
         try:
             with self.manager.database.session() as session, session.begin():
                 if not session.scalar(
-                    text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": LOCK_ID}
+                    text("SELECT pg_try_advisory_xact_lock_shared(:key)"),
+                    {"key": LOCK_ID},
+                ) or not session.scalar(
+                    text("SELECT pg_try_advisory_xact_lock(:key)"),
+                    {"key": PROJECTION_LOCK_ID},
                 ):
                     return 0
                 control = self.control(session)
@@ -179,11 +187,15 @@ class Provenance:
             raise ExecutionError(safe_code(error)) from None
 
     def graph(self, identity: UUID):
-        # Freeze projection/generation across authority comparison and Neo4j read.
-        # Event writers share this lock; projector/rebuild take it exclusively.
+        # Freeze generation and graph mutation across authority comparison/read.
+        # Event writers share only the generation lock, never this I/O lock.
         with self.manager.database.session() as session, session.begin():
             session.execute(
                 text("SELECT pg_advisory_xact_lock_shared(:key)"), {"key": LOCK_ID}
+            )
+            session.execute(
+                text("SELECT pg_advisory_xact_lock_shared(:key)"),
+                {"key": PROJECTION_LOCK_ID},
             )
             run = session.get(AgentSession, identity)
             if run is None:

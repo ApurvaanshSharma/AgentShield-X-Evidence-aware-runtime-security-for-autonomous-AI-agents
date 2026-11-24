@@ -61,6 +61,19 @@ class GraphStore:
                 "CREATE CONSTRAINT asx_evidence_unique IF NOT EXISTS FOR "
                 "(n:ASXEvidence) REQUIRE n.key IS UNIQUE"
             ).consume()
+            # Reads are scoped by these four fields, not the unique event key.
+            # Without these indexes they scan every namespace's retained graph.
+            session.run(
+                "CREATE RANGE INDEX asx_evidence_session IF NOT EXISTS FOR "
+                "(n:ASXEvidence) ON "
+                "(n.namespace,n.owner,n.generation,n.session_id)"
+            ).consume()
+            session.run(
+                "CREATE RANGE INDEX asx_evidence_link_session IF NOT EXISTS FOR "
+                "()-[r:ASX_EVIDENCE_LINK]-() ON "
+                "(r.namespace,r.owner,r.generation,r.session_id)"
+            ).consume()
+            session.run("CALL db.awaitIndexes(30)").consume()
             with session.begin_transaction(timeout=2) as tx:
                 found = self.run(
                     tx,
