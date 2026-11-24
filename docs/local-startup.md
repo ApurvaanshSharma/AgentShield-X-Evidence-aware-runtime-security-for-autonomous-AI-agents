@@ -102,6 +102,10 @@ Invoke-RestMethod http://localhost:9000/health
 .\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
 ``` This performs no model inference. If readiness fails, inspect that service's own window before running a task.
 
+## If a service stops on its own
+
+Run `.\asx.ps1 status`; then `.\asx.ps1 start` restarts only what is down and reuses what is running. On 24 November the API and lab services stopped without any error several times; the dashboard and Ollama usually kept running. Every observed case involved services started from a background tool shell, whose Windows job can be cleaned up independently of yours; runs started from the student's own terminal were not affected. The exact cause is not established. **Before a demo, start the workspace from your own PowerShell window** and check `.\asx.ps1 status` shortly beforehand.
+
 ## 8. Sign in as viewer, operator or reviewer
 
 There is no username/password command to submit to the website. Copy one existing account key, open [localhost:3000](http://localhost:3000), click **Sign in**, paste the key and submit. Sign out before switching accounts. Run only the line for the account you want; each line replaces the clipboard without printing the key.

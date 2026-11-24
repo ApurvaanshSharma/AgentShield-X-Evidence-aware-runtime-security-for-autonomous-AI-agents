@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     graph_test_owner_id: UUID | None = None
     graph_backlog_limit: int = Field(default=5000, ge=32, le=100000)
     graph_worker_enabled: bool = True
+    experiment_index_warmup: bool = True
 
     @field_validator("graph_owner_id", "graph_test_owner_id", mode="before")
     @classmethod

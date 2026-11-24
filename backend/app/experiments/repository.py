@@ -1,5 +1,6 @@
 """Authenticated callers read bounded verified local experiment evidence only."""
 
+import os
 from pathlib import Path
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from app.experiments.records import ROOT, read_json, read_trial
 class Repository:
     def __init__(self, root=ROOT):
         self.root = Path(root)
+        self._index_cache = {}
 
     def manifest(self, identity):
         value = read_json(self.root / str(UUID(str(identity))) / "manifest.json")
@@ -113,32 +115,60 @@ class Repository:
                 paths.append(path)
         items = []
         for path in sorted(paths, key=lambda p: p.stat().st_mtime, reverse=True)[:20]:
-            try:
-                report = self.report(path.name)
-                items.append(
-                    {
-                        key: report[key]
-                        for key in (
-                            "campaign_id",
-                            "cohort",
-                            "planned",
-                            "attempted",
-                            "completed_records",
-                            "unfinished",
-                            "created_at",
-                            "scope",
-                            "source_sha256",
-                        )
-                    }
-                )
-            except ExecutionError, OSError, ValueError, KeyError, TypeError:
-                items.append(
-                    {
-                        "campaign_id": path.name,
-                        "integrity": "UNVERIFIED",
-                        "status": (
-                            "Inspect local campaign records; data cannot be verified."
-                        ),
-                    }
-                )
+            items.append(self._listed(path))
         return {"version": "experiment-index-v1", "items": items, "limit": 20}
+
+    def _listed(self, path):
+        """One index row. A campaign is fully re-verified whenever any of its
+        files is added, removed or changes size or modification time; otherwise
+        the row verified last time is reused. Opening or exporting a campaign
+        (report) always verifies it in full."""
+        try:
+            fingerprint = fingerprint_files(path)
+        except OSError:
+            fingerprint = None
+        cached = self._index_cache.get(path.name)
+        if fingerprint is not None and cached and cached[0] == fingerprint:
+            return dict(cached[1])
+        try:
+            report = self.report(path.name)
+            row = {key: report[key] for key in INDEX_KEYS}
+        except ExecutionError, OSError, ValueError, KeyError, TypeError:
+            row = {
+                "campaign_id": path.name,
+                "integrity": "UNVERIFIED",
+                "status": "Inspect local campaign records; data cannot be verified.",
+            }
+        if fingerprint is not None:
+            self._index_cache[path.name] = (fingerprint, row)
+        return dict(row)
+
+
+INDEX_KEYS = (
+    "campaign_id",
+    "cohort",
+    "planned",
+    "attempted",
+    "completed_records",
+    "unfinished",
+    "created_at",
+    "scope",
+    "source_sha256",
+)
+
+
+def fingerprint_files(directory):
+    """Names, sizes and modification times of every file under directory."""
+    rows = []
+    for current, _folders, files in os.walk(directory):
+        for name in files:
+            full = os.path.join(current, name)
+            status = os.stat(full)
+            rows.append(
+                (
+                    os.path.relpath(full, directory),
+                    status.st_size,
+                    status.st_mtime_ns,
+                )
+            )
+    return tuple(sorted(rows))

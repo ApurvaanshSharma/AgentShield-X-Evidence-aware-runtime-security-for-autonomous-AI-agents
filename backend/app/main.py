@@ -1,6 +1,7 @@
 """Assemble the API, its development boundary, and safe error responses."""
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -44,6 +45,13 @@ from app.simulation.service import Simulator
 logger = logging.getLogger(__name__)
 
 
+def warm_experiment_index(repository):
+    try:
+        repository.listing()
+    except Exception as error:  # a warm-up failure must never stop the API
+        logger.warning("Experiment index warm-up skipped: %s", type(error).__name__)
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -56,6 +64,15 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_application: FastAPI):
         _application.state.provenance.start()
+        # Verify stored experiment campaigns once in the background, so the
+        # Experiments page's first load reuses that result instead of waiting.
+        if config.experiment_index_warmup:
+            threading.Thread(
+                target=warm_experiment_index,
+                args=(_application.state.experiments,),
+                name="experiment-index-warmup",
+                daemon=True,
+            ).start()
         try:
             yield
         finally:

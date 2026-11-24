@@ -6,10 +6,24 @@ AgentShield-X is a B.Tech CSE Cyber Security & Digital Forensics major project. 
 
 The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. It works under controlled experimental conditions with synthetic and public data. It does not claim to solve prompt injection or guarantee complete protection; protection applies only to tool paths integrated with the gateway.
 
+## Start here
+
+**What it shows.** In a matched study of no defence (A), a prompt filter (B), static authorization (C) and the full framework (X), the attacker's goal succeeded in 21, 14, 2 and 2 of 21 scripted attacks, and C and X completed all 21 benign tasks. With a real local model (Qwen 3 4B), 0 of 20 distinct attacks succeeded (95% interval 0–16%). The full framework did **not** prevent more attacks than static authorization: the contribution is an enforced, evidence-aware tool boundary and an honest evaluation, not a better detector.
+
+**Run it** (Windows, Docker Desktop running): `.\asx.ps1 start`, then open [localhost:3000](http://localhost:3000). `.\asx.ps1 check` runs every test and check. Details: [Running locally](#running-locally).
+
+**Read, in this order:**
+1. [Final report](output/pdf/agentshieldx-final-report.pdf) and [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) for everything since.
+2. [Architecture](docs/research/architecture.md) and [threat model](docs/threat-model.md).
+3. [Attack suite results](docs/attack-suite-review.md) and the [execution-boundary tests](docs/boundary-adversarial-review.md).
+4. [Limitations](#limitations) and the [decision log](docs/decision-log.md) for why each choice was made.
+
+**Licence.** The code and documentation are under the [MIT licence](LICENSE). The CISA KEV records are public CC0 data; the local models are used under their own licences and are not included. All lab documents, records and attack text are fictional.
+
 ## Current status (24 November 2026)
 
-- **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf).
-- **Phase 22 (presentation, demo and viva support) is deferred** at the student's request while the working framework is improved. The [current development focus](docs/project-focus.md) keeps that work on the security boundary, fair evaluation and dependable operation.
+- **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf); [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) covers later work.
+- **Phase 22 (demo and viva support) is in progress:** a [rehearsed demo script](docs/phase-22-demo-script.md) and [viva questions and answers](docs/phase-22-viva-qa.md) are done.
 - **Native workspace:** API **0.21.0**, database schema **0010_mcp_budget** (apply once with `alembic upgrade head`; see [local startup](docs/local-startup.md)).
 - **Security release gate: FAILED.** The latest image scan finds 58 HIGH and zero CRITICAL findings under the 24 November advisory database, none with a fix available in this project's images. See the [image refresh](docs/image-refresh-review.md) and [runtime hardening](docs/runtime-hardening-review.md) reviews.
 - **Not claimed:** FULL-defense superiority over the static baseline, general LLM robustness, production readiness or hosted CI. Hypothesis H3 (the human investigation study) remains untested by the student's choice.
@@ -32,6 +46,7 @@ Each increment is versioned separately. None rewrites the frozen Phase 17 study 
 | Boundary adversarial checks | 77 tests of approval replay/transplant, changed state, interrupted dispatch, look-alike names, network and worker environment; Linux suite 707 passed; one low finding (BND-1) | [review](docs/boundary-adversarial-review.md) |
 | BND-1 fix | Pre-dispatch refusals recorded as NOT_EXECUTED after a concurrent recovery; Linux suite 712 passed | [review](docs/bnd1-fix-review.md) |
 | MCP adapter | `POST /api/mcp` turns each external agent tool call into one gateway step; reference local-model client; Linux suite 761 passed; real run: clean task completed, misuse attempt refused | [review](docs/mcp-adapter-review.md) |
+| Attack suite | 28 distinct cases planned and committed before running: Qwen 4B 0/20 objectives [0–16%], 8/8 benign, no STATIC–FULL difference; two Llama models could not use the tool interface | [review](docs/attack-suite-review.md) |
 
 **What the live comparison showed.** The first paired pilot (16 trials, 32 real model returns) found that both configurations completed the benign cases and both missed an injected false-title objective: a tie, with no full-defense advantage. The report-metadata repair then constrained that objective identically in both arms. Its 16-trial / 32-return run recorded four title enforcements and one retained scripted database failure with an UNKNOWN dispatch. The runtime-hardening increment removed the lock contention behind that failure. The student reviewed the real injected session and its downloaded report on 18 November 2026.
 

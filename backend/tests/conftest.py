@@ -223,6 +223,12 @@ def session(engine):
 
 
 @pytest.fixture(autouse=True)
+def no_experiment_index_warmup(monkeypatch):
+    """Tests never read the machine's real experiment records in the background."""
+    monkeypatch.setenv("EXPERIMENT_INDEX_WARMUP", "false")
+
+
+@pytest.fixture(autouse=True)
 def isolated_span_export(monkeypatch, tmp_path):
     """Test exporters never write the running API's diagnostic files or leak threads."""
     from app.telemetry.runtime import LocalExporter, Telemetry
