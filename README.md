@@ -48,7 +48,18 @@ Read the [architecture principles](docs/architecture-principles.md), [threat mod
 
 ## Running locally
 
-Use the [complete local startup and sign-in guide](docs/local-startup.md). It starts the existing native workspace on Windows PowerShell 5.1 from `C:\Agent-ShieldX`, reusing the existing database, accounts and installed model.
+**One command.** From `C:\Agent-ShieldX` (if scripts are blocked, use `powershell -ExecutionPolicy Bypass -File .\asx.ps1 <mode>`):
+
+```powershell
+.\asx.ps1 start    # Docker services, migrations, lab services, Ollama, API, dashboard; then readiness
+.\asx.ps1 status   # what is running, who started it, readiness
+.\asx.ps1 stop     # stop only what start started (refused while a task is RUNNING; data kept)
+.\asx.ps1 check    # full CI-equivalent pipeline; writes .local-data/asx-check/<time>/summary.md
+```
+
+`start` reuses anything already running and never stops it later. If Windows has reserved port 3000 (Hyper-V/WinNAT), `start` says so: run `net stop winnat; net start winnat` once in an administrator PowerShell, then start again. The logic is in [scripts/asx.py](scripts/asx.py).
+
+The manual steps remain in the [complete local startup and sign-in guide](docs/local-startup.md). It starts the existing native workspace on Windows PowerShell 5.1 from `C:\Agent-ShieldX`, reusing the existing database, accounts and installed model.
 
 | Service | Address |
 | --- | --- |
@@ -75,7 +86,7 @@ cd C:\Agent-ShieldX\backend
 ..\.venv\Scripts\python.exe -m pytest -q --database --opa --lab-services --neo4j
 ```
 
-The latest full Linux run on the isolated CI candidate passed 631 tests. Ruff covers Python linting and formatting; Biome covers the frontend. The [deployment guide](docs/phase-19-guide.md) explains the container `build`, `up`, `checks` and `scripts\security_scan.py --ci` commands. These are local runs of the checks, not hosted GitHub CI.
+`.\asx.ps1 check` runs everything below in one go: Ruff lint and format, the image build (which runs the frontend tests, type check and Biome lint), the full backend suite, the policy-outage probe, a stop/start retained-state check and the security scan. Its 24 November run: functional checks PASS, 761 backend tests passed, security release gate FAILED (58 HIGH findings with no available fix; see the [image refresh review](docs/image-refresh-review.md)). The native frontend suite passed 74 tests. Ruff covers Python linting and formatting; Biome covers the frontend. The [deployment guide](docs/phase-19-guide.md) explains the container `build`, `up`, `checks` and `scripts\security_scan.py --ci` commands. These are local runs of the checks, not hosted GitHub CI.
 
 ## Research results
 

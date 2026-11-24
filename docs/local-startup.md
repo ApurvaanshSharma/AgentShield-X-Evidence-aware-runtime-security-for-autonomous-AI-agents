@@ -1,5 +1,7 @@
 # Start the existing native workspace
 
+**Shortcut:** `.\asx.ps1 start` runs steps 1 to 7 below in one command, and `.\asx.ps1 stop` stops only what it started. See the [README](../README.md#running-locally). The manual steps stay valid.
+
 Windows PowerShell 5.1 · C:\Agent-ShieldX. These commands use the existing environment, database, accounts and installed model. They are for starting after a restart; skip a server command if that owned service is already running. Keep each foreground server in its own PowerShell window. All paths below start from the project folder.
 
 ## 1. Start Docker services
