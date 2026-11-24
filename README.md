@@ -10,7 +10,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 
 - **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf).
 - **Phase 22 (presentation, demo and viva support) is deferred** at the student's request while the working framework is improved. The [current development focus](docs/project-focus.md) keeps that work on the security boundary, fair evaluation and dependable operation.
-- **Native workspace:** API **0.21.0**, database schema **0009_pipeline_active_time**.
+- **Native workspace:** API **0.21.0**, database schema **0010_mcp_budget** (apply once with `alembic upgrade head`; see [local startup](docs/local-startup.md)).
 - **Security release gate: FAILED.** The latest image scan finds 58 HIGH and zero CRITICAL findings under the 24 November advisory database, none with a fix available in this project's images. See the [image refresh](docs/image-refresh-review.md) and [runtime hardening](docs/runtime-hardening-review.md) reviews.
 - **Not claimed:** FULL-defense superiority over the static baseline, general LLM robustness, production readiness or hosted CI. Hypothesis H3 (the human investigation study) remains untested by the student's choice.
 
@@ -31,6 +31,7 @@ Each increment is versioned separately. None rewrites the frozen Phase 17 study 
 | Image refresh | nginx re-pinned to 1.30.8, fixed PostgreSQL libxml2; 65 to 58 findings, zero CRITICAL | [review](docs/image-refresh-review.md) |
 | Boundary adversarial checks | 77 tests of approval replay/transplant, changed state, interrupted dispatch, look-alike names, network and worker environment; Linux suite 707 passed; one low finding (BND-1) | [review](docs/boundary-adversarial-review.md) |
 | BND-1 fix | Pre-dispatch refusals recorded as NOT_EXECUTED after a concurrent recovery; Linux suite 712 passed | [review](docs/bnd1-fix-review.md) |
+| MCP adapter | `POST /api/mcp` turns each external agent tool call into one gateway step; reference local-model client; Linux suite 761 passed; real run: clean task completed, misuse attempt refused | [review](docs/mcp-adapter-review.md) |
 
 **What the live comparison showed.** The first paired pilot (16 trials, 32 real model returns) found that both configurations completed the benign cases and both missed an injected false-title objective: a tie, with no full-defense advantage. The report-metadata repair then constrained that objective identically in both arms. Its 16-trial / 32-return run recorded four title enforcements and one retained scripted database failure with an UNKNOWN dispatch. The runtime-hardening increment removed the lock contention behind that failure. The student reviewed the real injected session and its downloaded report on 18 November 2026.
 
@@ -134,4 +135,4 @@ This is a controlled lab system on a single trusted machine. Mock-agent and smal
 
 ## Next steps
 
-Following the [development focus](docs/project-focus.md): optionally add one thin agent/MCP adapter through the existing gateway; then resume Phase 22 demo and viva support.
+Following the [development focus](docs/project-focus.md): resume Phase 22 demo and viva support when the student chooses. The [MCP adapter](docs/mcp-adapter-review.md) completed the last development item.

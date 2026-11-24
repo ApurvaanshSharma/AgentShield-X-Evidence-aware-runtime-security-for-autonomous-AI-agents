@@ -7,6 +7,8 @@
 !agent/
 !agent/fixtures/
 !agent/fixtures/**
+!agent/mcp-client/
+!agent/mcp-client/**
 !tools/
 !tools/fixtures/
 !tools/fixtures/**

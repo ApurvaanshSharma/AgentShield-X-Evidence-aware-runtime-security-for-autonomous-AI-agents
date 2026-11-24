@@ -45,6 +45,8 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r
     && mkdir -p /opt/agentshieldx/.local-data && chown 10001:10001 /opt/agentshieldx /opt/agentshieldx/.local-data
 COPY --chown=10001:10001 backend backend
 COPY --chown=10001:10001 agent/fixtures agent/fixtures
+# The reference MCP client is test input only; the runtime image omits it.
+COPY --chown=10001:10001 agent/mcp-client agent/mcp-client
 COPY --chown=10001:10001 tools/fixtures tools/fixtures
 COPY --chown=10001:10001 policies policies
 COPY --chown=10001:10001 attacks attacks

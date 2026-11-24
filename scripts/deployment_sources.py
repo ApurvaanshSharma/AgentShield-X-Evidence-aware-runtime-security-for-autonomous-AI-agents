@@ -66,6 +66,7 @@ def build_file(relative):
                 "backend/",
                 "frontend/",
                 "agent/fixtures/",
+                "agent/mcp-client/",
                 "tools/fixtures/",
                 "policies/",
                 "attacks/",

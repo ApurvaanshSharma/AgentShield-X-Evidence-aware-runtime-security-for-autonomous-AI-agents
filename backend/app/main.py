@@ -19,6 +19,7 @@ from app.api.execution import router as execution_router
 from app.api.experiments import router as experiments_router
 from app.api.health import router
 from app.api.lab import router as lab_router
+from app.api.mcp import router as mcp_router
 from app.api.provenance import router as provenance_router
 from app.api.response import router as response_router
 from app.api.risk import router as risk_router
@@ -35,6 +36,7 @@ from app.core.local_writes import LocalWriteBoundary
 from app.dashboard.service import Dashboard
 from app.evaluation.repository import Repository as EvaluationRepository
 from app.experiments.repository import Repository
+from app.mcp.adapter import Adapter as McpAdapter
 from app.pipeline.repository import Repository as PipelineRepository
 from app.provenance.service import Provenance
 from app.simulation.service import Simulator
@@ -84,6 +86,7 @@ def create_app(
     application.state.pipelines = PipelineRepository()
     application.state.experiments = Repository()
     application.state.evaluation = EvaluationRepository()
+    application.state.mcp = McpAdapter(application.state.sessions)
     application.add_middleware(LocalWriteBoundary, allowed_origins=config.cors_origins)
     application.add_middleware(
         LocalHTTPBoundary, accounts=application.state.authentication
@@ -105,6 +108,7 @@ def create_app(
     application.include_router(provenance_router)
     application.include_router(authentication_router)
     application.include_router(response_router)
+    application.include_router(mcp_router)
     application.include_router(simulation_router)
     application.include_router(dashboard_router)
     application.include_router(experiments_router)

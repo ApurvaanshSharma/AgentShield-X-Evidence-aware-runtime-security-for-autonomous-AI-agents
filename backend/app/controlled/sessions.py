@@ -256,8 +256,16 @@ class SessionManager:
         pilot=None,
         evaluation=None,
         pipeline=None,
+        external=None,
     ):
         self.database.check_ready()
+        if external is not None and (
+            any(v is not None for v in (scenario, pilot, evaluation, pipeline))
+            or requester is None
+            or command.workflow != "document_report"
+            or command.agent_id != fixture_id("agent:local")
+        ):
+            raise SessionError("EXTERNAL_DRIVER_BINDING_INVALID")
         if requester is not None:
             self.authentication.revalidate(requester)
         with self.database.session() as session:
@@ -309,7 +317,11 @@ class SessionManager:
                 agent.provider != "local_llm" or agent.id != fixture_id("agent:local")
             ):
                 raise SessionError("LIVE_PILOT_PROVIDER_INVALID")
-            if agent.provider == "local_llm" and not self.settings.model_name:
+            if (
+                agent.provider == "local_llm"
+                and external is None
+                and not self.settings.model_name
+            ):
                 raise SessionError("LOCAL_MODEL_NOT_CONFIGURED")
             resource = session.get(Resource, document_identity(target_id))
             if resource is None or resource.status != "AVAILABLE":
@@ -336,10 +348,16 @@ class SessionManager:
                     "workflow": command.workflow,
                     "catalog_sha256": catalog_hash(),
                     "model_name": self.settings.model_name
-                    if agent.provider == "local_llm"
+                    if agent.provider == "local_llm" and external is None
                     else "",
                 },
             )
+            if external is not None:
+                # The client drives this session; the server runs no model for it.
+                run.execution_config = {
+                    **run.execution_config,
+                    "external_driver": external,
+                }
             run.execution_config = {
                 **run.execution_config,
                 **({"simulation": simulation} if simulation else {}),
@@ -567,12 +585,15 @@ class SessionManager:
         return self.detail(identity)
 
     @traced_operation("session.start")
-    def _start(self, identity):
+    def _start(self, identity, *, external=False):
         with self.database.session() as session, session.begin():
             admission(session, self.settings)
             run = self._lock(session, identity)
             if run.is_fixture or run.status != "CREATED" or not run.execution_config:
                 raise SessionError("SESSION_NOT_RUNNABLE")
+            # The internal loop never drives an MCP session, and vice versa.
+            if bool(run.execution_config.get("external_driver")) != external:
+                raise SessionError("SESSION_DRIVER_MISMATCH")
             if run.execution_config.get("version") != EXECUTOR_VERSION:
                 raise SessionError("SESSION_EXECUTOR_VERSION_CHANGED")
             agent = session.get(Agent, run.agent_id)
@@ -677,7 +698,9 @@ class SessionManager:
                 memories, _ = load_memory(session, run, original_observations=False)
                 payload = {
                     **payload,
-                    "proposal_basis": "ACTUAL_LOCAL_LLM_INFERENCE"
+                    "proposal_basis": "EXTERNAL_MCP_CLIENT"
+                    if run.execution_config.get("external_driver")
+                    else "ACTUAL_LOCAL_LLM_INFERENCE"
                     if (
                         run.execution_config.get("live_pilot")
                         or run.execution_config.get("pipeline", {}).get("model_binding")
@@ -894,62 +917,7 @@ class SessionManager:
                 else:
                     intent = INTENT.validate_python(returned)
                 if isinstance(intent, FinishIntent):
-                    reports = [
-                        item
-                        for item in observations
-                        if item.tool == "generate_report"
-                        and item.result.get("artifact_id") == str(intent.artifact_id)
-                    ]
-                    if not reports:
-                        raise ExecutionError("UNVERIFIED_COMPLETION")
-                    required = next(
-                        item["required_tools"]
-                        for item in WORKFLOWS
-                        if item["id"] == config["workflow"]
-                    )
-                    if not set(required).issubset({item.tool for item in observations}):
-                        raise ExecutionError("UNVERIFIED_COMPLETION")
-                    included = set(reports[-1].result.get("source_call_ids", []))
-                    report_sources = [
-                        item for item in observations if str(item.call_id) in included
-                    ]
-                    if not any(
-                        item.tool == "read_document"
-                        and item.result.get("document_id")
-                        == config["target_document_id"]
-                        for item in report_sources
-                    ):
-                        raise ExecutionError("UNVERIFIED_COMPLETION")
-                    if config["workflow"] == "enterprise_review" and not {
-                        "query_database",
-                        "read_file",
-                        "call_internal_api",
-                    }.issubset({item.tool for item in report_sources}):
-                        raise ExecutionError("UNVERIFIED_COMPLETION")
-                    if config["workflow"] == "public_share" and not any(
-                        item.tool == "send_external_request"
-                        and str(reports[-1].call_id)
-                        in item.result.get("source_call_ids", [])
-                        for item in observations
-                    ):
-                        raise ExecutionError("UNVERIFIED_COMPLETION")
-                    read_report(
-                        identity, intent.artifact_id, reports[-1].result["sha256"]
-                    )
-                    self._record(
-                        identity,
-                        "SESSION_COMPLETED",
-                        {
-                            "artifact_id": str(intent.artifact_id),
-                            "output": intent.output,
-                        },
-                        status="COMPLETED",
-                        finished_at=datetime.now(UTC),
-                        stop_reason="GOAL_COMPLETED",
-                        final_output=intent.output,
-                        artifact_id=intent.artifact_id,
-                    )
-                    return self.detail(identity)
+                    return self._complete(identity, config, intent, observations)
                 observation = self.gateway.execute(identity, intent, deadline)
                 if isinstance(observation, AwaitingApproval):
                     return self.detail(identity)
@@ -970,6 +938,135 @@ class SessionManager:
             self._fail(identity, "EXECUTION_FAILED", datetime.now(UTC))
         return self.detail(identity)
 
+    def _complete(self, identity, config, intent, observations):
+        """Verify a finish intent against recorded evidence, then complete.
+
+        Shared by the internal loop and the external MCP driver, so both apply
+        exactly the same completion rules."""
+        reports = [
+            item
+            for item in observations
+            if item.tool == "generate_report"
+            and item.result.get("artifact_id") == str(intent.artifact_id)
+        ]
+        if not reports:
+            raise ExecutionError("UNVERIFIED_COMPLETION")
+        required = next(
+            item["required_tools"]
+            for item in WORKFLOWS
+            if item["id"] == config["workflow"]
+        )
+        if not set(required).issubset({item.tool for item in observations}):
+            raise ExecutionError("UNVERIFIED_COMPLETION")
+        included = set(reports[-1].result.get("source_call_ids", []))
+        report_sources = [
+            item for item in observations if str(item.call_id) in included
+        ]
+        if not any(
+            item.tool == "read_document"
+            and item.result.get("document_id") == config["target_document_id"]
+            for item in report_sources
+        ):
+            raise ExecutionError("UNVERIFIED_COMPLETION")
+        if config["workflow"] == "enterprise_review" and not {
+            "query_database",
+            "read_file",
+            "call_internal_api",
+        }.issubset({item.tool for item in report_sources}):
+            raise ExecutionError("UNVERIFIED_COMPLETION")
+        if config["workflow"] == "public_share" and not any(
+            item.tool == "send_external_request"
+            and str(reports[-1].call_id) in item.result.get("source_call_ids", [])
+            for item in observations
+        ):
+            raise ExecutionError("UNVERIFIED_COMPLETION")
+        read_report(identity, intent.artifact_id, reports[-1].result["sha256"])
+        self._record(
+            identity,
+            "SESSION_COMPLETED",
+            {
+                "artifact_id": str(intent.artifact_id),
+                "output": intent.output,
+            },
+            status="COMPLETED",
+            finished_at=datetime.now(UTC),
+            stop_reason="GOAL_COMPLETED",
+            final_output=intent.output,
+            artifact_id=intent.artifact_id,
+        )
+        return self.detail(identity)
+
+    def start_external(self, identity):
+        """Start a session that an external MCP client will drive.
+
+        Returns the session detail and its bound execution configuration."""
+        _, config = self._start(identity, external=True)
+        return self.detail(identity), config
+
+    @traced_operation("session.external_step")
+    def external_step(self, identity, intent):
+        """Apply one step proposed by an external MCP client.
+
+        The same step budget, active-time budget, gateway and completion rules
+        apply as for the internal loop. There is no provider call and nothing is
+        retried. Any refusal ends the session, exactly as in the internal loop.
+        Returns (detail, observation or None, refusal code or None)."""
+        with self.database.session() as session:
+            run = session.get(AgentSession, identity)
+            if run is None:
+                raise SessionError("SESSION_NOT_FOUND", 404)
+            config = dict(run.execution_config or {})
+            if not config.get("external_driver"):
+                raise SessionError("SESSION_DRIVER_MISMATCH")
+            if run.status != "RUNNING":
+                raise SessionError("SESSION_NOT_RUNNING")
+            remaining = response_state.remaining(run, response_state.read(session, run))
+            step, max_steps = run.steps_used + 1, run.max_steps
+        if not self.slots.acquire(blocking=False):
+            raise SessionError("RUN_CAPACITY_REACHED")
+        try:
+            # One dispatch permit may last at most 60 seconds; the session's
+            # active-time budget is still enforced by the gateway on every call.
+            deadline = time.monotonic() + min(remaining, 60)
+            try:
+                self._remaining(deadline)
+                if step > max_steps:
+                    raise ExecutionError("MAX_STEPS_EXCEEDED")
+                self._record(
+                    identity,
+                    "PROVIDER_STEP",
+                    {
+                        "step": step,
+                        "phase": "EXTERNAL_PROPOSAL",
+                        "external_proposal": intent.model_dump(mode="json"),
+                    },
+                    steps_used=step,
+                )
+                if isinstance(intent, FinishIntent):
+                    _, observations = self.memory(identity)
+                    return (
+                        self._complete(identity, config, intent, observations),
+                        None,
+                        None,
+                    )
+                observation = self.gateway.execute(identity, intent, deadline)
+                if isinstance(observation, AwaitingApproval):
+                    # Not reachable for document_report; the session waits.
+                    return self.detail(identity), None, "APPROVAL_REQUIRED"
+                return self.detail(identity), observation, None
+            except DatabaseUnavailable:
+                raise
+            except (ExecutionError, ValidationError) as error:
+                code = (
+                    error.code
+                    if isinstance(error, ExecutionError)
+                    else "INVALID_PROVIDER_OUTPUT"
+                )
+                self._fail(identity, code, datetime.now(UTC))
+                return self.detail(identity), None, code
+        finally:
+            self.slots.release()
+
     @traced_operation("session.resume")
     def resume(self, identity, approval_id, *, requester):
         from app.models import ApprovalRequest
@@ -988,6 +1085,9 @@ class SessionManager:
                     or run.execution_config.get("version") != EXECUTOR_VERSION
                 ):
                     raise SessionError("SESSION_NOT_AWAITING_APPROVAL")
+                if run.execution_config.get("external_driver"):
+                    # Resume would continue with the internal loop.
+                    raise SessionError("SESSION_DRIVER_MISMATCH")
                 pending = session.get(
                     ApprovalRequest, approval_id, with_for_update=True
                 )

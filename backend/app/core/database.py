@@ -28,7 +28,7 @@ from app.models import (
     Tool,
 )
 
-SCHEMA_REVISION = "0009_pipeline_active_time"
+SCHEMA_REVISION = "0010_mcp_budget"
 logger = logging.getLogger(__name__)
 
 

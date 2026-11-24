@@ -154,3 +154,7 @@ The graph lock repair removes one demonstrated way that derived graph work could
 ## BND-1 fix status
 
 **Owner: project maintainer. Status: BND-1 closed on 24 November 2026.** Pre-dispatch refusals are now recorded as `NOT_EXECUTED` after a concurrent recovery, and recovery's UNKNOWN entry is kept. The remaining caveats from the execution boundary section still apply: the tests cover integrated tool paths only, and configuration changes were simulated in-process. See [the fix review](bnd1-fix-review.md).
+
+## MCP adapter residual risks
+
+**Owner: project maintainer. Status: open.** The MCP endpoint is a second way to propose steps, so its mediation depends on every call becoming an `external_step` through the gateway. The tests cover forwarding, refusal, budgets, the inherited HTTP boundary and principal-bound transport sessions. The client's declared name and model are unverified and recorded as claims. Transport sessions live in memory, so a restart loses them, but the session and its evidence stay in PostgreSQL and the existing recovery applies. The guarantee covers integrated tool paths only. A client with its own tools, or one run where the lab services are reachable directly, is not mediated. The real demonstration is one task by one local 4B model after one tool-text correction, and its misuse attempt was stopped at argument validation rather than by policy. Approval-required workflows are not supported over MCP. See [the MCP adapter review](mcp-adapter-review.md).

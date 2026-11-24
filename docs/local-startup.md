@@ -92,7 +92,13 @@ Invoke-RestMethod http://localhost:9000/health
 .\.venv\Scripts\python.exe backend\run_pipeline.py preflight
 ```
 
-**WHAT:** Reads health and model metadata. Expected: API ok, database ready at schema 0009_pipeline_active_time, policy/lab services ready, pipeline READY. This performs no model inference. If readiness fails, inspect that service's own window before running a task.
+**WHAT:** Reads health and model metadata. Expected: API ok, database ready at schema 0010_mcp_budget, policy/lab services ready, pipeline READY.
+
+**One-time after updating to the MCP adapter:** if readiness reports the database is not ready, apply the additive 0010 migration once with Postgres running, then restart the API window. It widens one budget check for MCP sessions; it deletes or rewrites nothing.
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
+``` This performs no model inference. If readiness fails, inspect that service's own window before running a task.
 
 ## 8. Sign in as viewer, operator or reviewer
 
