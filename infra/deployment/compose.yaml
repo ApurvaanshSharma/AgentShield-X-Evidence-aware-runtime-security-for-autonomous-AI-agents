@@ -41,7 +41,7 @@ x-application: &application
 services:
   ingress:
     <<: *safety
-    image: nginx:stable-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
+    image: nginx:stable-alpine-slim@sha256:8e907ab5bf2be45c22b6064ff1c3efa58c0269b76b578da342bb66c2cad81655
     user: "101:101"
     entrypoint: ["nginx", "-c", "/etc/nginx/asx.conf", "-g", "daemon off;"]
     networks:
@@ -64,7 +64,7 @@ services:
 
   gateway:
     <<: *safety
-    image: nginx:stable-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
+    image: nginx:stable-alpine-slim@sha256:8e907ab5bf2be45c22b6064ff1c3efa58c0269b76b578da342bb66c2cad81655
     user: "101:101"
     entrypoint: ["nginx", "-c", "/etc/nginx/asx.conf", "-g", "daemon off;"]
     networks: [appliance]

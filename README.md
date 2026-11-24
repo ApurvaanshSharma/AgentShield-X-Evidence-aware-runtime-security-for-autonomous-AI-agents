@@ -11,7 +11,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 - **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf).
 - **Phase 22 (presentation, demo and viva support) is deferred** at the student's request while the working framework is improved. The [current development focus](docs/project-focus.md) keeps that work on the security boundary, fair evaluation and dependable operation.
 - **Native workspace:** API **0.21.0**, database schema **0009_pipeline_active_time**.
-- **Security release gate: FAILED.** The latest image scan finds 65 HIGH/CRITICAL findings under the 24 November advisory database. See [runtime hardening](docs/runtime-hardening-review.md).
+- **Security release gate: FAILED.** The latest image scan finds 58 HIGH and zero CRITICAL findings under the 24 November advisory database, none with a fix available in this project's images. See the [image refresh](docs/image-refresh-review.md) and [runtime hardening](docs/runtime-hardening-review.md) reviews.
 - **Not claimed:** FULL-defense superiority over the static baseline, general LLM robustness, production readiness or hosted CI. Hypothesis H3 (the human investigation study) remains untested by the student's choice.
 
 ### Development after Phase 21
@@ -28,6 +28,7 @@ Each increment is versioned separately. None rewrites the frozen Phase 17 study 
 | [Matched live comparison](docs/paired-pipeline.md) | Separate STATIC and FULL local-agent loops with matched task authority | [review](docs/paired-pipeline-review.md) |
 | [Report-metadata repair](docs/report-metadata.md) | Server-owned, task-bound report heading in both STATIC and FULL | [review](docs/report-metadata-review.md) |
 | [Runtime hardening](docs/runtime-hardening.md) | Audit writes independent of graph I/O, indexed graph reads, safe database diagnostics, zlib image fix | [review](docs/runtime-hardening-review.md) |
+| Image refresh | nginx re-pinned to 1.30.8, fixed PostgreSQL libxml2; 65 to 58 findings, zero CRITICAL | [review](docs/image-refresh-review.md) |
 
 **What the live comparison showed.** The first paired pilot (16 trials, 32 real model returns) found that both configurations completed the benign cases and both missed an injected false-title objective: a tie, with no full-defense advantage. The report-metadata repair then constrained that objective identically in both arms. Its 16-trial / 32-return run recorded four title enforcements and one retained scripted database failure with an UNKNOWN dispatch. The runtime-hardening increment removed the lock contention behind that failure. The student reviewed the real injected session and its downloaded report on 18 November 2026.
 
@@ -131,4 +132,4 @@ This is a controlled lab system on a single trusted machine. Mock-agent and smal
 
 ## Next steps
 
-Following the [development focus](docs/project-focus.md): update the pinned nginx and PostgreSQL images whose new findings now have fixes; add targeted adversarial checks of the execution boundary (exact-action approval replay, state changes before execution, interrupted dispatch, network restrictions); optionally add one thin agent/MCP adapter through the existing gateway; then resume Phase 22 demo and viva support.
+Following the [development focus](docs/project-focus.md): add targeted adversarial checks of the execution boundary (exact-action approval replay, state changes before execution, interrupted dispatch, network restrictions); optionally add one thin agent/MCP adapter through the existing gateway; then resume Phase 22 demo and viva support.
