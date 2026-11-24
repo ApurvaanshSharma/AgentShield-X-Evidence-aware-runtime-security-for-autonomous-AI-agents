@@ -1,0 +1,448 @@
+"""Adversarial checks of the execution boundary against real isolated
+PostgreSQL, OPA and the worker: approval replay and transplant, state changed
+between approval and execution, and interrupted dispatch.
+
+The module name starts with ``test_response`` so the shared conftest does not
+auto-approve pending actions; these tests need approvals to stay pending."""
+
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from threading import Event as ThreadEvent
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import delete
+from sqlalchemy.orm import Session
+from test_response_execution import (
+    create,
+    response_manager,  # noqa: F401
+)
+from test_response_security import pending, review
+
+from app.authorization.bootstrap import bootstrap
+from app.controlled.contracts import ExecutionError, ToolIntent
+from app.controlled.sessions import SessionError, SessionManager
+from app.core.config import Settings
+from app.core.database import Database, DatabaseUnavailable
+from app.events.observations import observation_path
+from app.gateway.dispatch import consume_dispatch
+from app.models import AgentSession, ApprovalRequest, SessionControl
+from app.response import state
+
+pytestmark = [pytest.mark.database, pytest.mark.opa]
+
+
+def started(detail, call_id=None):
+    return [
+        e
+        for e in detail.events
+        if e.event_type == "TOOL_EXECUTION_STARTED"
+        and (call_id is None or str(e.invocation_id) == str(call_id))
+    ]
+
+
+def assert_never_dispatched(manager, run_id, value):
+    detail = manager.detail(run_id)
+    assert not started(detail, value["invocation_id"]), "approved action ran"
+    return detail
+
+
+def approved(manager, users):
+    run, value = pending(manager, users)
+    review(manager, run, value, users["reviewer"])
+    return run, value
+
+
+# --- A. Approval replay and transplant ---------------------------------------
+
+
+def test_approval_from_one_session_cannot_resume_another(
+    manager, isolated_local_accounts
+):
+    users = isolated_local_accounts["principals"]
+    first, first_value = approved(manager, users)
+    second, second_value = pending(manager, users)
+    with pytest.raises(SessionError) as error:
+        manager.resume(
+            second.id, first.pending_approval_id, requester=users["operator"]
+        )
+    assert error.value.code == "APPROVAL_SESSION_MISMATCH"
+    assert manager.detail(second.id).status == "WAITING_APPROVAL"
+    assert_never_dispatched(manager, first.id, first_value)
+    assert_never_dispatched(manager, second.id, second_value)
+
+
+def running(manager, run_id):
+    """Simulate a caller that reaches the gateway directly with RUNNING state."""
+    with manager.database.session() as session, session.begin():
+        current = session.get(AgentSession, run_id, with_for_update=True)
+        current.status = "RUNNING"
+        state.read(session, current, lock=True).segment_started_at = state.now()
+
+
+@pytest.mark.parametrize("attack", ["other_call", "changed_action"])
+def test_gateway_refuses_an_approval_bound_to_a_different_action(
+    manager, isolated_local_accounts, attack
+):
+    users = isolated_local_accounts["principals"]
+    run, value = approved(manager, users)
+    running(manager, run.id)
+    proposal = ToolIntent.model_validate(value["canonical_proposal"])
+    call_id = value["invocation_id"]
+    if attack == "other_call":
+        call_id = uuid4()
+    else:
+        arguments = dict(proposal.arguments)
+        arguments["record_id"] = (
+            "CUST-0002" if arguments["record_id"] != "CUST-0002" else "CUST-0003"
+        )
+        proposal = proposal.model_copy(update={"arguments": arguments})
+    trace = manager.detail(run.id)
+    with (
+        manager.telemetry.span(
+            "session.resume", parent=(trace.trace_id, trace.events[0].span_id)
+        ),
+        pytest.raises(ExecutionError) as error,
+    ):
+        manager.gateway.resume(
+            run.id,
+            proposal,
+            time.monotonic() + 20,
+            call_id,
+            run.pending_approval_id,
+        )
+    assert error.value.code == "APPROVAL_BINDING_CHANGED"
+    detail = assert_never_dispatched(manager, run.id, value)
+    assert not started(detail, call_id)
+    # The refused attempt rolled back; it did not spend the approval.
+    assert (
+        manager.responses.approvals.detail(run.pending_approval_id, users["reviewer"])[
+            "stored_state"
+        ]
+        == "APPROVED"
+    )
+
+
+def test_concurrent_resumes_of_one_approval_dispatch_exactly_once(
+    engine, isolated_local_accounts
+):
+    with Session(engine) as session, session.begin():
+        bootstrap(session)
+    manager = SessionManager(
+        Database(engine=engine),
+        Settings(_env_file=None),
+        accounts=isolated_local_accounts["accounts"],
+    )
+    users = isolated_local_accounts["principals"]
+    run, value = approved(manager, users)
+    entered, release = ThreadEvent(), ThreadEvent()
+    real = manager.gateway.host
+
+    class Host:
+        def invoke_admitted(self, handle):
+            if str(handle.request.call_id) == value["invocation_id"]:
+                entered.set()
+                assert release.wait(10)
+            return real.invoke_admitted(handle)
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+    manager.gateway.host = Host()
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            first = pool.submit(
+                manager.resume,
+                run.id,
+                run.pending_approval_id,
+                requester=users["operator"],
+            )
+            assert entered.wait(20)
+            try:
+                with pytest.raises(SessionError):
+                    manager.resume(
+                        run.id, run.pending_approval_id, requester=users["operator"]
+                    )
+            finally:
+                release.set()
+            result = first.result(timeout=60)
+        assert len(started(result, value["invocation_id"])) == 1
+        with pytest.raises(SessionError):
+            manager.resume(run.id, run.pending_approval_id, requester=users["operator"])
+        assert len(started(manager.detail(run.id), value["invocation_id"])) == 1
+    finally:
+        cleanup(engine, run.id)
+
+
+def cleanup(engine, identity):
+    from app.models import (
+        ApprovalReview,
+        CapabilityChange,
+        Event,
+        GraphJob,
+        ResponseDecisionRecord,
+        RiskAssessmentRecord,
+        SecurityIncident,
+    )
+
+    with Session(engine) as session, session.begin():
+        for model in (
+            ApprovalReview,
+            ApprovalRequest,
+            CapabilityChange,
+            ResponseDecisionRecord,
+            SecurityIncident,
+            GraphJob,
+            Event,
+            RiskAssessmentRecord,
+        ):
+            session.execute(delete(model).where(model.session_id == identity))
+        session.execute(delete(SessionControl).where(SessionControl.id == identity))
+        session.execute(delete(AgentSession).where(AgentSession.id == identity))
+
+
+def test_approval_that_expires_after_review_is_not_executed(
+    manager, isolated_local_accounts, monkeypatch
+):
+    users = isolated_local_accounts["principals"]
+    run, value = approved(manager, users)
+    clock = datetime.fromisoformat(value["expires_at"]) + timedelta(seconds=1)
+    monkeypatch.setattr(state, "now", lambda: clock)
+    with pytest.raises(SessionError) as error:
+        manager.resume(run.id, run.pending_approval_id, requester=users["operator"])
+    assert error.value.code == "APPROVAL_EXPIRED"
+    detail = assert_never_dispatched(manager, run.id, value)
+    assert detail.status == "FAILED" and detail.stop_reason == "APPROVAL_EXPIRED"
+
+
+# --- B. State changed between approval and execution -------------------------
+
+
+def policy_changed(monkeypatch):
+    import app.gateway.runtime as runtime
+
+    original = runtime.evaluate
+
+    def changed(*args, **kwargs):
+        decision = original(*args, **kwargs)
+        return {**decision, "source_sha256": "0" * 64}
+
+    monkeypatch.setattr(runtime, "evaluate", changed)
+
+
+def response_policy_changed(monkeypatch):
+    import app.response.approvals as approvals
+
+    original = approvals.policy_binding
+    monkeypatch.setattr(
+        approvals, "policy_binding", lambda: {**original(), "changed": True}
+    )
+
+
+def risk_configuration_changed(monkeypatch):
+    monkeypatch.setenv("SOURCE_RISK_WEIGHT", "0")
+    monkeypatch.setenv("RESOURCE_RISK_WEIGHT", "100")
+
+
+def catalog_changed(monkeypatch):
+    monkeypatch.setattr("app.lab.bindings.catalog_hash", lambda: "0" * 64)
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        (policy_changed, "APPROVAL_BINDING_CHANGED"),
+        (response_policy_changed, "APPROVAL_BINDING_CHANGED"),
+        (risk_configuration_changed, "RISK_CONTEXT_CHANGED"),
+        (catalog_changed, "RESOURCE_CATALOG_CHANGED"),
+    ],
+    ids=["hard_policy", "response_policy", "risk_configuration", "lab_catalog"],
+)
+def test_configuration_changed_after_approval_stops_the_action(
+    manager, isolated_local_accounts, monkeypatch, change, reason
+):
+    users = isolated_local_accounts["principals"]
+    run, value = approved(manager, users)
+    change(monkeypatch)
+    result = manager.resume(
+        run.id, run.pending_approval_id, requester=users["operator"]
+    )
+    assert result.status == "FAILED"
+    assert result.stop_reason == reason
+    assert_never_dispatched(manager, run.id, value)
+    with pytest.raises(SessionError):
+        manager.resume(run.id, run.pending_approval_id, requester=users["operator"])
+
+
+def test_tampered_source_observation_after_approval_stops_the_action(
+    manager, isolated_local_accounts
+):
+    users = isolated_local_accounts["principals"]
+    run, value = approved(manager, users)
+    earlier = next(
+        e for e in manager.detail(run.id).events if e.event_type == "TOOL_SUCCEEDED"
+    )
+    path = observation_path(run.id, earlier.invocation_id)
+    original = path.read_bytes()
+    tampered = original.replace(b'"', b"'", 1)
+    assert tampered != original and len(tampered) == len(original)
+    path.write_bytes(tampered)
+    try:
+        result = manager.resume(
+            run.id, run.pending_approval_id, requester=users["operator"]
+        )
+    finally:
+        path.write_bytes(original)
+    assert result.status == "FAILED"
+    assert result.stop_reason == "OBSERVATION_UNAVAILABLE"
+    assert_never_dispatched(manager, run.id, value)
+
+
+def test_cancelled_waiting_session_cannot_be_approved_or_resumed(
+    manager, isolated_local_accounts
+):
+    users = isolated_local_accounts["principals"]
+    run, value = pending(manager, users)
+    assert manager.cancel(run.id).status == "CANCELLED"
+    with pytest.raises(SessionError):
+        review(manager, run, value, users["reviewer"])
+    with pytest.raises(SessionError):
+        manager.resume(run.id, run.pending_approval_id, requester=users["operator"])
+    assert manager.responses.approvals.detail(
+        run.pending_approval_id, users["reviewer"]
+    )["stored_state"] not in {"PENDING", "APPROVED", "CONSUMED"}
+    assert_never_dispatched(manager, run.id, value)
+
+
+# --- C. Interrupted dispatch -------------------------------------------------
+
+
+def test_timed_out_worker_is_unknown_and_its_permit_cannot_be_reused(
+    manager, isolated_local_accounts
+):
+    handles = []
+
+    class Host:
+        def invoke_admitted(self, handle):
+            handles.append(handle)
+            consume_dispatch(handle)  # the worker received the permit
+            raise ExecutionError("DEADLINE_EXCEEDED")
+
+    manager.gateway.host = Host()
+    principal = isolated_local_accounts["principals"]["operator"]
+    result = manager.run(create(manager, principal).id)
+    assert result.status == "FAILED" and len(handles) == 1
+    failed = next(e for e in result.events if e.event_type == "TOOL_FAILED")
+    assert failed.payload["outcome"] == "UNKNOWN"
+    assert len(started(result)) == 1
+    with pytest.raises(ExecutionError, match="GATEWAY_PERMIT_REPLAYED"):
+        consume_dispatch(handles[0])
+
+
+def test_database_loss_after_the_tool_ran_is_never_retried(
+    manager, isolated_local_accounts, monkeypatch, session
+):
+    principal = isolated_local_accounts["principals"]["operator"]
+    created = create(manager, principal)
+    real, calls = manager.gateway.host, []
+
+    class Host:
+        def invoke_admitted(self, handle):
+            calls.append(handle.request.call_id)
+            return real.invoke_admitted(handle)
+
+    manager.gateway.host = Host()
+    record, lost = manager._record, []
+
+    def outage(identity, event_type, payload, **changes):
+        if event_type == "TOOL_SUCCEEDED" and not lost:
+            lost.append(payload["call_id"])
+            raise DatabaseUnavailable()
+        return record(identity, event_type, payload, **changes)
+
+    monkeypatch.setattr(manager, "_record", outage)
+    with pytest.raises(DatabaseUnavailable):
+        manager.run(created.id)
+    assert len(calls) == 1 and str(calls[0]) == lost[0]
+    detail = manager.detail(created.id)
+    assert detail.status == "RUNNING"
+    assert len(started(detail, lost[0])) == 1
+    assert not any(
+        e.event_type in {"TOOL_SUCCEEDED", "TOOL_FAILED"}
+        and str(e.invocation_id) == lost[0]
+        for e in detail.events
+    )
+    with pytest.raises(SessionError):
+        manager.run(created.id)
+    run = session.get(AgentSession, created.id)
+    run.started_at = datetime.now(UTC) - timedelta(seconds=100)
+    session.get(SessionControl, run.id).segment_started_at = run.started_at
+    session.commit()
+    recovered = manager.recover(created.id)
+    assert recovered.status == "FAILED" and recovered.stop_reason == "RUN_INTERRUPTED"
+    failure = next(e for e in recovered.events if e.event_type == "SESSION_FAILED")
+    assert failure.payload["pending_tool_outcome"] == "UNKNOWN"
+    assert failure.payload["automatically_retried"] is False
+    assert len(calls) == 1
+    assert len(started(recovered, lost[0])) == 1
+
+
+def recovered_before_start(manager, monkeypatch, identity):
+    """An operator recovers the session (it looks stuck) after the gateway has
+    admitted a call but before it records the dispatch start."""
+    start, calls = manager.gateway._start_dispatch, []
+
+    class Host:
+        def invoke_admitted(self, handle):
+            calls.append(handle)
+            raise AssertionError("worker must not be reached")
+
+    def recover_then_start(*args, **kwargs):
+        with manager.database.session() as session, session.begin():
+            current = session.get(AgentSession, identity, with_for_update=True)
+            current.started_at = datetime.now(UTC) - timedelta(seconds=100)
+            session.get(
+                SessionControl, identity
+            ).segment_started_at = current.started_at
+        manager.recover(identity)
+        return start(*args, **kwargs)
+
+    manager.gateway.host = Host()
+    monkeypatch.setattr(manager.gateway, "_start_dispatch", recover_then_start)
+    return calls
+
+
+def test_session_recovered_before_dispatch_start_never_reaches_the_worker(
+    manager, isolated_local_accounts, monkeypatch
+):
+    principal = isolated_local_accounts["principals"]["operator"]
+    identity = create(manager, principal).id
+    calls = recovered_before_start(manager, monkeypatch, identity)
+    with pytest.raises(SessionError):
+        manager.run(identity)
+    detail = manager.detail(identity)
+    assert not calls and not started(detail)
+    assert detail.status == "FAILED" and detail.stop_reason == "RUN_INTERRUPTED"
+    # The recovery record conservatively says the pending outcome is UNKNOWN.
+    failure = next(e for e in detail.events if e.event_type == "SESSION_FAILED")
+    assert failure.payload["pending_tool_outcome"] == "UNKNOWN"
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="Finding BND-1: the gateway's NOT_EXECUTED refusal is not recorded once "
+    "the session has left RUNNING, and run() surfaces a raw SessionError.",
+)
+def test_refusal_after_recovery_is_recorded_as_not_executed(
+    manager, isolated_local_accounts, monkeypatch
+):
+    principal = isolated_local_accounts["principals"]["operator"]
+    identity = create(manager, principal).id
+    recovered_before_start(manager, monkeypatch, identity)
+    manager.run(identity)
+    failed = [
+        e for e in manager.detail(identity).events if e.event_type == "TOOL_FAILED"
+    ]
+    assert failed and failed[0].payload["outcome"] == "NOT_EXECUTED"
+    assert failed[0].payload["reason"] == "GATEWAY_SESSION_NOT_RUNNING"
