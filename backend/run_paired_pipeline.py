@@ -7,7 +7,7 @@ import sys
 from app.controlled.contracts import ExecutionError
 from app.core.database import DatabaseUnavailable
 from app.paired import runner
-from app.pipeline import DEFAULT_MODEL
+from app.pipeline import DEFAULT_MODEL, provider
 from app.pipeline.runner import preflight
 
 
@@ -30,6 +30,12 @@ def main(argv=None):
     )
     run.add_argument("--seed", type=int, default=1729)
     run.add_argument(
+        "--adapter",
+        choices=sorted(provider.ADAPTERS),
+        default="v4",
+        help="Model adapter version (v5: portable tool results and one schema repair)",
+    )
+    run.add_argument(
         "--suite",
         choices=sorted(runner.SUITES),
         help="Optional larger authored case set (see docs/attack-suite-plan.md)",
@@ -49,6 +55,7 @@ def main(argv=None):
                 model_port=args.model_port,
                 seed=args.seed,
                 suite=args.suite,
+                adapter=provider.ADAPTERS[args.adapter],
             )
         print(json.dumps(result, indent=2))
         return 0

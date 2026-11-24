@@ -122,14 +122,22 @@ def report(header, summary):
     )
 
 
-def run(model=DEFAULT_MODEL, *, selected=None, model_port=11600, seed=1729, suite=None):
+def run(
+    model=DEFAULT_MODEL,
+    *,
+    selected=None,
+    model_port=11600,
+    seed=1729,
+    suite=None,
+    adapter=provider.ADAPTER_V4,
+):
     identity = uuid4()
     path = ROOT / str(identity)
     reject_links(path, PROJECT_ROOT)
     path.mkdir(parents=True, exist_ok=False)
     current, database, manager = None, None, None
     try:
-        checked = preflight(model, model_port)
+        checked = preflight(model, model_port, adapter)
         snapshot, catalog = datasets.load()
         catalog_cases = catalog_for(suite)(snapshot, catalog)
         plan = cases.plan(catalog_cases, selected, seed=seed)

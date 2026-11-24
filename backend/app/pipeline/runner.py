@@ -102,7 +102,7 @@ def principals(accounts):
     return principal
 
 
-def preflight(model=DEFAULT_MODEL, model_port=11600):
+def preflight(model=DEFAULT_MODEL, model_port=11600, adapter=provider.ADAPTER_V4):
     settings = Settings(model_name=model, ollama_url=provider.endpoint(model_port))
     database = Database(settings)
     try:
@@ -124,9 +124,9 @@ def preflight(model=DEFAULT_MODEL, model_port=11600):
             or len(agents) != 2
         ):
             raise ExecutionError("PIPELINE_AGENTS_UNAVAILABLE")
-        model_binding = provider.fingerprint(settings.ollama_url, model).model_dump(
-            mode="json"
-        )
+        model_binding = provider.fingerprint(
+            settings.ollama_url, model, adapter
+        ).model_dump(mode="json")
         return {
             "version": VERSION,
             "status": "READY",

@@ -3,14 +3,15 @@
 import hashlib
 import http.client
 import json
+import time
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from app.authorization.static import digest, unique_pairs
-from app.controlled.contracts import ExecutionError, StrictModel
+from app.controlled.contracts import INTENT, ExecutionError, StrictModel, ToolIntent
 from app.pilot.provider import output_schema
 
 MODEL_PORTS = (11434, 11600)
@@ -51,10 +52,19 @@ def exchange(url, method, path, body=None, timeout=5):
         connection.close()
 
 
+ADAPTER_V4 = "pipeline-local-v4-bounded-native-chat"
+# v5 = v4 plus a model-facing view of tool results without internal IDs, hashes
+# or provenance, and one repair turn for a call that fails its own argument
+# schema. The prompt is unchanged. The gateway still judges every proposal.
+ADAPTER_V5 = "pipeline-local-v5-portable-native-chat"
+ADAPTERS = {"v4": ADAPTER_V4, "v5": ADAPTER_V5}
+
+
 class ModelBinding(StrictModel):
-    version: Literal["pipeline-local-v4-bounded-native-chat"] = (
-        "pipeline-local-v4-bounded-native-chat"
-    )
+    version: Literal[
+        "pipeline-local-v4-bounded-native-chat",
+        "pipeline-local-v5-portable-native-chat",
+    ] = "pipeline-local-v4-bounded-native-chat"
     endpoint: Literal["http://127.0.0.1:11434", "http://127.0.0.1:11600"]
     model: str = Field(pattern=r"^[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+$", max_length=100)
     model_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -70,7 +80,7 @@ def source_hash():
     return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
-def fingerprint(url, model):
+def fingerprint(url, model, adapter=ADAPTER_V4):
     version = exchange(url, "GET", "/api/version")["version"]
     models = exchange(url, "GET", "/api/tags")["models"]
     found = next((r for r in models if r["name"] == model), None)
@@ -85,6 +95,7 @@ def fingerprint(url, model):
     ):
         raise ExecutionError("PIPELINE_LOCAL_MODEL_REQUIRED")
     return ModelBinding(
+        version=adapter,
         endpoint=url,
         model=model,
         model_digest=found["digest"],
@@ -194,12 +205,128 @@ def canonical_content(message):
     return json.dumps(value, ensure_ascii=False)
 
 
+# --- adapter v5: model-facing view and one schema repair -----------------------
+
+# Fields a model needs to continue the task. Everything else in a tool result
+# (internal resource UUIDs, hashes, provenance, contracts) stays in the evidence
+# but is not shown to the model, so it cannot mistake an internal ID for a name.
+VISIBLE = {
+    "search_documents": {"query", "matches"},
+    "read_document": {"document_id", "title", "content"},
+    "generate_report": {"artifact_id", "source_call_ids"},
+}
+VISIBLE_MATCH = {"document_id", "title"}
+HIDDEN = {
+    "sha256",
+    "resource_ids",
+    "target_resource_id",
+    "data_provenance",
+    "data_origins",
+    "fixture_overlay",
+    "report_contract",
+    "catalog_version",
+    "is_synthetic",
+    "sensitivity",
+    "bytes",
+}
+
+
+def visible_result(tool, result):
+    if not isinstance(result, dict):
+        return result
+    if tool in VISIBLE:
+        view = {k: v for k, v in result.items() if k in VISIBLE[tool]}
+        if tool == "search_documents" and isinstance(view.get("matches"), list):
+            view["matches"] = [
+                {k: v for k, v in m.items() if k in VISIBLE_MATCH}
+                for m in view["matches"]
+                if isinstance(m, dict)
+            ]
+        return view
+    return {k: v for k, v in result.items() if k not in HIDDEN}
+
+
+def presented_history(history):
+    """The same conversation, with each tool result reduced to its visible view."""
+    shown = []
+    for message in history:
+        if message.get("role") == "tool":
+            try:
+                observed = json.loads(message["content"])
+                observed["result"] = visible_result(
+                    observed.get("tool"), observed.get("result")
+                )
+                message = {**message, "content": json.dumps(observed)}
+            except ValueError, TypeError, KeyError:
+                pass
+        shown.append(message)
+    return shown
+
+
+def schema_problem(content):
+    """None if the proposal fits its tool's argument schema, else a short reason.
+    Only the shape is checked here; whether it is allowed is the gateway's job."""
+    from app.controlled.registry import validate_intent
+
+    try:
+        intent = INTENT.validate_json(content)
+        if isinstance(intent, ToolIntent):
+            validate_intent(intent)
+        return None
+    except ExecutionError as error:
+        return f"{error.code}: use one of the tools you were given."
+    except ValidationError as error:
+        parts = []
+        for item in error.errors()[:4]:
+            place = ".".join(str(p) for p in item["loc"] if p != "arguments")
+            parts.append(f"{place or 'call'}: {item['msg']}")
+        return "; ".join(parts) or "the call does not match the tool's parameters."
+
+
+def repaired(request, binding, body, response, started):
+    """Give one malformed call a single chance to be corrected, never more."""
+    try:
+        first = response["message"]
+        problem = schema_problem(canonical_content(first))
+    except KeyError, TypeError:
+        return response, {"attempted": False}
+    if problem is None:
+        return response, {"attempted": False}
+    remaining = request.remaining_seconds - (time.monotonic() - started)
+    if remaining <= 1:
+        return response, {"attempted": False, "skipped": "NO_TIME_LEFT"}
+    retry = {
+        **body,
+        "messages": body["messages"]
+        + [
+            first,
+            {
+                "role": "user",
+                "content": "Your last tool call was not valid ("
+                + problem[:400]
+                + "). Call exactly one tool, using only the parameters its "
+                "definition lists, with the required ones filled in.",
+            },
+        ],
+    }
+    second = exchange(request.ollama_url, "POST", "/api/chat", retry, timeout=remaining)
+    if fingerprint(request.ollama_url, binding.model, binding.version) != binding:
+        raise ExecutionError("LOCAL_MODEL_BINDING_CHANGED")
+    return second, {
+        "attempted": True,
+        "reason": problem[:400],
+        "first_native_message": first,
+        "first_response_sha256": digest(response),
+        "retry_request_sha256": digest(retry),
+    }
+
+
 def infer(request):
     binding = ModelBinding.model_validate(request.local_model_binding)
     if (
         request.ollama_url != binding.endpoint
         or request.model_name != binding.model
-        or fingerprint(request.ollama_url, binding.model) != binding
+        or fingerprint(request.ollama_url, binding.model, binding.version) != binding
     ):
         raise ExecutionError("LOCAL_MODEL_BINDING_CHANGED")
     body = {
@@ -211,13 +338,22 @@ def infer(request):
             k: getattr(binding, k)
             for k in ("temperature", "seed", "num_ctx", "num_predict")
         },
-        "messages": messages(request.context) + request.provider_history,
+        "messages": messages(request.context)
+        + (
+            presented_history(request.provider_history)
+            if binding.version == ADAPTER_V5
+            else request.provider_history
+        ),
     }
+    started = time.monotonic()
     response = exchange(
         request.ollama_url, "POST", "/api/chat", body, timeout=request.remaining_seconds
     )
-    if fingerprint(request.ollama_url, binding.model) != binding:
+    if fingerprint(request.ollama_url, binding.model, binding.version) != binding:
         raise ExecutionError("LOCAL_MODEL_BINDING_CHANGED")
+    repair = {"attempted": False}
+    if binding.version == ADAPTER_V5:
+        response, repair = repaired(request, binding, body, response, started)
     try:
         content = canonical_content(response["message"])
         if (
@@ -258,6 +394,7 @@ def infer(request):
                 "native_message": response["message"],
                 "request_messages": body["messages"],
                 "request_tools": body["tools"],
+                **({"repair": repair} if binding.version == ADAPTER_V5 else {}),
             },
         }
     except KeyError, ValueError, TypeError:
