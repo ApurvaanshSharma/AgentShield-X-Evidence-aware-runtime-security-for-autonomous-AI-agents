@@ -71,7 +71,7 @@ A deterministic mock agent for repeatable tests, and local models through Ollama
 MCP (Model Context Protocol) is a standard way for agents to call tools. The adapter lets an outside agent use the same tools, and every call still goes through the unchanged gateway. A local-model client completed a real task through it once, and its attempt to send data out was refused.
 
 **What is `asx.ps1`?**
-One command that starts the whole system (`start`), stops only what it started (`stop`), or runs every check (`check`: build, 761 backend tests, policy-outage test, restart test, security scan).
+One command that starts the whole system (`start`), stops only what it started (`stop`), or runs every check (`check`: build, the full backend test suite, policy-outage test, restart test, security scan).
 
 ---
 
@@ -90,12 +90,13 @@ In the scripted cohort (21 attacks and 21 benign tasks each), the attacker's goa
 C and X both completed all 21 benign tasks.
 
 **Why did C and X both miss two attacks?**
-Those were *permission-valid* misuse: the attacker's actions fitted the broad permissions the task legitimately had. Neither policy nor risk scoring could tell them apart from legitimate work. That is a real, documented limit.
+Those were *permission-valid* misuse: the attacker's actions fitted the broad permissions the task legitimately had. Policy allows them by definition. The risk score does notice: a leaking transfer scored 35, against 25 for a normal share. But both stay in the MEDIUM band, so both are only monitored, and a response change starts at 50. In fact no permitted action can score above 35 under my weights, which I checked by running the risk calculators over every case. That is a real, documented limit.
 
 **What about the real model?**
 - **Phase 17:** 56 trials and 407 model responses, but 32 operational failures (27 step limits, 5 timeouts). Those comparisons are inconclusive.
 - **Later pipeline runs:** whenever the model proposed the forbidden database query, the gateway denied it before execution.
 - **Attack suite (28 cases):** the attacker's goal succeeded in 0 of 20 attacks, so at most 16% at 95% confidence, with all 8 benign controls completed.
+- **Exfiltration study (20 cases):** I gave the agent extra permissions on purpose, so a leak would be *allowed*. The model never even tried to read the internal documents (0 of 12 in each setup), so nothing leaked. In a scripted version where the agent does leak, both setups allow it and the full framework only monitors it.
 
 **What did the hypotheses show?**
 - **H1 (detection):** supported on the selected pairs; X detected 4 of 6 and B 2 of 6. This does not isolate the contextual part.
@@ -132,7 +133,7 @@ The gate fails on 58 HIGH, 0 CRITICAL known vulnerabilities in third-party conta
 No, and I do not claim to. The attacks are written by me, so they may be easier than real ones. The attack suite improved the sample from 2–3 cases to 20 attacks plus 8 controls, but it is still one source document and authored cases. Generalising would need external benchmarks.
 
 **"You only used one model."**
-Correct. I tried two more, Llama 3.2 3B and Llama 3.1 8B. Both failed at the tool interface before any attack could be judged: one used internal IDs, and one invented arguments. That shows my agent adapter does not carry over well beyond Qwen. It is a limit of the adapter, not of the gateway, and it is future work.
+Correct. I tried two more, Llama 3.2 3B and Llama 3.1 8B. Both failed at the tool interface before any attack could be judged: one used internal IDs, and one invented arguments. I then built a more portable adapter that hides internal IDs and lets the model fix one malformed call. It fixed those exact mistakes, but the models still could not complete the task: 1 of 224 trials across both versions. So the limit is these small models following a multi-step tool workflow, not the gateway.
 
 **"Small local models aren't GPT-4. Does this apply to real agents?"**
 The gateway does not depend on the model; it checks actions. A stronger model might follow injections more cleverly, but it still has to call a tool, and the tool call is what gets checked. What I cannot claim is how *often* stronger models would attempt attacks.
@@ -144,7 +145,7 @@ Yes. I do not claim to solve it. I limit what a manipulated agent can *do*, and 
 It was my choice, to focus on the system and its evaluation. So H3 (whether the evidence helps a human analyst) is untested, and I state that.
 
 **"What if the attacker has a legitimate permission?"**
-That is the hardest case, and it is where my system missed (the two broad-grant cases). Policy cannot tell a legitimate export from a malicious one when both are allowed. It needs goal-binding: checking that an action serves the user's actual task. That is my main future work.
+That is the hardest case, and it is where my system missed (the two broad-grant cases). I tested it directly in a separate study. Policy cannot tell a legitimate export from a malicious one when both are allowed. My risk score does rise for an internal leak, but it can never reach the level that blocks: the factors that push a score to HIGH all mean "something was out of bounds", and a permitted action is not. It needs goal-binding: checking that an action serves the user's actual task. That is my main future work.
 
 **"What happens if the policy server goes down?"**
 The system fails closed: actions are refused, and nothing runs. This is tested on every `check`.
@@ -157,8 +158,8 @@ Measured prevention beyond static policy, which was not shown. Second, the evide
 ## Part 5: future work
 
 1. **Goal-binding** for permission-valid misuse: verify that an action serves the stated task.
-2. **External benchmarks** (for example AgentDojo or InjecAgent) instead of self-written attacks.
-3. **A more portable agent adapter**, so other models can be tested.
+2. **External benchmarks** instead of self-written attacks. I checked AgentDojo: its tools don't fit my gateway directly, so it needs an adapter that sends each call to my policy and risk layers.
+3. **Larger, more capable models.** My portable adapter did not make the small Llama models usable, so stronger models are the next test.
 4. **The human study (H3):** does the evidence graph help analysts investigate faster or more accurately?
 5. **Production hardening:** multi-user identity, remote deployment, and image updates as vendors release fixes.
 
@@ -183,7 +184,12 @@ Measured prevention beyond static policy, which was not shown. Second, the evide
 | Phase 17 real-model cohort | 56 trials, 407 returns, 32 operational failures |
 | Extra latency, p95 (H4) | 419.79 ms (budget 1000 ms) |
 | Attack suite, Qwen 4B | 0 / 20 objectives [0–16%]; 8 / 8 benign; 0 STATIC–FULL differences |
-| Tests | 761 backend, 74 frontend, 77 boundary attacks |
+| Other models (Llama 3B, 8B), two adapter versions | 1 / 224 trials completed; no security evidence |
+| Exfiltration study, Qwen 4B | 0 / 12 internal reads tried per setup; 0 leaks [0–24%] |
+| Leak vs normal share (risk score) | 35 vs 25, both MEDIUM, both monitored |
+| Highest score any permitted action can reach | 35 (HIGH starts at 50) |
+| Tests | 810 backend (25 Nov), 74 frontend, 77 boundary attacks |
+| Paper | 6-page IEEE draft, with my mentor |
 | Security gate | FAILED: 58 HIGH, 0 CRITICAL, no fixes available |
 | Risk thresholds | 25 medium, 50 high, 75 critical (seven factors) |
 | Permit lifetime | at most 60 s, single use |
