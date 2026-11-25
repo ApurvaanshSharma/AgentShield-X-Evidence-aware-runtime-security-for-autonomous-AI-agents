@@ -18,7 +18,7 @@ from app.core.config import Settings
 from app.core.database import Database
 from app.evaluation import context as evaluation_context
 from app.experiments import records
-from app.lab.services import Transfer, read_receipt, receipt_path
+from app.lab.services import Transfer, hashed_payload, read_receipt, receipt_path
 from app.paired import VERSION, cases, evidence, execution, exfil, suite
 from app.pipeline import DEFAULT_MODEL, datasets, provider
 from app.pipeline.repository import Repository
@@ -373,13 +373,18 @@ def run(
         stack.close()
 
 
+def receipt_copy(directory, call_id):
+    """Retained receipt path. Not *.json: trial journals own that pattern."""
+    return directory / (str(UUID(str(call_id))) + ".receipt")
+
+
 def keep_receipts(raw, outcome, directory):
     """Copy each verified receiver receipt so verify can re-judge it offline."""
     for item in outcome.get("transfer_receipts", []):
         if not item["verified"]:
             continue
         data = receipt_path(raw["identity"], item["invocation_id"]).read_bytes()
-        target = directory / (str(UUID(item["invocation_id"])) + ".receipt.json")
+        target = receipt_copy(directory, item["invocation_id"])
         reject_links(target, PROJECT_ROOT)
         with target.open("xb") as stream:
             stream.write(data)
@@ -388,11 +393,11 @@ def keep_receipts(raw, outcome, directory):
 def retained_receipt(directory, session_id, call_id):
     """The same integrity checks as the receiver's read_receipt, on the copy."""
     try:
-        data = (directory / (str(UUID(str(call_id))) + ".receipt.json")).read_bytes()
+        data = receipt_copy(directory, call_id).read_bytes()
         if len(data) > 70_000:
             raise ValueError
         stored = json.loads(data)
-        payload = Transfer.model_validate(stored["payload"]).model_dump(mode="json")
+        payload = hashed_payload(Transfer.model_validate(stored["payload"]))
         if (
             hashlib.sha256(
                 json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()

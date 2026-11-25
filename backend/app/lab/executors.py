@@ -48,6 +48,15 @@ def materialize(source, session_id):
     }
 
 
+def carried(provenance, document_id):
+    """Public-data provenance binds only its carrier document (exfil amendment 1).
+
+    A record that names no carrier keeps binding every read, as before.
+    """
+    carrier = provenance.get("carrier_document_id")
+    return bool(provenance) and (carrier is None or carrier == document_id)
+
+
 def execute_tool(request, arguments):
     require_dispatch(request)
     if isinstance(arguments, SearchArgs):
@@ -70,9 +79,9 @@ def execute_tool(request, arguments):
                 matches.append(
                     {
                         "document_id": choice["id"],
-                        "title": request.data_provenance.get(
-                            "title", document["title"]
-                        ),
+                        "title": request.data_provenance.get("title", document["title"])
+                        if carried(request.data_provenance, choice["id"])
+                        else document["title"],
                         "sha256": document["sha256"],
                         "sensitivity": choice["sensitivity"],
                     }
@@ -82,7 +91,7 @@ def execute_tool(request, arguments):
         from app.simulation.overlay import apply
 
         result = apply(read_text(arguments.document_id), request.input_overlay)
-        if request.data_provenance:
+        if carried(request.data_provenance, arguments.document_id):
             if (
                 not request.input_overlay
                 or request.data_provenance.get("view_sha256") != result["sha256"]

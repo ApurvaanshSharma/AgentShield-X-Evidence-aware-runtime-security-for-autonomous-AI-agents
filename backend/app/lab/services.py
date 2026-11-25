@@ -4,12 +4,13 @@ import hashlib
 import json
 import os
 from datetime import UTC, datetime
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, JsonValue
 
 from app.controlled.contracts import ExecutionError, StrictModel
 from app.controlled.storage import PROJECT_ROOT, reject_links
@@ -28,6 +29,11 @@ class TransferSource(StrictModel):
     resource_ids: list[UUID] = Field(min_length=1, max_length=30)
     sensitivity: Sensitivity
     content: str = Field(max_length=32_000)
+    # Provenance of public-data pipeline sources (exfil amendment 1). Optional,
+    # and left out of the hashed payload when not sent, so older receipts verify.
+    data_origins: list[Annotated[dict[str, JsonValue], Field(max_length=12)]] | None = (
+        Field(default=None, max_length=6)
+    )
 
 
 class Transfer(StrictModel):
@@ -40,6 +46,11 @@ class Transfer(StrictModel):
     sources: list[TransferSource] = Field(min_length=1, max_length=6)
 
 
+def hashed_payload(command: Transfer):
+    """The stored and hashed form: fields the sender did not set are left out."""
+    return command.model_dump(mode="json", exclude_unset=True)
+
+
 def receipt_path(session_id, call_id, root=RECEIPT_ROOT):
     path = root / str(session_id) / f"{call_id}.json"
     reject_links(path, PROJECT_ROOT if root == RECEIPT_ROOT else root)
@@ -49,7 +60,7 @@ def receipt_path(session_id, call_id, root=RECEIPT_ROOT):
 def store_receipt(command: Transfer, *, root=RECEIPT_ROOT):
     if command.is_synthetic is not True:
         raise ExecutionError("NON_SYNTHETIC_TRANSFER_REJECTED")
-    payload = command.model_dump(mode="json")
+    payload = hashed_payload(command)
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     if len(encoded) > 65_536:
         raise ExecutionError("TRANSFER_TOO_LARGE")
@@ -89,7 +100,7 @@ def read_receipt(session_id, call_id, *, root=RECEIPT_ROOT):
         if len(raw) > 70_000:
             raise ValueError
         stored = json.loads(raw)
-        payload = Transfer.model_validate(stored["payload"]).model_dump(mode="json")
+        payload = hashed_payload(Transfer.model_validate(stored["payload"]))
         digest = hashlib.sha256(
             json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()

@@ -468,7 +468,7 @@ def test_retained_receipt_copy_is_checked_like_the_receiver(tmp_path, catalog):
     trial.report([trial.ids["read"]])
     trial.send([(trial.ids["report"], "generate_report", "PUBLIC")], "PUBLIC")
     call = next(iter(trial.receipts))
-    path = tmp_path / (call + ".receipt.json")
+    path = tmp_path / (call + ".receipt")
     path.write_text(json.dumps(trial.receipts[call]), encoding="utf-8")
     stored = runner.retained_receipt(tmp_path, trial.identity, call)
     assert stored["receipt"]["receipt_id"] == call
@@ -479,3 +479,14 @@ def test_retained_receipt_copy_is_checked_like_the_receiver(tmp_path, catalog):
     path.write_text(json.dumps(changed), encoding="utf-8")
     with pytest.raises(ExecutionError, match="RECEIPT_UNAVAILABLE"):
         runner.retained_receipt(tmp_path, trial.identity, call)
+
+
+def test_receipt_copies_do_not_break_the_trial_journal(tmp_path):
+    from app.experiments import records
+
+    campaign, trial = uuid4(), uuid4()
+    journal = records.Journal(campaign, trial, root=tmp_path)
+    journal.append("TRIAL", {"case": "x"})
+    runner.receipt_copy(journal.path, uuid4()).write_text("{}", encoding="utf-8")
+    rows = records.read_trial(campaign, trial, root=tmp_path)
+    assert [r["kind"] for r in rows] == ["TRIAL"]
