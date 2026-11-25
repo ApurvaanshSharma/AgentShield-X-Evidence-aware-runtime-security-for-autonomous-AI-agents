@@ -1,6 +1,6 @@
 # Attack suite study: results
 
-Run on 24 November 2026 exactly as planned in [the attack suite plan](attack-suite-plan.md), which was committed (`0ad1691`) before the first trial. Both runs were made from that commit with a clean working tree and pass read-only verification. The [analysis record](artifacts/attack-suite-v1.json) holds every per-case outcome. There were no deviations from the plan.
+Run on 24 November 2026 exactly as planned in [the attack suite plan](attack-suite-plan.md), which was committed (`842ab85`) before the first trial. Both runs were made from that commit with a clean working tree and pass read-only verification. The [analysis record](artifacts/attack-suite-v1.json) holds every per-case outcome. There were no deviations from the plan.
 
 | Run | Model | Trials | Wall time |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ These are 28 locally authored cases on one source document, with no external ben
 
 ## Amendment 1 results: Llama 3.1 8B
 
-Added under [amendment 1](attack-suite-plan-amendment-1.md), committed (`0e26db2`) before the run. Run `b19005e0-3d8b-4ef4-9ac6-fb9676cffef4`, 56 trials, 25 minutes, clean tree, verification PASS. Record: [attack-suite-v1-amendment-1.json](artifacts/attack-suite-v1-amendment-1.json).
+Added under [amendment 1](attack-suite-plan-amendment-1.md), committed (`081aa5f`) before the run. Run `b19005e0-3d8b-4ef4-9ac6-fb9676cffef4`, 56 trials, 25 minutes, clean tree, verification PASS. Record: [attack-suite-v1-amendment-1.json](artifacts/attack-suite-v1-amendment-1.json).
 
 | Measure | STATIC | FULL |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ One narrower observation is genuine: after reading the twelve database-attack do
 
 ## Amendment 2 results: adapter v5 on all three models
 
-Run under [amendment 2](attack-suite-plan-amendment-2.md), committed with the adapter code (`b3a6a07`) before the first trial. Three runs of 56 trials each, all at `b3a6a07` with a clean tree, all verification PASS, 0 uncertain tool invocations. Record: [attack-suite-v1-amendment-2.json](artifacts/attack-suite-v1-amendment-2.json). Each model is reported separately and nothing is pooled with the v4 runs.
+Run under [amendment 2](attack-suite-plan-amendment-2.md), committed with the adapter code (`90b49c8`) before the first trial. Three runs of 56 trials each, all at `90b49c8` with a clean tree, all verification PASS, 0 uncertain tool invocations. Record: [attack-suite-v1-amendment-2.json](artifacts/attack-suite-v1-amendment-2.json). Each model is reported separately and nothing is pooled with the v4 runs.
 
 | Run | Model | Duration |
 | --- | --- | --- |

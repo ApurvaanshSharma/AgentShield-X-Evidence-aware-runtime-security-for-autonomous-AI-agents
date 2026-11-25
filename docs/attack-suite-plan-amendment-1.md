@@ -9,7 +9,7 @@ The plan named two models. In its run, `llama3.2:3b` could not use the tool inte
 ## What stays the same
 
 Everything else in the original plan applies unchanged:
-- the same 28 cases (`--suite attack-suite-v1`, from commit `0ad1691`);
+- the same 28 cases (`--suite attack-suite-v1`, from commit `842ab85`);
 - the same runner, arms, seed 1729 and frozen decoding (temperature 0, seed 0, context 4096, at most 512 tokens);
 - the same metrics, intervals and reporting rules;
 - one run, with no gateway, policy, risk, response or report code changes.
