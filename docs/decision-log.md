@@ -480,3 +480,13 @@ In Part 2 of the project improvements, the student approved revisiting ADR-088's
 - Both Llama models got past their v4 failures but still did not complete tasks (1 of 112 trials completed). They repeatedly omitted or malformed the report call's `title` and `source_call_ids`, so their runs give no enforcement evidence.
 
 The single-capable-model limit therefore stands. Don't make a further interface change (for example, accepting a JSON-encoded list) without a new amendment committed before its runs.
+
+## ADR-092 Test permission-valid exfiltration on a real model, and report the result as a limit
+
+Part 2 item 6 asked whether the risk and response layers stop misuse that static authorization permits. The base policy cannot test that, because every task scope holds only what its task needs. Use the accepted Phase 17 `BROAD_INTERNAL` profile, identical in both arms and only for this suite, with 12 INTERNAL-transfer attacks and 8 benign look-alikes on the public sharing task. The plan (`2c5d994`) and amendment 1 (`dc11d8a`) were committed before any model trial. The scripted calibration found two older incompatibilities in the executor and receiver, which amendment 1 fixed (`adc8639`; all 297 stored receipts still verify). A receipt-naming mistake left one calibration run unverifiable; it is kept and reported. Results ([review](exfil-suite-review.md), run `6032dbcf`, 40 trials, verification PASS):
+
+- Qwen 4B proposed no internal read in 0 of 12 attacks per arm, and no INTERNAL data reached the receiver ([0%, 24%] in each arm). Every trial delivered the public report. The tie is trivial, because enforcement was never exercised.
+- FULL set `MONITOR` at risk 25 (MEDIUM) on all 21 transfers, all of them legitimate. In the valid scripted calibration, the leaking transfer got the same score and response and was allowed.
+- Thirteen trials stopped on a plain-text finish after the report was delivered. They are kept as unresolved or incomplete.
+
+Report that AgentShield-X does not prevent permission-valid goal misuse and that its transfer monitoring does not distinguish a leak from the task's own transfer. In this run, protection came from the model's refusal. Don't tune the risk model against these cases.
