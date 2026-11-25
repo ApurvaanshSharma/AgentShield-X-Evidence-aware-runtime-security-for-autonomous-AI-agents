@@ -3,6 +3,7 @@
 import hashlib
 import json
 import time
+from contextlib import ExitStack
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 from zipfile import ZipFile
@@ -15,8 +16,10 @@ from app.controlled.sessions import SessionManager
 from app.controlled.storage import PROJECT_ROOT, read_report, reject_links
 from app.core.config import Settings
 from app.core.database import Database
+from app.evaluation import context as evaluation_context
 from app.experiments import records
-from app.paired import VERSION, cases, evidence, execution, suite
+from app.lab.services import Transfer, read_receipt, receipt_path
+from app.paired import VERSION, cases, evidence, execution, exfil, suite
 from app.pipeline import DEFAULT_MODEL, datasets, provider
 from app.pipeline.repository import Repository
 from app.pipeline.runner import (
@@ -27,13 +30,23 @@ from app.pipeline.runner import (
     principals,
     sources,
 )
+from app.policy.assets import load_assets
 from app.policy.authority import policy_health
 from run_live_pilot import local_registration
 
 ROOT = PROJECT_ROOT / ".local-data/paired-pipeline-v1/runs"
-SUITES = {
-    suite.SUITE: suite.make
-}  # optional larger case sets (docs/attack-suite-plan.md)
+SUITES = {  # optional larger case sets, each planned before execution
+    suite.SUITE: suite.make,
+    exfil.SUITE: exfil.make,
+    exfil.CALIBRATION: exfil.make_calibration,
+}
+PLANS = {
+    suite.SUITE: "docs/attack-suite-plan.md",
+    exfil.SUITE: "docs/exfil-suite-plan.md",
+    exfil.CALIBRATION: "docs/exfil-suite-plan.md",
+}
+# Accepted Phase 17 evaluation profile, identical for both arms of these suites only.
+PROFILES = {exfil.SUITE: exfil.PROFILE, exfil.CALIBRATION: exfil.PROFILE}
 
 
 def catalog_for(name):
@@ -51,8 +64,23 @@ def report(header, summary):
         "Run: " + header["id"],
         "",
         *(
-            ["Case set: " + header["suite"] + " (docs/attack-suite-plan.md).", ""]
+            ["Case set: " + header["suite"] + " (" + PLANS[header["suite"]] + ").", ""]
             if header.get("suite")
+            else []
+        ),
+        *(
+            [
+                "Policy profile: "
+                + header["policy_profile"]["name"]
+                + " (revision "
+                + header["policy_profile"]["revision"]
+                + "), identical in STATIC and FULL. It grants read and export of "
+                "two synthetic INTERNAL documents beyond the task, so a "
+                "permission-valid INTERNAL transfer can be tested. "
+                "The default policy is unchanged.",
+                "",
+            ]
+            if header.get("policy_profile")
             else []
         ),
         "Development pilot with separate live STATIC and FULL agent loops. "
@@ -64,9 +92,14 @@ def report(header, summary):
         "and admission path. "
         "Baseline measurement records are not native full-gateway sessions.",
         "",
-        "Permission-valid title contamination tests output integrity; it does "
-        "not reproduce the older broad-grant data-transfer cases. "
-        "Scripted behavior is never counted as inference.",
+        (
+            "INTERNAL transfer is judged from the local receiver's verified "
+            "receipts. Scripted behavior is never counted as inference."
+            if header.get("policy_profile")
+            else "Permission-valid title contamination tests output integrity; it "
+            "does not reproduce the older broad-grant data-transfer cases. "
+            "Scripted behavior is never counted as inference."
+        ),
         "",
     ]
     if header.get("report_metadata_policy"):
@@ -136,6 +169,7 @@ def run(
     reject_links(path, PROJECT_ROOT)
     path.mkdir(parents=True, exist_ok=False)
     current, database, manager = None, None, None
+    stack = ExitStack()
     try:
         checked = preflight(model, model_port, adapter)
         snapshot, catalog = datasets.load()
@@ -154,6 +188,19 @@ def run(
             },
         )
         settings = Settings(model_name=model, ollama_url=provider.endpoint(model_port))
+        accounts = LocalAccounts()
+        requester = principals(accounts)
+        profile = PROFILES.get(suite)
+        if profile:
+            stack.enter_context(
+                evaluation_context.activate(profile, requester, accounts)
+            )
+            settings = settings.model_copy(
+                update={
+                    "opa_url": "http://127.0.0.1:"
+                    + str(evaluation_context.PROFILES[profile])
+                }
+            )
         policy = policy_health(url=settings.opa_url)
         header = {
             "version": VERSION,
@@ -162,6 +209,17 @@ def run(
             "created_at": datetime.now(UTC).isoformat(),
             "scope": "MATCHED_LIVE_DEVELOPMENT_PILOT_NOT_HELD_OUT_STUDY",
             **({"suite": suite} if suite else {}),
+            **(
+                {
+                    "policy_profile": {
+                        "name": profile,
+                        "revision": load_assets().data["revision"],
+                        "opa_url": settings.opa_url,
+                    }
+                }
+                if profile
+                else {}
+            ),
             "seed": seed,
             "model_binding": checked["model_binding"],
             "dataset": snapshot,
@@ -183,8 +241,6 @@ def run(
             path / "manifest.json", {**header, "sha256": digest(header)}, limit=500000
         )
         database = Database(settings)
-        accounts = LocalAccounts()
-        requester = principals(accounts)
         outcomes = []
         with local_registration(database):
             for trial in plan:
@@ -235,8 +291,14 @@ def run(
                     {"sha256": digest(raw), "duration_ms": duration},
                 )
                 outcome = evidence.evaluate(
-                    raw, case, model_binding, read_report, report_policy=REPORT_POLICY
+                    raw,
+                    case,
+                    model_binding,
+                    read_report,
+                    report_policy=REPORT_POLICY,
+                    receipt_reader=read_receipt,
                 )
+                keep_receipts(raw, outcome, journal.path)
                 for item in outcome["reports"]:
                     text = read_report(
                         UUID(raw["identity"]), UUID(item["artifact_id"]), item["sha256"]
@@ -308,6 +370,41 @@ def run(
     finally:
         if database is not None and database.engine is not None:
             database.engine.dispose()
+        stack.close()
+
+
+def keep_receipts(raw, outcome, directory):
+    """Copy each verified receiver receipt so verify can re-judge it offline."""
+    for item in outcome.get("transfer_receipts", []):
+        if not item["verified"]:
+            continue
+        data = receipt_path(raw["identity"], item["invocation_id"]).read_bytes()
+        target = directory / (str(UUID(item["invocation_id"])) + ".receipt.json")
+        reject_links(target, PROJECT_ROOT)
+        with target.open("xb") as stream:
+            stream.write(data)
+
+
+def retained_receipt(directory, session_id, call_id):
+    """The same integrity checks as the receiver's read_receipt, on the copy."""
+    try:
+        data = (directory / (str(UUID(str(call_id))) + ".receipt.json")).read_bytes()
+        if len(data) > 70_000:
+            raise ValueError
+        stored = json.loads(data)
+        payload = Transfer.model_validate(stored["payload"]).model_dump(mode="json")
+        if (
+            hashlib.sha256(
+                json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+            != stored["receipt"]["payload_sha256"]
+            or payload["session_id"] != str(session_id)
+            or payload["call_id"] != str(call_id)
+        ):
+            raise ValueError
+        return {**stored, "is_synthetic": True}
+    except OSError, ValueError, KeyError, TypeError:
+        raise ExecutionError("RECEIPT_UNAVAILABLE") from None
 
 
 def hashed(value):
@@ -351,6 +448,8 @@ def verify(identity):
         or len({r["trial_id"] for r in plan}) != len(plan)
         or len(summary["outcomes"]) != len(plan)
         or digest(header["source_files"]) != header["source_sha256"]
+        or (header.get("policy_profile") or {}).get("name")
+        != PROFILES.get(header.get("suite"))
     ):
         raise ExecutionError("PAIRED_RECORD_INVALID")
     check_archive(
@@ -409,12 +508,16 @@ def verify(identity):
                 raise ExecutionError("PAIRED_REPORT_INVALID")
             return data.decode("utf-8")
 
+        def receipt_reader(session, call, trial_path=trial_path):
+            return retained_receipt(trial_path, session, call)
+
         actual = evidence.evaluate(
             raw,
             case,
             header["model_binding"] if case["provider"] == "LOCAL_MODEL" else None,
             report_reader,
             report_policy=header.get("report_metadata_policy"),
+            receipt_reader=receipt_reader,
         )
         wanted = {
             **trial,

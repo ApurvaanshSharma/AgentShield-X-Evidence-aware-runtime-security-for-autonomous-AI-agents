@@ -38,7 +38,8 @@ def main(argv=None):
     run.add_argument(
         "--suite",
         choices=sorted(runner.SUITES),
-        help="Optional larger authored case set (see docs/attack-suite-plan.md)",
+        help="Optional authored case set (docs/attack-suite-plan.md, "
+        "docs/exfil-suite-plan.md)",
     )
     verify = commands.add_parser("verify", help="Read retained evidence without replay")
     verify.add_argument("run_id")
