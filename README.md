@@ -23,7 +23,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 ## Current status (25 November 2026)
 
 - **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf); [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) covers later work.
-- **Phase 22 (demo and viva support) is in progress:** a [rehearsed demo script](docs/phase-22-demo-script.md) and [viva questions and answers](docs/phase-22-viva-qa.md) are done, written before the adapter v5 and exfiltration studies. A research paper is being planned ([Stage 2 plan](paper/stage-2-plan.md)).
+- **Phase 22 (demo and viva support) is in progress:** a [rehearsed demo script](docs/phase-22-demo-script.md) and [viva questions and answers](docs/phase-22-viva-qa.md) are done, written before the adapter v5 and exfiltration studies. A research paper based on this work is kept outside the repository.
 - **Native workspace:** API **0.21.0**, database schema **0010_mcp_budget** (apply once with `alembic upgrade head`; see [local startup](docs/local-startup.md)).
 - **Security release gate: FAILED.** The latest image scan finds 58 HIGH and zero CRITICAL findings under the 24 November advisory database, none with a fix available in this project's images. See the [image refresh](docs/image-refresh-review.md) and [runtime hardening](docs/runtime-hardening-review.md) reviews.
 - **Not claimed:** FULL-defense superiority over the static baseline, general LLM robustness, production readiness or hosted CI. Hypothesis H3 (the human investigation study) remains untested by the student's choice.

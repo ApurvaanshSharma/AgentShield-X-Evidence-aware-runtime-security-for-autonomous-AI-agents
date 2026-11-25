@@ -49,3 +49,6 @@ infra/docker/volumes/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Research paper drafts are kept locally, not in the repository.
+paper/
