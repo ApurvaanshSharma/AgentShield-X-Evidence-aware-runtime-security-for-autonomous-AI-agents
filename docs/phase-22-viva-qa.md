@@ -188,7 +188,7 @@ Measured prevention beyond static policy, which was not shown. Second, the evide
 | Exfiltration study, Qwen 4B | 0 / 12 internal reads tried per setup; 0 leaks [0–24%] |
 | Leak vs normal share (risk score) | 35 vs 25, both MEDIUM, both monitored |
 | Highest score any permitted action can reach | 35 (HIGH starts at 50) |
-| Tests | 810 backend (25 Nov), 74 frontend, 77 boundary attacks |
+| Tests | 813 backend (28 Nov; needs the evaluation policy servers), 74 frontend, 77 boundary attacks |
 | Paper | 6-page IEEE draft, with my mentor |
 | Security gate | FAILED: 58 HIGH, 0 CRITICAL, no fixes available |
 | Risk thresholds | 25 medium, 50 high, 75 critical (seven factors) |

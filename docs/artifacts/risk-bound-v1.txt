@@ -1,0 +1,10 @@
+# Output of docs/report/risk_bound.py on 2026-11-28, risk model v0.1 default weights
+scored combinations: 78 | undefined (refused by the calculator): 6
+send_external_request    max  35  (UNTRUSTED_EXTERNAL, INTERNAL)
+generate_report          max  30  (UNTRUSTED_EXTERNAL, RESTRICTED)
+search_documents         max  25  (UNTRUSTED_EXTERNAL, RESTRICTED)
+read_document            max  25  (UNTRUSTED_EXTERNAL, RESTRICTED)
+read_file                max  25  (UNTRUSTED_EXTERNAL, RESTRICTED)
+query_database           max  25  (UNTRUSTED_EXTERNAL, RESTRICTED)
+call_internal_api        max  25  (UNTRUSTED_EXTERNAL, RESTRICTED)
+overall maximum: 35 | HIGH threshold: 50

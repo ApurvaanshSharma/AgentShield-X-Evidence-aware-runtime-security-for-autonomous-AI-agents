@@ -13,7 +13,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 **Run it** (Windows, Docker Desktop running): `.\asx.ps1 start`, then open [localhost:3000](http://localhost:3000). `.\asx.ps1 check` runs every test and check. Details: [Running locally](#running-locally).
 
 **Read, in this order:**
-1. [Final report](output/pdf/agentshieldx-final-report.pdf) and [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) for everything since.
+1. [Final report](output/pdf/agentshieldx-final-report.pdf), then [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) and [Addendum B](output/pdf/agentshieldx-report-addendum-b.pdf) for everything since.
 2. [Architecture](docs/research/architecture.md) and [threat model](docs/threat-model.md).
 3. [Attack suite results](docs/attack-suite-review.md), the [permission-valid exfiltration study](docs/exfil-suite-review.md) and the [execution-boundary tests](docs/boundary-adversarial-review.md).
 4. [Limitations](#limitations) and the [decision log](docs/decision-log.md) for why each choice was made.
@@ -22,7 +22,7 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 
 ## Current status (25 November 2026)
 
-- **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf); [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) covers later work.
+- **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf); [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) covers later work up to the demo script, and [Addendum B](output/pdf/agentshieldx-report-addendum-b.pdf) the attack suite, adapter v5, the exfiltration study and the risk bound.
 - **Phase 22 (demo and viva support) is in progress:** a [rehearsed demo script](docs/phase-22-demo-script.md) and [viva questions and answers](docs/phase-22-viva-qa.md) are done, written before the adapter v5 and exfiltration studies. A research paper based on this work is kept outside the repository.
 - **Native workspace:** API **0.21.0**, database schema **0010_mcp_budget** (apply once with `alembic upgrade head`; see [local startup](docs/local-startup.md)).
 - **Security release gate: FAILED.** The latest image scan finds 58 HIGH and zero CRITICAL findings under the 24 November advisory database, none with a fix available in this project's images. See the [image refresh](docs/image-refresh-review.md) and [runtime hardening](docs/runtime-hardening-review.md) reviews.
@@ -97,14 +97,16 @@ The [Windows environment guide](docs/environment-setup.md) covers tool installat
 
 ## Tests
 
-The full backend suite needs PostgreSQL, the project OPA, both lab services and Neo4j running. Test migrations use only the guarded test database and graph namespace.
+The full backend suite needs PostgreSQL, the project OPA, both lab services and Neo4j running, plus the two evaluation policy servers on ports 9192 and 9193. `.\asx.ps1 start` does not start those two; without them, six calibration tests in `test_evaluation_execution.py` fail. Test migrations use only the guarded test database and graph namespace.
 
 ```powershell
+cd C:\Agent-ShieldX
+.\.venv\Scripts\python.exe backend\run_evaluation_services.py
 cd C:\Agent-ShieldX\backend
 ..\.venv\Scripts\python.exe -m pytest -q --database --opa --lab-services --neo4j
 ```
 
-`.\asx.ps1 check` runs everything below in one go: Ruff lint and format, the image build (which runs the frontend tests, type check and Biome lint), the full backend suite, the policy-outage probe, a stop/start retained-state check and the security scan. Its 24 November run: functional checks PASS, 761 backend tests passed, security release gate FAILED (58 HIGH findings with no available fix; see the [image refresh review](docs/image-refresh-review.md)). The native frontend suite passed 74 tests. Ruff covers Python linting and formatting; Biome covers the frontend. The [deployment guide](docs/phase-19-guide.md) explains the container `build`, `up`, `checks` and `scripts\security_scan.py --ci` commands. These are local runs of the checks, not hosted GitHub CI.
+`.\asx.ps1 check` runs everything below in one go: Ruff lint and format, the image build (which runs the frontend tests, type check and Biome lint), the full backend suite, the policy-outage probe, a stop/start retained-state check and the security scan. On 28 November the native backend suite above passed 813 tests (1 skipped, 0 failed). The 24 November `check` run: functional checks PASS, 761 backend tests passed in its isolated suite, security release gate FAILED (58 HIGH findings with no available fix; see the [image refresh review](docs/image-refresh-review.md)). The native frontend suite passed 74 tests. Ruff covers Python linting and formatting; Biome covers the frontend. The [deployment guide](docs/phase-19-guide.md) explains the container `build`, `up`, `checks` and `scripts\security_scan.py --ci` commands. These are local runs of the checks, not hosted GitHub CI.
 
 ## Research results
 

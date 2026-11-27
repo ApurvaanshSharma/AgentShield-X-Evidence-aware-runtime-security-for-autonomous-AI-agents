@@ -87,7 +87,7 @@ Mention the [MCP adapter](mcp-adapter-review.md): an outside agent using the loc
 
 ## Closing (30 seconds)
 
-- One command starts and checks everything (`.\asx.ps1 check`: 761 backend tests pass).
+- One command starts and checks everything (`.\asx.ps1 check`). The backend suite passed 813 tests on 28 November.
 - The **security release gate is failed**: 58 HIGH image findings, none with an available fix today. This is reported, not hidden.
 - Limits: a controlled lab on one machine, a small local model, the human study not run, and MCP support for one workflow.
 

@@ -1,7 +1,9 @@
-// Builds output/docx/agentshieldx-report-addendum-a.docx from docs/report/addendum.md.
+// Builds a report addendum Word file from its Markdown:
+//   docs/report/addendum.md   -> output/docx/agentshieldx-report-addendum-a.docx
+//   docs/report/addendum-b.md -> output/docx/agentshieldx-report-addendum-b.docx
 // Needs Node.js and the `docx` npm package (not a project dependency): run
 //   npm install docx   in a scratch folder, then
-//   node build-addendum.js docs/report/addendum.md <out.docx>
+//   node build-addendum.js <addendum.md> <out.docx>
 // The PDF was rendered with the same private LibreOffice as the Phase 21 report:
 //   soffice --headless --convert-to pdf <out.docx>
 
@@ -124,7 +126,7 @@ while (i < lines.length) {
 
 const doc = new Document({
   creator: "",
-  title: "AgentShield X Final Research Report: Addendum A",
+  title: lines.find((l) => l.startsWith("# ")).slice(2).trim(),
   styles: {
     default: { document: { run: { font: FONT, size: BODY }, paragraph: { spacing: { after: 140, line: 264 } } } },
     paragraphStyles: [
