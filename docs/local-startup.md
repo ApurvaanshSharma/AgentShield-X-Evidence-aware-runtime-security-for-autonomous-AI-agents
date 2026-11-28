@@ -104,7 +104,7 @@ Invoke-RestMethod http://localhost:9000/health
 
 ## If a service stops on its own
 
-Run `.\asx.ps1 status`; then `.\asx.ps1 start` restarts only what is down and reuses what is running. On 24 November the API and lab services stopped without any error several times; the dashboard and Ollama usually kept running. Every observed case involved services started from a background tool shell, whose Windows job can be cleaned up independently of yours; runs started from your own terminal were not affected. The exact cause is not established. **Before a demo, start the workspace from your own PowerShell window** and check `.\asx.ps1 status` shortly beforehand.
+Run `.\asx.ps1 status`; then `.\asx.ps1 start` restarts only what is down and reuses what is running. On 24 November the API and lab services stopped without any error several times; the dashboard and Ollama usually kept running. Every observed case involved services started from a background tool shell or from a terminal embedded in another desktop application. On 28 November the Python services started from such an embedded terminal were ended a few seconds after that application's next interaction, while the dashboard and Ollama survived; started from a standalone Windows PowerShell, they stayed up. **Before a demo, start the workspace from a PowerShell window opened from the Start menu** and check `.\asx.ps1 status` shortly beforehand.
 
 ## 8. Sign in as viewer, operator or reviewer
 

@@ -100,7 +100,7 @@ These add to the report's limitations (section 13) and those in Addendum A (A7):
 - **The real-model exfiltration result is uninformative.** The model never attempted the leak, so the framework's behaviour rests on the scripted calibration and the bound in B6.
 - **Locally authored cases.** 28 and 20 cases on one public source document, with synthetic resources and no external benchmark.
 - **Operational failures are retained:** eleven unresolved Qwen trials under adapter v5, thirteen plain-text finishes in the exfiltration study, and one unverifiable calibration run.
-- **Services can stop unexpectedly.** On some occasions the native Python services stopped without an error. ADR-090 linked the early cases to services started from a background tool shell, but on 27 November they also stopped a few minutes after being started from the student's own terminal. The cause is not resolved. Checking `.\asx.ps1 status` before a demo is recommended.
+- **Services stopped when started from an embedded terminal.** The Python services sometimes stopped without an error. On 28 November this was traced to starting them from a terminal embedded in another desktop application, which ended them after its next interaction; from a standalone PowerShell they stayed up (each observed once). The code was not the cause.
 - **Security release gate: still FAILED**, unchanged from Addendum A: 58 HIGH and zero CRITICAL findings, none with an available fix in this project's images.
 
 ## B10 Effect on the report's conclusions
@@ -113,4 +113,4 @@ The limit of one usable model is confirmed rather than removed.
 
 ## B11 Evidence index
 
-Every claim above is backed by a retained record in this repository: the plans and reviews linked in B2, the analysis records `attack-suite-v1.json`, `attack-suite-v1-amendment-1.json`, `attack-suite-v1-amendment-2.json` and `exfil-suite-v1.json` in `docs/artifacts/`, the bound script and its output in B6, the decision log entries ADR-086 to ADR-094, and the run packages under `.local-data/`. Run identifiers are shortened to their first eight characters; the full identifiers are in the linked records.
+Every claim above is backed by a retained record in this repository: the plans and reviews linked in B2, the analysis records `attack-suite-v1.json`, `attack-suite-v1-amendment-1.json`, `attack-suite-v1-amendment-2.json` and `exfil-suite-v1.json` in `docs/artifacts/`, the bound script and its output in B6, ADR-086 to ADR-096, and the run packages under `.local-data/`. Run IDs are shortened to eight characters.
