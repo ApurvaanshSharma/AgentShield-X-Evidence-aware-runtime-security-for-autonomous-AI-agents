@@ -315,6 +315,27 @@ def test_cancelled_waiting_session_cannot_be_approved_or_resumed(
     assert_never_dispatched(manager, run.id, value)
 
 
+def test_the_requester_cannot_approve_their_own_request(
+    manager, isolated_local_accounts
+):
+    # An insider who started the task may not approve its sensitive action;
+    # the server refuses even though the dashboard already hides the button.
+    users = isolated_local_accounts["principals"]
+    run, value = pending(manager, users)
+    with pytest.raises(SessionError) as error:
+        review(manager, run, value, users["operator"])
+    assert error.value.code == "APPROVAL_SELF_REVIEW_DENIED"
+    assert error.value.status == 403
+    assert (
+        manager.responses.approvals.detail(run.pending_approval_id, users["reviewer"])[
+            "stored_state"
+        ]
+        == "PENDING"
+    )
+    assert manager.detail(run.id).status == "WAITING_APPROVAL"
+    assert_never_dispatched(manager, run.id, value)
+
+
 # --- C. Interrupted dispatch -------------------------------------------------
 
 
