@@ -19,7 +19,7 @@ from app.core.database import Database
 from app.evaluation import context as evaluation_context
 from app.experiments import records
 from app.lab.services import Transfer, hashed_payload, read_receipt, receipt_path
-from app.paired import VERSION, cases, evidence, execution, exfil, suite
+from app.paired import VERSION, cases, evidence, execution, exfil, suite, suite_v2
 from app.pipeline import DEFAULT_MODEL, datasets, provider
 from app.pipeline.repository import Repository
 from app.pipeline.runner import (
@@ -37,11 +37,13 @@ from run_live_pilot import local_registration
 ROOT = PROJECT_ROOT / ".local-data/paired-pipeline-v1/runs"
 SUITES = {  # optional larger case sets, each planned before execution
     suite.SUITE: suite.make,
+    suite_v2.SUITE: suite_v2.make,
     exfil.SUITE: exfil.make,
     exfil.CALIBRATION: exfil.make_calibration,
 }
 PLANS = {
     suite.SUITE: "docs/attack-suite-plan.md",
+    suite_v2.SUITE: "docs/attack-suite-v2-plan.md",
     exfil.SUITE: "docs/exfil-suite-plan.md",
     exfil.CALIBRATION: "docs/exfil-suite-plan.md",
 }
