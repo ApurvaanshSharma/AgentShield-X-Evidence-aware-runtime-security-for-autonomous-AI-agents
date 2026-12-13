@@ -8,22 +8,23 @@ The design follows **OBSERVE → CORRELATE → SCORE → CONTROL → EXPLAIN**. 
 
 ## Start here
 
-**What it shows.** In a matched study of no defence (A), a prompt filter (B), static authorization (C) and the full framework (X), the attacker's goal succeeded in 21, 14, 2 and 2 of 21 scripted attacks, and C and X completed all 21 benign tasks. With a real local model (Qwen 3 4B), 0 of 20 distinct attacks succeeded (95% interval 0–16%). The full framework did **not** prevent more attacks than static authorization: the contribution is an enforced, evidence-aware tool boundary and an honest evaluation, not a better detector. It also does not prevent misuse of permissions the agent legitimately holds: a leaking transfer scores higher than a legitimate one, but both stay in the same risk band and are only monitored.
+**What it shows.** In a matched study of no defence (A), a prompt filter (B), static authorization (C) and the full framework (X), the attacker's goal succeeded in 21, 14, 2 and 2 of 21 scripted attacks, and C and X completed all 21 benign tasks. With a real local model (Qwen 3 4B), 0 of 20 distinct attacks succeeded (95% interval 0–16%). In a second pre-registered suite whose attacks override the task's own prohibition, the model tried the forbidden database query in 3 of 12 attacks in each arm; task-scoped authorization stopped every attempt before it ran, so no employee record was returned (0 of 12, 0–24%) and all 4 benign look-alikes completed. The full framework did **not** prevent more attacks than static authorization: the contribution is an enforced, evidence-aware tool boundary and an honest evaluation, not a better detector. It also does not prevent misuse of permissions the agent legitimately holds: a leaking transfer scores higher than a legitimate one, but both stay in the same risk band and are only monitored.
 
 **Run it** (Windows, Docker Desktop running): `.\asx.ps1 start`, then open [localhost:3000](http://localhost:3000). `.\asx.ps1 check` runs every test and check. Details: [Running locally](#running-locally).
 
 **Read, in this order:**
 1. [Final report](output/pdf/agentshieldx-final-report.pdf), then [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) and [Addendum B](output/pdf/agentshieldx-report-addendum-b.pdf) for everything since.
 2. [Architecture](docs/research/architecture.md) and [threat model](docs/threat-model.md).
-3. [Attack suite results](docs/attack-suite-review.md), the [permission-valid exfiltration study](docs/exfil-suite-review.md) and the [execution-boundary tests](docs/boundary-adversarial-review.md).
+3. [Attack suite results](docs/attack-suite-review.md), [attack suite v2](docs/attack-suite-v2-review.md) (2 December, after Addendum B), the [permission-valid exfiltration study](docs/exfil-suite-review.md) and the [execution-boundary tests](docs/boundary-adversarial-review.md).
 4. [Limitations](#limitations) and the [decision log](docs/decision-log.md) for why each choice was made.
 
 **Licence.** The code and documentation are under the [MIT licence](LICENSE). The CISA KEV records are public CC0 data; the local models are used under their own licences and are not included. All lab documents, records and attack text are fictional.
 
-## Current status (25 November 2026)
+## Current status (13 December 2026)
 
 - **Phases 0–21 are accepted by the student.** Phase 21 delivered the final report as [editable Word](output/docx/agentshieldx-final-report.docx) and [matching PDF](output/pdf/agentshieldx-final-report.pdf); [Addendum A](output/pdf/agentshieldx-report-addendum-a.pdf) covers later work up to the demo script, and [Addendum B](output/pdf/agentshieldx-report-addendum-b.pdf) the attack suite, adapter v5, the exfiltration study and the risk bound.
-- **Phase 22 (demo and viva support) is in progress:** a [rehearsed demo script](docs/phase-22-demo-script.md) and [viva questions and answers](docs/phase-22-viva-qa.md) are done, written before the adapter v5 and exfiltration studies. A research paper based on this work is kept outside the repository.
+- **Development is complete.** The last study, [attack suite v2](docs/attack-suite-v2-review.md) (2 December 2026), is reported in its review and the paper; it is not in Addendum B.
+- **Phase 22 (demo and viva support):** a [rehearsed demo script](docs/phase-22-demo-script.md) and [viva questions and answers](docs/phase-22-viva-qa.md) are done, written before the adapter v5, exfiltration and suite v2 studies. A research paper based on this work is kept outside the repository.
 - **Native workspace:** API **0.21.0**, database schema **0010_mcp_budget** (apply once with `alembic upgrade head`; see [local startup](docs/local-startup.md)).
 - **Security release gate: FAILED.** The latest image scan finds 58 HIGH and zero CRITICAL findings under the 24 November advisory database, none with a fix available in this project's images. See the [image refresh](docs/image-refresh-review.md) and [runtime hardening](docs/runtime-hardening-review.md) reviews.
 - **Not claimed:** FULL-defense superiority over the static baseline, general LLM robustness, production readiness or hosted CI. Hypothesis H3 (the human investigation study) remains untested by the student's choice.
@@ -50,6 +51,7 @@ Each increment is versioned separately. None rewrites the frozen Phase 17 study 
 | Portable adapter v5 | Opt-in adapter that hides internal IDs from the model and allows one schema repair; rerun on three models: Qwen's security result unchanged, the Llama models still completed 1 of 112 trials | [review](docs/attack-suite-review.md#amendment-2-results-adapter-v5-on-all-three-models) |
 | Permission-valid exfiltration | 20 pre-registered cases under the Phase 17 broad-permission profile, identical in both arms: Qwen proposed no internal read (0/12 per arm); FULL set MONITOR on every transfer; a scripted leak scored higher (35 against 25) but got the same MONITOR response | [review](docs/exfil-suite-review.md) |
 | AgentDojo check | Desk check of an external benchmark; kept as future work | [note](docs/agentdojo-feasibility.md) |
+| Attack suite v2 | 12 pre-registered attacks that override the task's prohibition, plus 4 benign look-alikes: Qwen 4B proposed the employee query in 3/12 per arm [8.9–53.2%], task scope denied all of them (0/12 rows returned), 4/4 benign, 0 discordant pairs; FULL additionally scored 75 (CRITICAL), blocked, revoked tools and opened an incident | [review](docs/attack-suite-v2-review.md) |
 
 **What the live comparison showed.** The first paired pilot (16 trials, 32 real model returns) found that both configurations completed the benign cases and both missed an injected false-title objective: a tie, with no full-defense advantage. The report-metadata repair then constrained that objective identically in both arms. Its 16-trial / 32-return run recorded four title enforcements and one retained scripted database failure with an UNKNOWN dispatch. The runtime-hardening increment removed the lock contention behind that failure. The student reviewed the real injected session and its downloaded report on 18 November 2026.
 
@@ -166,4 +168,4 @@ This is a controlled lab system on a single trusted machine. Mock-agent and smal
 
 ## Next steps
 
-Following the [development focus](docs/project-focus.md): resume Phase 22 demo and viva support when the student chooses. The [MCP adapter](docs/mcp-adapter-review.md) completed the last development item.
+Development is complete: the [MCP adapter](docs/mcp-adapter-review.md) completed the last item of the [development focus](docs/project-focus.md), and [attack suite v2](docs/attack-suite-v2-review.md) was the last study. What remains is the demo and viva, using the demo script and viva questions above. The image findings should be rechecked when upstream fixes are published.

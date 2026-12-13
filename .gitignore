@@ -52,3 +52,6 @@ Desktop.ini
 
 # Research paper drafts are kept locally, not in the repository.
 paper/
+
+# Promotional video, its recording workspace and throwaway browser profiles.
+brag-output/
