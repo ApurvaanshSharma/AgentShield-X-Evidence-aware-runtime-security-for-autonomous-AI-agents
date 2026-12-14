@@ -30,4 +30,6 @@ Building a vulnerability scanner, patch manager, ticketing system, a general-pur
 
 The final package should show a working enforced tool boundary, successful legitimate tasks, truthful attack/failure outcomes, a fair baseline comparison, reproducible startup, and evidence a reviewer can follow. Unsupported benefits and unresolved release findings must remain explicit. Phase 22 remains deferred, and the human study remains untested by the student's earlier choice.
 
+**Completed on 13 December 2026 (ADR-101).** Item 4's hosted CI has now run: the [first hosted runs](hosted-ci-review.md) passed every functional check, 824 backend tests included, and failed the security scan with 82 blocking findings. The repository is public. The release gate remains failed and is reported as such.
+
 The original scope correction changed no runtime behavior. The linked, separately versioned comparison and report-metadata increments record subsequent authorized implementation and real inference.

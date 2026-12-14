@@ -1,0 +1,85 @@
+{
+  "version": "hosted-ci-v1",
+  "date": "2026-12-13",
+  "status": "FUNCTIONAL_PASS_SECURITY_GATE_FAILED",
+  "release_gate": "FAILED",
+  "repository": "github.com/ApurvaanshSharma/AgentShield-X-Evidence-aware-runtime-security-for-autonomous-AI-agents",
+  "workflow": ".github/workflows/ci.yml (Verify contained deployment), unchanged",
+  "actions_policy": "GitHub-made actions only; third-party and verified-creator actions blocked",
+  "runner": "GitHub-hosted ubuntu-24.04, image version 20261129.29.1",
+  "runs": [
+    {
+      "run_id": 49143877956,
+      "repository": "previous private repository, renamed to a private archive",
+      "commit": "e9b6d43 (same tree as 070d09e, see commit-id-map-v2.md)",
+      "trigger": "workflow_dispatch",
+      "conclusion": "failure",
+      "failed_step": "Build pinned runtime images and run source/frontend checks",
+      "cause": "apk add libxml2=2.13.9-r3: build no longer published by Alpine (superseded by 2.13.9-r5 on 2026-11-26)",
+      "later_steps": "skipped"
+    },
+    {
+      "run_id": 49144674114,
+      "repository": "public",
+      "commit": "f76a500",
+      "trigger": "push",
+      "conclusion": "failure",
+      "failed_step": "Build pinned runtime images and run source/frontend checks",
+      "cause": "same as run 49143877956",
+      "later_steps": "skipped"
+    },
+    {
+      "run_id": 49150859237,
+      "repository": "public",
+      "commit": "fc521e8",
+      "change_before_run": "postgres.Dockerfile requires libxml2>=2.13.9-r5 (ADR-100)",
+      "trigger": "push",
+      "started": "2026-12-13T19:04:48Z",
+      "completed": "2026-12-13T19:17:25Z",
+      "conclusion": "failure",
+      "steps": {
+        "checkout_without_credentials": "success",
+        "validate_compose_without_secrets": "success",
+        "build_images_and_source_frontend_checks": {
+          "result": "success",
+          "ruff_lint_and_format": "All checks passed",
+          "biome": "Checked 61 files, no fixes applied"
+        },
+        "start_isolated_stack_and_readiness": "success (all services healthy, workspace on 3301)",
+        "backend_tests_with_real_services": {
+          "result": "success",
+          "passed": 824,
+          "failed": 0,
+          "duration_seconds": 504.86
+        },
+        "reports_receipts_policy_outage": {
+          "result": "success",
+          "verify": {"tasks": 2, "anonymous_read": 401, "viewer_mutation": 403, "foreign_host": 400, "records_retained": true, "model_inference": 0, "research_trials": 0},
+          "policy_outage": {"decision": "POLICY_UNAVAILABLE", "tool_dispatches": 0, "retries": 0}
+        },
+        "retained_state_through_stop_and_start": "success (two exact reports, no redirect or retry)",
+        "security_scan": {
+          "result": "failure",
+          "status": "FAIL_FINDINGS",
+          "source_files": 683,
+          "runtime_images": 6,
+          "blocking_findings": 82,
+          "detail_retained": false,
+          "detail_note": "the per-finding record was written only on the disposable runner; the workflow does not upload it"
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "previous_local_gate": "58 HIGH, 0 CRITICAL under the 2026-11-24 advisory database (image-refresh-v1)",
+    "this_run": "82 blocking findings under the advisory database current on 2026-12-13",
+    "same_database": false,
+    "note": "different advisory databases; which findings are new, and whether any are fixable, is not known from this run"
+  },
+  "ignores": [],
+  "not_claimed": [
+    "a passing security release gate",
+    "production readiness",
+    "the composition of the 82 findings"
+  ]
+}
